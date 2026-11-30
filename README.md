@@ -58,7 +58,12 @@ poi una a caso al giorno (la stessa per tutto il giorno, mai uguale a quella
 del giorno prima), con voti di Amore, Soldi e Salute sempre diversi. Il giorno
 del primo accesso resta nel `localStorage`.
 
-Per ricominciare dalla lettera: apri `oracolo/#reset` e ricarica.
+Dal 30 novembre 2026 il biscotto contiene la "Profezia speciale": annuncia una
+grande sfida con un premio e ha il pulsante "Accetta la sfida" che porta alla
+Torre di Sushi. Resta finche' non si accetta la sfida; il giorno dopo
+l'accettazione tornano le profezie normali.
+
+Per ricominciare dalla lettera (e riproporre la sfida): apri `oracolo/#reset` e ricarica.
 
 ## Torre di Sushi (`torre-sushi/`)
 

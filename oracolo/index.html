@@ -72,6 +72,10 @@
   .pergamena .voti span { display: flex; flex-direction: column; }
   .pergamena .voti b { font-weight: 500; }
   .pergamena .torna { font-style: italic; font-size: 15px; margin-top: 10px; opacity: .75; }
+  .sfida { display: inline-block; margin-top: 14px; font: inherit; font-size: 20px; font-style: italic; text-decoration: none;
+    color: #f6d38a; background: radial-gradient(circle at 40% 35%, #c8383a 0%, #9e1b1b 65%, #6e0f10 100%);
+    border-radius: 99px; padding: 9px 24px; box-shadow: 0 4px 12px #0006, inset 0 0 0 2px #ffffff22; }
+  .sfida[hidden] { display: none; }
 
   /* ---- Messaggio prima del biscotto (solo il primo giorno) ---- */
   main { transition: opacity .8s ease .3s; }
@@ -156,7 +160,8 @@
     <div class="num" id="num"></div>
     <p id="profezia"></p>
     <div class="voti" id="voti"></div>
-    <div class="torna">L'oracolo riposa. Torna domani per un'altra profezia.</div>
+    <div class="torna" id="torna">L'oracolo riposa. Torna domani per un'altra profezia.</div>
+    <a class="sfida" id="sfida" href="../torre-sushi/" hidden>Accetta la sfida</a>
   </div>
 </main>
 
@@ -185,6 +190,18 @@
   ];
   const CATEGORIE = ["Amore", "Soldi", "Salute"];
 
+  // Profezia speciale: annuncia la Torre di Sushi. Esce dal giorno SFIDA_DAL in poi
+  // finche' non si accetta la sfida; il giorno in cui la si accetta resta, dal
+  // giorno dopo tornano le profezie normali.
+  const SFIDA_DAL = "2026-11-30";
+  const SFIDA = {
+    corta: "Una sfida ti attende",
+    lunga: "Le stelle annunciano una grande sfida: una torre da innalzare, pezzo dopo pezzo, fino al cielo. " +
+           "Solo mani ferme e un cuore saldo arriveranno in cima. Supera la prova e riceverai un premio.",
+    voti: [["Coraggio", 5], ["Equilibrio", 4], ["Premio", 5]]
+  };
+  const CHIAVE_SFIDA = "oracolo.sfidaAccettata";
+
   const CHIAVE = "oracolo.primoGiorno";
   const oggi = new Date();
   const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -192,9 +209,10 @@
 
   function leggi() { try { return localStorage.getItem(CHIAVE); } catch (e) { return null; } }
   function scrivi(v) { try { localStorage.setItem(CHIAVE, v); } catch (e) {} }
-  function cancella() { try { localStorage.removeItem(CHIAVE); } catch (e) {} }
+  function cancella() { try { localStorage.removeItem(CHIAVE); localStorage.removeItem(CHIAVE_SFIDA); } catch (e) {} }
+  function leggiSfida() { try { return localStorage.getItem(CHIAVE_SFIDA); } catch (e) { return null; } }
 
-  // oracolo/#reset fa ripartire tutto dalla profezia speciale.
+  // oracolo/#reset fa ripartire tutto dalla profezia speciale (e ripropone la sfida).
   if (location.hash === "#reset") { cancella(); history.replaceState(null, "", location.pathname); }
 
   let primo = leggi();
@@ -214,10 +232,14 @@
     if (r >= indice) r++;
     indice = r;
   }
-  const [corta, lunga] = PROFEZIE[indice];
+  let [corta, lunga] = PROFEZIE[indice];
   let seme = (giorno + 1) * 7919 % 233280;
   const caso = () => (seme = (seme * 9301 + 49297) % 233280) / 233280;
-  const voti = CATEGORIE.map(c => [c, 1 + Math.floor(caso() * 5)]);
+  let voti = CATEGORIE.map(c => [c, 1 + Math.floor(caso() * 5)]);
+
+  const accettata = leggiSfida();
+  const conSfida = oggiIso >= SFIDA_DAL && (!accettata || accettata === oggiIso);
+  if (conSfida) { corta = SFIDA.corta; lunga = SFIDA.lunga; voti = SFIDA.voti; }
 
   function mostraVoti(box, lista) {
     lista.forEach(([c, n]) => {
@@ -231,10 +253,16 @@
   }
 
   document.getElementById("data").textContent = oggi.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
-  document.getElementById("num").textContent = "Profezia n. " + (giorno + 1);
+  document.getElementById("num").textContent = conSfida ? "Profezia speciale" : "Profezia n. " + (giorno + 1);
   document.getElementById("scritta").textContent = corta;
   document.getElementById("profezia").textContent = lunga;
   mostraVoti(document.getElementById("voti"), voti);
+  if (conSfida) {
+    const link = document.getElementById("sfida");
+    link.hidden = false;
+    document.getElementById("torna").textContent = "Il premio ti aspetta in cima alla torre.";
+    link.addEventListener("click", () => { try { localStorage.setItem(CHIAVE_SFIDA, oggiIso); } catch (e) {} });
+  }
 
   if (giorno === 0) {
     const intro = document.getElementById("intro");
