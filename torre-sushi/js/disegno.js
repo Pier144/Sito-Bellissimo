@@ -553,44 +553,75 @@
     return zone;
   };
 
-  function cuore(c, cx, y, q, col) {
-    var r = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'];
+  // ---------- buono premio: scontrino del sushi bar ----------
+
+  function rett(c, x, y, w, h, col) {
     c.fillStyle = col;
-    r.forEach(function (riga, j) {
-      for (var i = 0; i < 7; i++) if (riga[i] === '1') c.fillRect(cx + (i - 3.5) * q, y + j * q, q, q);
-    });
+    c.fillRect(aGriglia(x), aGriglia(y), aGriglia(w), aGriglia(h));
+  }
+  function larghezza(s, cella) { return (pulisci(s).length * 6 - 1) * cella; }
+  function aSinistra(c, v, s, x, y, cella, col) { testo(c, v, s, x + larghezza(s, cella) / 2, y, cella, col, null); }
+  function aDestra(c, v, s, x, y, cella, col) { testo(c, v, s, x - larghezza(s, cella) / 2, y, cella, col, null); }
+  function tratteggio(c, x, y, w, col) {
+    for (var i = 0; i < w; i += 9) rett(c, x + i, y, Math.min(4.5, w - i), 1.5, col);
   }
 
-  var FRASE = ['ora che ti sei', 'dimostrata una', 'maestra di sushi,', 'puoi offrire', 'una cena a pier!'];
+  var FRASE = ['ora che ti sei dimostrata', 'una maestra di sushi,', 'devi offrire una cena', 'a chi ti ha dato quel', 'biscotto della fortuna!'];
+  var ALTO_SCONTRINO = 484;
 
-  // il buono premio; restituisce la y sotto il biglietto
-  D.buono = function (c, v, t) {
+  // disegna lo scontrino-premio; restituisce la y sotto lo scontrino
+  D.buono = function (c, v) {
     D.sfondo(c, v, 'fiume', 0);
-    D.velo(c, v, 0.35);
-    var w = 324, x = aGriglia((v.W - w) / 2);
-    var h = aGriglia(Math.min(v.H - 160, 450)), y = aGriglia(Math.max(30, (v.H - h - 90) / 2));
-    cornice(c, x, y, w, h, '#f6c945', '#fff0a0', '#b8860b');
-    c.fillStyle = '#b8860b';
-    c.fillRect(x + 9, y + 9, w - 18, 3);
-    c.fillRect(x + 9, y + h - 12, w - 18, 3);
-    c.fillRect(x + 9, y + 9, 3, h - 18);
-    c.fillRect(x + w - 12, y + 9, 3, h - 18);
-    c.fillStyle = PXOL;                           // tacche del biglietto
-    c.fillRect(x - 3, y + h / 2 - 9, 9, 18);
-    c.fillRect(x + w - 6, y + h / 2 - 9, 9, 18);
-
-    var sc = h / 450;
-    testo(c, v, 'buono premio', v.W / 2, y + 26 * sc, 3.6, '#9a2238', null);
-    ['salmone', 'tamago', 'maki', 'tonno'].forEach(function (tipo, i) {
-      D.pezzo(c, { tipo: tipo, x: v.W / 2 - 134 + i * 68, y: y + 78 * sc + Math.sin(t * 3 + i) * 3, w: 60, h: 30, umore: 'felice' });
-    });
-    FRASE.forEach(function (r, i) { testo(c, v, r, v.W / 2, y + (146 + i * 40) * sc, 2.4, PXOL, null); });
-    cuore(c, v.W / 2, y + h - 50 * sc - 18, 3, '#e0405a');
-    // brillantini
-    for (var i = 0; i < 6; i++) {
-      var a = (t * 1.5 + i * 1.7) % 1;
-      if (a < 0.5) stellina(c, x + 20 + hash(i) * (w - 40), y + 14 + hash(i + 5) * (h - 28), 3 + 3 * Math.sin(a * Math.PI * 2));
+    D.velo(c, v, 0.55);
+    var w = 276, h = ALTO_SCONTRINO, x = aGriglia((v.W - w) / 2);
+    var y = aGriglia(Math.max(16, (v.H - h - 80) / 2));
+    var carta = '#fbf8f0', inchiostro = PXOL, grigio = '#8a7a70', righe = '#b9ab9a';
+    rett(c, x + 6, y + 6, w, h, 'rgba(0,0,0,0.35)');
+    rett(c, x, y, w, h, carta);
+    for (var i = 0; i < w; i += 12) {                 // bordi strappati a zig-zag
+      rett(c, x + i, y - 3, 6, 3, carta);
+      rett(c, x + i + 6, y + h, 6, 3, carta);
     }
+
+    var L = x + 18, R = x + w - 18, yy = y + 20;
+    D.pezzo(c, { tipo: 'maki', x: v.W / 2 - 22, y: yy, w: 44, h: 26, umore: 'felice' });
+    yy += 38;
+    testo(c, v, 'sushi bar la torre', v.W / 2, yy, 2.1, inchiostro, null);
+    testo(c, v, 'scontrino n. 000' + T.LIVELLI.length, v.W / 2, yy + 20, 1.4, grigio, null);
+    yy += 42;
+    tratteggio(c, L, yy, R - L, righe);
+    yy += 12;
+    var pezzi = T.LIVELLI.reduce(function (n, L) { return n + L.obiettivo; }, 0);
+    [['livelli', T.LIVELLI.length + ' / ' + T.LIVELLI.length], ['torre di sushi', 'ok'],
+     ['pezzi impilati', String(pezzi)], ['maestra di sushi', 'si']].forEach(function (r) {
+      aSinistra(c, v, r[0], L, yy, 1.6, inchiostro);
+      aDestra(c, v, r[1], R, yy, 1.6, inchiostro);
+      yy += 20;
+    });
+    tratteggio(c, L, yy + 2, R - L, righe);
+    yy += 16;
+    aSinistra(c, v, 'totale', L, yy, 3, inchiostro);
+    aDestra(c, v, '1 cena', R, yy, 3, '#c8304b');
+    yy += 36;
+    tratteggio(c, L, yy, R - L, righe);
+    yy += 14;
+    FRASE.forEach(function (r) {
+      testo(c, v, r, v.W / 2, yy, 1.5, inchiostro, null);
+      yy += 18;
+    });
+    yy += 10;
+    var bx = L + 20;                                   // codice a barre
+    for (i = 0; bx < R - 20; i++) {
+      var bw = 1.5 * (1 + (i * 7 % 3));
+      if (i % 2 === 0) rett(c, bx, yy, bw, 34, inchiostro);
+      bx += bw;
+    }
+    yy += 44;
+    testo(c, v, 'grazie e buon appetito', v.W / 2, yy, 1.4, grigio, null);
+    yy += 26;                                          // timbro
+    rett(c, v.W / 2 - 78, yy - 3, 156, 36, '#c8304b');
+    rett(c, v.W / 2 - 75, yy, 150, 30, carta);
+    testo(c, v, 'da offrire', v.W / 2, yy + 8, 2.2, '#c8304b', null);
     return y + h;
   };
 

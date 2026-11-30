@@ -195,7 +195,7 @@
     if (G.schermata === 'menu') {
       D.menu(c, v, dati, G.t).forEach(function (z) { G.zone.push(z); });
     } else if (G.schermata === 'buono') {
-      var yb = D.buono(c, v, G.t) + 24;
+      var yb = Math.min(D.buono(c, v) + 24, v.H - 52);
       zona(D.pulsante(c, v, 'condividi', 14, yb, 180, 44, 'oro'), { tipo: 'condividi' });
       zona(D.pulsante(c, v, 'menu', 206, yb, 140, 44, 'scuro'), { tipo: 'menu' });
     } else {
@@ -212,7 +212,7 @@
     off.height = 1280;
     var oc = off.getContext('2d');
     oc.setTransform(2, 0, 0, 2, 0, 0);
-    D.buono(oc, { W: 360, H: 640, k: 2 }, 0.3);
+    D.buono(oc, { W: 360, H: 640, k: 2 });
     off.toBlob(function (b) {
       if (!b) return;
       var nome = 'buono-sushi.png';

@@ -71,8 +71,9 @@ bene esce "Perfetto!": dalla terza combo di fila la torre si riallarga.
 Quattro livelli con obiettivo, ognuno col suo ristorante in pixel art:
 Mattina (12 pezzi), Kaiten (16, uramaki gigante), Tramonto (20, wasabi che fa
 tremare tutto e bacchette d'oro che regalano un perfetto) e Fiume (25, il pezzo
-a volte cambia direzione). Superato l'ultimo si sblocca il buono premio:
-offrire una cena di sushi a Pier, da condividere come immagine.
+a volte cambia direzione). Superato l'ultimo si sblocca il premio: uno
+scontrino del "Sushi bar la Torre" con "totale 1 cena" da offrire a chi le ha
+dato il biscotto della fortuna, da condividere come immagine.
 
 Sfondi e piatto generati con Tripo Studio (originali in `torre-sushi/ref/`,
 fuori da git) e ridotti a 240 px da `tools/asset_pixel.py`; sushi, testi in

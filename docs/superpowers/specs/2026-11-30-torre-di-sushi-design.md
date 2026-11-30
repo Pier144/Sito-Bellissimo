@@ -4,7 +4,7 @@ Sotto-sito in `torre-sushi/` (Safari Hunter resta su `index.html`).
 Gioco "stacker" per telefono: un sushi scorre avanti e indietro, si tocca per
 farlo cadere sulla torre; la parte che sporge viene tagliata. Quattro livelli
 con obiettivo; superato l'ultimo si sblocca un buono: chi vince offre una cena
-di sushi a Pier.
+a chi le ha dato il biscotto della fortuna (l'Oracolo).
 
 ## Vincoli
 
@@ -68,8 +68,10 @@ Il livello 1 e' sempre aperto; ogni livello superato apre il successivo.
 - **Partita**: in alto il numero di pezzi e l'obiettivo (`7 / 12`) con una barra
   di avanzamento pixel; pulsante pausa/menu nell'angolo.
 - **Fine livello**: pannello pixel con titolo, pezzi, record e due pulsanti.
-- **Buono**: biglietto dorato in pixel art con sushi e coriandoli, testo:
-  "Ora che ti sei dimostrata una maestra di sushi, puoi offrire una cena a Pier!".
+- **Buono**: scontrino pixel del "Sushi bar la Torre" (scelto tra 5 varianti):
+  livelli 4/4, pezzi impilati, "TOTALE 1 CENA", il messaggio "Ora che ti sei
+  dimostrata una maestra di sushi, devi offrire una cena a chi ti ha dato quel
+  biscotto della fortuna!", codice a barre e timbro "DA OFFRIRE".
   Pulsante "Salva / Condividi": crea un PNG del buono e usa la condivisione
   nativa del telefono (Web Share con file) se c'e', altrimenti lo scarica.
 
