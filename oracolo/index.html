@@ -77,41 +77,10 @@
     border-radius: 99px; padding: 9px 24px; box-shadow: 0 4px 12px #0006, inset 0 0 0 2px #ffffff22; }
   .sfida[hidden] { display: none; }
 
-  /* ---- Messaggio prima del biscotto (solo il primo giorno) ---- */
-  main { transition: opacity .8s ease .3s; }
-  body.con-intro main { opacity: 0; pointer-events: none; }
-  .intro { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; text-align: center; transition: opacity .6s ease, visibility .6s; }
-  .intro[hidden] { display: none; }
-  .intro.via { opacity: 0; visibility: hidden; }
-  .intro .sotto { margin-bottom: 26px; }
-  .lettera { position: relative; width: min(340px, 100%); padding: 40px 22px 18px; color: var(--inchiostro);
-    background: radial-gradient(ellipse at 50% 40%, #fff8e6 0%, var(--pergamena) 60%, #e3cfa3 100%);
-    border-radius: 6px; box-shadow: 0 12px 30px #0008, inset 0 0 30px #b98a3a55;
-    animation: entra .9s cubic-bezier(.3,1.3,.5,1) both .2s; }
-  @keyframes entra { from { opacity: 0; transform: translateY(30px) scale(.94) } to { opacity: 1; transform: none } }
-  .sigillo { position: absolute; left: 50%; top: -26px; width: 56px; height: 56px; transform: translateX(-50%); border-radius: 50%;
-    background: radial-gradient(circle at 40% 35%, #c8383a 0%, #9e1b1b 60%, #6e0f10 100%); box-shadow: 0 4px 10px #0007, inset 0 0 0 4px #ffffff22;
-    display: flex; align-items: center; justify-content: center; color: #f6d38a; font-size: 24px; }
-  .lettera .num { font-family: "Cinzel Decorative", serif; font-size: 13px; letter-spacing: 2px; color: #8a5a2b; }
-  .lettera p { font-size: 25px; line-height: 1.25; margin: 12px 0 14px; }
-  .lettera .voti { display: flex; justify-content: space-between; gap: 6px; font-size: 15px; border-top: 1px dashed #8a5a2b77; padding-top: 10px; }
-  .lettera .voti span { display: flex; flex-direction: column; }
-  .lettera .voti b { font-weight: 500; }
-  .avanti { margin-top: 28px; font: inherit; font-size: 20px; font-style: italic; color: var(--notte); background: var(--oro); border: 0; border-radius: 99px; padding: 10px 26px; cursor: pointer; box-shadow: 0 0 22px #f2c87966; animation: entra .9s ease both 1s; }
 </style>
 </head>
 <body>
 <div id="stelle"></div>
-<div class="intro" id="intro" hidden>
-  <div class="sotto">Prima di consultare l'oracolo…</div>
-  <div class="lettera">
-    <div class="sigillo">♥</div>
-    <div class="num">Un messaggio per te</div>
-    <p id="messaggio"></p>
-    <div class="voti" id="votiIntro"></div>
-  </div>
-  <button class="avanti" id="avanti">Apri il biscotto</button>
-</div>
 <main>
   <h1>L'Oracolo</h1>
   <div class="sotto">Le stelle hanno parlato. Purtroppo.</div>
@@ -166,12 +135,6 @@
 </main>
 
 <script>
-  // Messaggio mostrato prima del biscotto, solo il giorno della prima apertura.
-  const MESSAGGIO = {
-    testo: "Stasera sushi, so che sei a dieta quindi per te solo il biscotto Ily",
-    voti: [["Sushi", 5], ["Dieta", 1], ["Biscotto", 5]]
-  };
-
   // La prima esce il giorno della prima apertura, poi una a caso al giorno
   // (sempre la stessa per tutto il giorno, mai uguale a quella del giorno prima).
   const PROFEZIE = [
@@ -212,7 +175,7 @@
   function cancella() { try { localStorage.removeItem(CHIAVE); localStorage.removeItem(CHIAVE_SFIDA); } catch (e) {} }
   function leggiSfida() { try { return localStorage.getItem(CHIAVE_SFIDA); } catch (e) { return null; } }
 
-  // oracolo/#reset fa ripartire tutto dalla profezia speciale (e ripropone la sfida).
+  // oracolo/#reset fa ripartire tutto dalla prima profezia (e ripropone la sfida).
   if (location.hash === "#reset") { cancella(); history.replaceState(null, "", location.pathname); }
 
   let primo = leggi();
@@ -262,18 +225,6 @@
     link.hidden = false;
     document.getElementById("torna").textContent = "Il premio ti aspetta in cima alla torre.";
     link.addEventListener("click", () => { try { localStorage.setItem(CHIAVE_SFIDA, oggiIso); } catch (e) {} });
-  }
-
-  if (giorno === 0) {
-    const intro = document.getElementById("intro");
-    document.getElementById("messaggio").textContent = MESSAGGIO.testo;
-    mostraVoti(document.getElementById("votiIntro"), MESSAGGIO.voti);
-    intro.hidden = false;
-    document.body.classList.add("con-intro");
-    document.getElementById("avanti").addEventListener("click", () => {
-      intro.classList.add("via");
-      document.body.classList.remove("con-intro");
-    });
   }
 
   const stelle = document.getElementById("stelle");
