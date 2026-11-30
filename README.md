@@ -59,3 +59,23 @@ del giorno prima), con voti di Amore, Soldi e Salute sempre diversi. Il giorno
 del primo accesso resta nel `localStorage`.
 
 Per ricominciare dalla lettera: apri `oracolo/#reset` e ricarica.
+
+## Torre di Sushi (`torre-sushi/`)
+
+Gioco "stacker" per telefono: un sushi kawaii scorre avanti e indietro, si tocca
+per farlo cadere sulla torre e la parte che sporge viene tagliata. Centrandolo
+bene esce "Perfetto!": dalla terza combo di fila la torre si riallarga.
+Quattro livelli con obiettivo, ognuno col suo ristorante in pixel art:
+Mattina (12 pezzi), Kaiten (16, uramaki gigante), Tramonto (20, wasabi che fa
+tremare tutto e bacchette d'oro che regalano un perfetto) e Fiume (25, il pezzo
+a volte cambia direzione). Superato l'ultimo si sblocca il buono premio:
+offrire una cena di sushi a Pier, da condividere come immagine.
+
+Sfondi e piatto generati con Tripo Studio (originali in `torre-sushi/ref/`,
+fuori da git) e ridotti a 240 px da `tools/asset_pixel.py`; sushi, testi in
+font pixel 5x7 e interfaccia disegnati in canvas; suoni con WebAudio.
+Progressi nel `localStorage`. La logica e' in `js/regole.js`, testata con
+`node --test "torre-sushi/test/*.test.js"`.
+
+Per ricominciare da zero: `torre-sushi/#reset`. Per provare subito il finale:
+`torre-sushi/#livello4` (apre tutti i livelli).

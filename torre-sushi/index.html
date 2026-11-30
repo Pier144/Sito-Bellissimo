@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Torre di Sushi</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#17141b">
+<style>
+  html, body { margin: 0; height: 100%; background: #17141b; overflow: hidden; }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent; touch-action: none;
+  }
+  /* verticale: sul telefono riempie lo schermo, da PC resta una colonna */
+  #gioco { display: block; height: 100%; width: min(100vw, 62vh); touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="gioco"></canvas>
+<script src="js/regole.js?v=2"></script>
+<script src="js/salvataggio.js?v=2"></script>
+<script src="js/audio.js?v=2"></script>
+<script src="js/disegno.js?v=2"></script>
+<script src="js/gioco.js?v=2"></script>
+</body>
+</html>
