@@ -35,18 +35,29 @@ lei al centro del fondo come foto scontornata (`aula/assets/lei.webp`). Dopo
 e parte `aula/assets/audio.mp3` (audio del TikTok, tagliato prima della
 sigla finale, normalizzato e spinto oltre il 100% con WebAudio).
 
-## Anime Runner (`anime-runner/`)
+## Anime Studio (`anime-runner/`)
 
-Sotto-sito a parte: runner a 3 corsie per telefono in cui si collezionano i 10
-personaggi anime maschili più fighi. Per ora si giocano Gojo (Shibuya, boss
-Sukuna) e Sung Jin-Woo (dungeon, boss Igris), il secondo si sblocca battendo il
-primo. Si sterza inclinando il telefono, oppure con swipe/tocco ai lati o le
-frecce da PC. Si raccolgono almeno 5 frammenti su 10, poi si batte il boss e si
-ottiene la carta con la foto (`anime-runner/assets/`, dalle wiki Fandom).
-I progressi restano nel `localStorage` del telefono.
+Pagina per telefono per generare immagini di personaggi anime maschili con
+**ComfyUI**. Si sceglie un personaggio (Gojo, Sung Jin-Woo e qualche preset con
+prompt pronto, più un campo libero), il formato (ritratto/quadrato/largo) e si
+tocca "Genera". La pagina parla con ComfyUI via API: `POST /prompt`, poi
+controlla `GET /history/<id>` finché l'immagine è pronta e la mostra da
+`/view`. Le anteprime dei due personaggi sono le immagini già in
+`anime-runner/assets/`.
 
-Per provare subito il boss: `anime-runner/#boss`. I sensori su iPhone
-funzionano solo in HTTPS (GitHub Pages va bene).
+L'indirizzo di ComfyUI **non è nel codice**: si incolla nel campo sotto ⚙️ e
+resta nel `localStorage` del telefono (comodo coi tunnel che cambiano URL).
+
+Perché funzioni da remoto (la pagina su GitHub Pages è `https`):
+- ComfyUI avviato con CORS: `--enable-cors-header "*"`;
+- esposto con un tunnel **https** (es. Cloudflare Tunnel o ngrok), perché un
+  sito https non può chiamare un `http` locale;
+- nel codice vanno confermati, sul workflow vero, il nome del checkpoint
+  (`CKPT`) e i numeri dei nodi (`POS_NODE`, `NEG_NODE`, `SEED_NODE`,
+  `SIZE_NODE`): ora c'è un txt2img standard con i placeholder `__DA_IMPOSTARE__`.
+
+(La cartella conserva il vecchio nome `anime-runner/` così i link già
+condivisi restano validi; prima era un runner a corsie, ora sostituito.)
 
 ## L'Oracolo (`oracolo/`)
 
