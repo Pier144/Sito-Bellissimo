@@ -44,6 +44,9 @@ manda il workflow a ComfyUI (`POST /prompt`), controlla `GET /history/<id>`
 finché l'immagine è pronta e la mostra da `/view`.
 
 - **Anime**: MILF-Soup v3, base Anima (30 passi, cfg 4,5, er_sde), ~1,2 MP.
+  Con lo stile Anime, se la descrizione nomina Jin-Woo si aggiunge da solo il
+  LoRA `jin-woo-sung-s2-anima-lora-nochekaiser` (Civitai 2946262, per Anima)
+  con la sua parola chiave `jin-woo sung` (lista `LORAS` nella pagina).
 - **Realistico**: LUSTIFY Krea2 fp8 (8 passi, cfg 1), ~1,5 MP.
 
 "Genera" si può premere più volte di fila: ogni pressione aggiunge una

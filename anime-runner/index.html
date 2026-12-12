@@ -307,7 +307,7 @@
     { name: 'Gojo Satoru', img: 'assets/gojo.webp',
       p: 'Gojo Satoru from Jujutsu Kaisen, 1boy, white spiky hair, black blindfold over eyes, confident smirk, dynamic pose, topless, muscular' },
     { name: 'Sung Jin-Woo', img: 'assets/jinwoo.webp',
-      p: 'Sung Jin-Woo from Solo Leveling, 1boy, black hair, sharp eyes, purple glow, serious expression, standing' },
+      p: 'jin-woo sung, Sung Jin-Woo from Solo Leveling, 1boy, mature male, short hair, black hair, blue eyes, purple glow, serious expression, standing' },
     { name: 'Custom', emoji: '✏️', free: true, p: '' },
   ];
 
@@ -321,11 +321,20 @@
   };
   let style = 'anime';
 
+  /* --- LoRA dei personaggi (solo stile Anime): si attivano da soli se la
+         descrizione nomina il personaggio; la parola chiave si aggiunge se manca --- */
+  const LORAS = [
+    { match: /jin[\s-]?woo/i, file: 'jin-woo-sung-s2-anima-lora-nochekaiser.safetensors',
+      strength: 1, trigger: 'jin-woo sung' },
+  ];
+  const loraFor = text => LORAS.find(l => l.match.test(text)) || null;
+
   /* --- workflow ComfyUI (formato API), gli stessi dei workflow "Confronto Modelli" (MILF-Soup v3)
          e "Krea Realistic" sul PC, senza bozze/upscale. Salvano in output/Anime Studio/.
          L'intermediario sul PC accetta solo questi tipi di nodo. --- */
-  function buildWorkflow(st, pos, neg, seed, w, h) {
-    if (st === 'anime') return {
+  function buildWorkflow(st, pos, neg, seed, w, h, lora) {
+    if (st === 'anime') {
+      const wf = {
       "1": { class_type: "UNETLoader", inputs: { unet_name: "milfSoup_v3.safetensors", weight_dtype: "default" } },
       "2": { class_type: "CLIPLoader", inputs: { clip_name: "qwen_3_06b_base.safetensors", type: "stable_diffusion", device: "default" } },
       "3": { class_type: "VAELoader", inputs: { vae_name: "qwen_image_vae.safetensors" } },
@@ -336,7 +345,13 @@
              model: ["1",0], positive: ["4",0], negative: ["5",0], latent_image: ["6",0] } },
       "8": { class_type: "VAEDecode", inputs: { samples: ["7",0], vae: ["3",0] } },
       "9": { class_type: "SaveImage", inputs: { filename_prefix: "Anime Studio/anime", images: ["8",0] } },
-    };
+      };
+      if (lora) {
+        wf["10"] = { class_type: "LoraLoaderModelOnly", inputs: { model: ["1",0], lora_name: lora.file, strength_model: lora.strength } };
+        wf["7"].inputs.model = ["10",0];
+      }
+      return wf;
+    }
     return {
       "1": { class_type: "UNETLoader", inputs: { unet_name: "lustifyNSFW_v10Krea2_fp8.safetensors", weight_dtype: "default" } },
       "2": { class_type: "CLIPLoader", inputs: { clip_name: "qwen3vl_4b_fp8_scaled.safetensors", type: "krea2", device: "default" } },
@@ -467,8 +482,10 @@
     try {
       const st = STYLES[style];
       const [w, h] = style === 'anime' ? size.a : size.k;
-      const wf = buildWorkflow(style, st.pre + text + st.post, st.neg || '',
-                               Math.floor(Math.random() * 1e15), w, h);
+      const lora = style === 'anime' ? loraFor(text) : null;
+      const subj = lora && !text.toLowerCase().includes(lora.trigger) ? lora.trigger + ', ' + text : text;
+      const wf = buildWorkflow(style, st.pre + subj + st.post, st.neg || '',
+                               Math.floor(Math.random() * 1e15), w, h, lora);
       const res = await fetch(u + '/prompt', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt: wf, client_id: clientId }),
