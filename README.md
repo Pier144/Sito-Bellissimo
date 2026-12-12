@@ -13,6 +13,10 @@ Le zebre sono disegnate in SVG dentro la pagina e non con l'emoji 🦓, perché
 l'emoji guarda in versi diversi a seconda del telefono. L'unico suono è lo
 sparo, sintetizzato con WebAudio.
 
+Sotto il pulsante "Caccia!" e sotto "Rigioca" c'è la sezione "Gli altri
+mini-siti" con i link a tutte le cartelle qui sotto. Per aggiungerne uno basta
+una riga nella lista `SITES` in fondo a `index.html`.
+
 ## Scherzi precedenti
 
 Ripristinati così com'erano, ognuno nella sua cartella con i suoi file:

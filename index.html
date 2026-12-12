@@ -213,6 +213,28 @@
   #end.on { display: flex; }
   #end .card { animation: drop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
   @keyframes drop { from { transform: translateY(-120vh); } }
+
+  /* sui telefoni bassi la card con i link puo' superare lo schermo: si scorre */
+  #intro, #end { overflow-y: auto; touch-action: pan-y; }
+  #intro .card, #end .card { margin: auto; }
+
+  /* --- link agli altri mini-siti --- */
+  .sites { margin-top: 22px; padding-top: 14px; border-top: 3px dashed rgba(42,26,8,.35); }
+  .sites h2 { margin: 0 0 10px; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; }
+  .sites ul {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .sites a {
+    display: flex; align-items: center; gap: 6px;
+    height: 100%; padding: 8px 10px;
+    font-weight: bold; font-size: 14px; line-height: 1.2; text-align: left;
+    color: var(--ink); text-decoration: none;
+    background: #ffe7a8; border: 3px solid var(--ink); border-radius: 10px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+  .sites a span { font-size: 20px; }
+  .sites a:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 </style>
 </head>
 <body>
@@ -522,6 +544,25 @@
   }
 
   document.getElementById('again').addEventListener('click', () => location.reload());
+
+  /* --- link agli altri mini-siti, nella card iniziale e in quella finale --- */
+  const SITES = [
+    ['torre-sushi/', '🍣', 'Torre di Sushi'],
+    ['oracolo/', '🥠', "L'Oracolo"],
+    ['anime-runner/', '🏃', 'Anime Runner'],
+    ['aula/', '🎓', 'Aula'],
+    ['premio/', '🎁', 'Hai vinto!!!'],
+    ['verifica/', '🤖', 'Verifica anti-bot'],
+  ];
+  document.querySelectorAll('#intro .card, #end .card').forEach(card => {
+    const nav = document.createElement('nav');
+    nav.className = 'sites';
+    nav.innerHTML = '<h2>Gli altri mini-siti</h2><ul>' +
+      SITES.map(([href, icon, name]) =>
+        `<li><a href="${href}"><span>${icon}</span>${name}</a></li>`).join('') +
+      '</ul>';
+    card.appendChild(nav);
+  });
 
   document.getElementById('go').addEventListener('click', () => {
     unlockAudio();
