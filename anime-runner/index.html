@@ -93,6 +93,8 @@
     color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 13px;
   }
   .chip.on { color: #06202a; background: var(--cyan); border-color: var(--cyan); font-weight: 700; }
+  #ratios .chip { display: inline-flex; align-items: center; gap: 7px; }
+  .shape { display: inline-block; height: 16px; border: 2px solid currentColor; border-radius: 3px; opacity: .85; }
 
   .btn {
     width: 100%; padding: 15px; border-radius: 14px; font-weight: 800; font-size: 18px;
@@ -289,7 +291,7 @@
   RATIOS.forEach((rt, i) => {
     const b = document.createElement('button');
     b.className = 'chip' + (i === 0 ? ' on' : '');
-    b.textContent = rt.r;
+    b.innerHTML = `<i class="shape" style="aspect-ratio:${rt.w}/${rt.h}"></i>${rt.r}`;
     b.addEventListener('click', () => {
       document.querySelectorAll('#ratios .chip').forEach(x => x.classList.remove('on'));
       b.classList.add('on');
