@@ -43,7 +43,7 @@ libera), lo stile, il formato (da 9:16 a 16:9) e si tocca "Genera". La pagina
 manda il workflow a ComfyUI (`POST /prompt`), controlla `GET /history/<id>`
 finché l'immagine è pronta e la mostra da `/view`.
 
-- **Anime**: Anima Aesthetic v1.1 (30 passi, cfg 4, er_sde), ~1,2 MP.
+- **Anime**: MILF-Soup v3, base Anima (30 passi, cfg 4,5, er_sde), ~1,2 MP.
 - **Realistico**: LUSTIFY Krea2 fp8 (8 passi, cfg 1), ~1,5 MP.
 
 "Genera" si può premere più volte di fila: ogni pressione aggiunge una
