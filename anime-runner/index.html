@@ -298,6 +298,8 @@
 (() => {
   const $ = s => document.querySelector(s);
   const LS = 'comfyUrl';
+  // collegamento predefinito (intermediario sul PC); nel ⚙️ si puo' sostituire
+  const DEFAULT_URL = 'https://yggdrasill.tail4f2f89.ts.net:8443/IUAqlaRNnvnwGCFC2YcZSWz3';
 
   /* --- personaggi: solo il soggetto visibile, senza i tag di qualita'
          (quelli sono nascosti e aggiunti in automatico secondo lo stile) --- */
@@ -363,7 +365,7 @@
   let sel = null, size = { ...RATIOS[0] };
   const clientId = 'amica-' + Math.random().toString(36).slice(2);
 
-  function base() { return (localStorage.getItem(LS) || '').trim().replace(/\/+$/, ''); }
+  function base() { return (localStorage.getItem(LS) || DEFAULT_URL).trim().replace(/\/+$/, ''); }
 
   /* --- personaggi UI --- */
   const charsEl = $('#chars');
@@ -409,7 +411,7 @@
   });
 
   /* --- impostazioni --- */
-  $('#url').value = localStorage.getItem(LS) || '';
+  $('#url').value = localStorage.getItem(LS) || DEFAULT_URL;
   $('#gear').addEventListener('click', () => $('#setup').classList.toggle('on'));
   $('#url').addEventListener('change', () => {
     localStorage.setItem(LS, $('#url').value.trim());

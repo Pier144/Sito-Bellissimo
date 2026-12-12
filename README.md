@@ -71,8 +71,10 @@ intermediario sul PC esposto con Tailscale Funnel. L'intermediario lascia
 passare solo `system_stats`, `galleria`, `nascondi`, `coda`, `annulla`, `prompt` (solo i nodi di questi workflow e solo
 salvataggi in `Anime Studio/`), `history` e `view` delle immagini di quella
 cartella, e risponde solo se nel percorso c'è la chiave. L'indirizzo completo
-(con la chiave) **non è nel codice**: si incolla nel campo sotto ⚙️ e resta nel
-`localStorage` del telefono. Sul PC devono essere accesi ComfyUI e
+(con la chiave) è già nel codice (`DEFAULT_URL`), quindi la pagina si collega
+da sola; nel campo sotto ⚙️ se ne può mettere un altro, che resta nel
+`localStorage` del telefono. Se la chiave cambia sul PC va aggiornato
+`DEFAULT_URL`. Sul PC devono essere accesi ComfyUI e
 l'intermediario.
 
 (La cartella conserva il vecchio nome `anime-runner/` così i link già
