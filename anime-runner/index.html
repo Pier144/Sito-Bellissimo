@@ -85,6 +85,11 @@
     padding: 10px 12px; font: inherit; resize: vertical;
   }
   textarea { min-height: 70px; }
+  select {
+    width: 100%; background: #0c0718; color: var(--txt);
+    border: 1px solid rgba(139,92,255,.35); border-radius: 10px;
+    padding: 10px 12px; font: inherit;
+  }
   textarea:focus, input:focus { outline: 0; border-color: var(--cyan); }
 
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -164,7 +169,13 @@
       <button class="chip" id="test">Prova collegamento</button>
       <span id="dot"><span class="dot" id="led"></span><span class="small" id="ledtxt">non collegato</span></span>
     </div>
-    <p class="small" style="margin-bottom:0">Incolla qui l'indirizzo <b>https</b> del tunnel di ComfyUI. Resta salvato sul telefono.</p>
+    <p class="small">Incolla qui l'indirizzo <b>https</b> del tunnel di ComfyUI. Resta salvato sul telefono.</p>
+    <div id="models" style="display:none">
+      <p class="label" style="margin-top:14px">Modello per lo stile Anime</p>
+      <select id="ckptAnime"></select>
+      <p class="label" style="margin-top:12px">Modello per lo stile Realistico</p>
+      <select id="ckptReal"></select>
+    </div>
   </div>
 
   <!-- personaggio -->
@@ -243,19 +254,19 @@
     "8": { class_type: "VAEDecode", inputs: { samples: ["3",0], vae: ["4",2] } },
     "9": { class_type: "SaveImage", inputs: { filename_prefix: "amica", images: ["8",0] } },
   };
-  // nome del checkpoint anime (da confermare stasera)
-  const CKPT = "__DA_IMPOSTARE__";
   // nodi su cui agiamo
   const POS_NODE = "6", NEG_NODE = "7", SEED_NODE = "3", SIZE_NODE = "5";
 
   /* --- formati: dal verticale telefono all'orizzontale (multipli di 64) --- */
+  // w/h per modelli SD 1.5, xw/xh per modelli SDXL (Pony, Illustrious...)
   const RATIOS = [
-    { r: '9:16', w: 512, h: 896 },
-    { r: '3:4',  w: 576, h: 768 },
-    { r: '1:1',  w: 704, h: 704 },
-    { r: '4:3',  w: 768, h: 576 },
-    { r: '16:9', w: 896, h: 512 },
+    { r: '9:16', w: 512, h: 896, xw: 768,  xh: 1344 },
+    { r: '3:4',  w: 576, h: 768, xw: 896,  xh: 1152 },
+    { r: '1:1',  w: 704, h: 704, xw: 1024, xh: 1024 },
+    { r: '4:3',  w: 768, h: 576, xw: 1152, xh: 896 },
+    { r: '16:9', w: 896, h: 512, xw: 1344, xh: 768 },
   ];
+  const isXL = name => /xl|pony|illustrious|noob/i.test(name);
 
   /* --- stato --- */
   let sel = null, size = { ...RATIOS[0] }, busy = false;
@@ -324,9 +335,29 @@
     setLed('wait', 'provo...');
     try {
       const r = await fetch(u + '/system_stats', { cache: 'no-store' });
-      if (r.ok) setLed('ok', 'collegato ✓');
+      if (r.ok) { setLed('ok', 'collegato ✓'); loadModels(u); }
       else setLed('', 'risponde ' + r.status);
     } catch (e) { setLed('', 'non raggiungibile'); }
+  }
+
+  /* --- modelli: elenco letto da ComfyUI, scelta salvata sul telefono --- */
+  async function loadModels(u) {
+    try {
+      const j = await (await fetch(u + '/object_info/CheckpointLoaderSimple', { cache: 'no-store' })).json();
+      const v = j.CheckpointLoaderSimple.input.required.ckpt_name;
+      const list = Array.isArray(v[0]) ? v[0] : ((v[1] && v[1].options) || []);
+      if (!list.length) { setLed('', 'nessun modello trovato'); return; }
+      [['#ckptAnime', 'ckptAnime', /anime|pony|illustrious|noob|counterfeit|anything|meina/i],
+       ['#ckptReal', 'ckptReal', /real|photo|juggernaut|epic|cyber|dream/i]].forEach(([sel, key, hint]) => {
+        const el = $(sel);
+        el.innerHTML = list.map(n => `<option>${n.replace(/</g, '&lt;')}</option>`).join('');
+        const saved = localStorage.getItem(key);
+        el.value = list.includes(saved) ? saved : (list.find(n => hint.test(n)) || list[0]);
+        localStorage.setItem(key, el.value);
+        el.onchange = () => localStorage.setItem(key, el.value);
+      });
+      $('#models').style.display = '';
+    } catch (e) { setLed('', 'collegato, ma non leggo i modelli'); }
   }
 
   /* --- generazione --- */
@@ -352,12 +383,15 @@
     try {
       // costruisci il workflow
       const wf = JSON.parse(JSON.stringify(WORKFLOW));
-      wf["4"].inputs.ckpt_name = CKPT;
+      const ckpt = localStorage.getItem(style === 'anime' ? 'ckptAnime' : 'ckptReal');
+      if (!ckpt) throw new Error('Scegli il modello nel ⚙️ (premi "Prova collegamento").');
+      wf["4"].inputs.ckpt_name = ckpt;
+      const xl = isXL(ckpt);
       wf[POS_NODE].inputs.text = text + ', ' + STYLES[style].pos;
       wf[NEG_NODE].inputs.text = NEG_BASE + ', ' + STYLES[style].neg;
       wf[SEED_NODE].inputs.seed = Math.floor(Math.random() * 1e15);
-      wf[SIZE_NODE].inputs.width = size.w;
-      wf[SIZE_NODE].inputs.height = size.h;
+      wf[SIZE_NODE].inputs.width = xl ? size.xw : size.w;
+      wf[SIZE_NODE].inputs.height = xl ? size.xh : size.h;
 
       const res = await fetch(u + '/prompt', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
