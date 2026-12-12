@@ -37,24 +37,26 @@ sigla finale, normalizzato e spinto oltre il 100% con WebAudio).
 
 ## Anime Studio (`anime-runner/`)
 
-Pagina per telefono per generare immagini di personaggi anime maschili con
-**ComfyUI**. Si sceglie un personaggio (Gojo, Sung Jin-Woo e qualche preset con
-prompt pronto, più un campo libero), il formato (ritratto/quadrato/largo) e si
-tocca "Genera". La pagina parla con ComfyUI via API: `POST /prompt`, poi
-controlla `GET /history/<id>` finché l'immagine è pronta e la mostra da
-`/view`. Le anteprime dei due personaggi sono le immagini già in
-`anime-runner/assets/`.
+Pagina per telefono per generare immagini di personaggi anime con **ComfyUI**.
+Si sceglie un personaggio (Gojo, Sung Jin-Woo o "Custom" con descrizione
+libera), lo stile, il formato (da 9:16 a 16:9) e si tocca "Genera". La pagina
+manda il workflow a ComfyUI (`POST /prompt`), controlla `GET /history/<id>`
+finché l'immagine è pronta e la mostra da `/view`.
 
-L'indirizzo di ComfyUI **non è nel codice**: si incolla nel campo sotto ⚙️ e
-resta nel `localStorage` del telefono (comodo coi tunnel che cambiano URL).
+- **Anime**: Anima Aesthetic v1.1 (30 passi, cfg 4, er_sde), ~1,2 MP.
+- **Realistico**: LUSTIFY Krea2 fp8 (8 passi, cfg 1), ~1,5 MP.
 
-Perché funzioni da remoto (la pagina su GitHub Pages è `https`):
-- ComfyUI avviato con CORS: `--enable-cors-header "*"`;
-- esposto con un tunnel **https** (es. Cloudflare Tunnel o ngrok), perché un
-  sito https non può chiamare un `http` locale;
-- nel codice vanno confermati, sul workflow vero, il nome del checkpoint
-  (`CKPT`) e i numeri dei nodi (`POS_NODE`, `NEG_NODE`, `SEED_NODE`,
-  `SIZE_NODE`): ora c'è un txt2img standard con i placeholder `__DA_IMPOSTARE__`.
+I due workflow sono in `buildWorkflow()` (solo nodi base di ComfyUI) e salvano
+in `output/Anime Studio/` sul PC.
+
+Collegamento: la pagina (https su GitHub Pages) parla con un piccolo
+intermediario sul PC esposto con Tailscale Funnel. L'intermediario lascia
+passare solo `system_stats`, `prompt` (solo i nodi di questi workflow e solo
+salvataggi in `Anime Studio/`), `history` e `view` delle immagini di quella
+cartella, e risponde solo se nel percorso c'è la chiave. L'indirizzo completo
+(con la chiave) **non è nel codice**: si incolla nel campo sotto ⚙️ e resta nel
+`localStorage` del telefono. Sul PC devono essere accesi ComfyUI e
+l'intermediario.
 
 (La cartella conserva il vecchio nome `anime-runner/` così i link già
 condivisi restano validi; prima era un runner a corsie, ora sostituito.)

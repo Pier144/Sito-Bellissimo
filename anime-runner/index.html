@@ -164,18 +164,12 @@
   <!-- collegamento a ComfyUI -->
   <div class="card" id="setup">
     <p class="label">Collegamento a ComfyUI</p>
-    <input type="url" id="url" placeholder="https://....trycloudflare.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input type="url" id="url" placeholder="https://…:8443/…" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="row" style="margin-top:10px">
       <button class="chip" id="test">Prova collegamento</button>
       <span id="dot"><span class="dot" id="led"></span><span class="small" id="ledtxt">non collegato</span></span>
     </div>
-    <p class="small">Incolla qui l'indirizzo <b>https</b> del tunnel di ComfyUI. Resta salvato sul telefono.</p>
-    <div id="models" style="display:none">
-      <p class="label" style="margin-top:14px">Modello per lo stile Anime</p>
-      <select id="ckptAnime"></select>
-      <p class="label" style="margin-top:12px">Modello per lo stile Realistico</p>
-      <select id="ckptReal"></select>
-    </div>
+    <p class="small">Incolla qui l'indirizzo <b>https</b> completo che ti è stato dato. Resta salvato sul telefono.</p>
   </div>
 
   <!-- personaggio -->
@@ -226,47 +220,61 @@
          (quelli sono nascosti e aggiunti in automatico secondo lo stile) --- */
   const CHARS = [
     { name: 'Gojo Satoru', img: 'assets/gojo.webp',
-      p: 'Gojo Satoru, white spiky hair, blindfold over eyes, confident smirk, dynamic pose' },
+      p: 'Gojo Satoru from Jujutsu Kaisen, white spiky hair, black blindfold over eyes, confident smirk, dynamic pose' },
     { name: 'Sung Jin-Woo', img: 'assets/jinwoo.webp',
-      p: 'Sung Jin-Woo, black hair, sharp eyes, purple glow, serious expression, standing' },
+      p: 'Sung Jin-Woo from Solo Leveling, black hair, sharp eyes, purple glow, serious expression, standing' },
     { name: 'Custom', emoji: '✏️', free: true, p: '' },
   ];
 
-  /* --- stile: tag aggiunti dietro le quinte, non mostrati nella descrizione --- */
+  /* --- stile: tag aggiunti dietro le quinte, non mostrati nella descrizione.
+         Anime = Anima Aesthetic (qualita' in testa, negativo consigliato da Anima);
+         Realistico = LUSTIFY Krea2 (cfg 1, il negativo non serve). --- */
   const STYLES = {
-    anime:     { pos: 'masterpiece, best quality, anime style, highly detailed, sharp focus, vibrant colors',
-                 neg: 'photo, photorealistic, 3d render, realistic' },
-    realistic: { pos: 'masterpiece, best quality, photorealistic, realistic, detailed skin, cinematic lighting, depth of field, 8k, sharp focus',
-                 neg: 'cartoon, anime, illustration, drawing, 2d, flat colors' },
+    anime:     { pre: 'masterpiece, best quality, highres, ', post: '',
+                 neg: 'worst quality, low quality, score_1, score_2, score_3, artist name, jpeg artifacts, chromatic aberration' },
+    realistic: { pre: '', post: ', photorealistic photo, realistic skin texture, cinematic lighting, depth of field, sharp focus' },
   };
-  const NEG_BASE = 'lowres, bad anatomy, bad hands, extra fingers, watermark, signature, blurry, deformed, ugly, text';
   let style = 'anime';
 
-  /* --- workflow ComfyUI (formato API). I numeri dei nodi e il checkpoint
-         si adattano stasera al workflow vero. __POS__/__NEG__/__SEED__/__W__/__H__
-         vengono sostituiti prima di inviare. --- */
-  const WORKFLOW = {
-    "3": { class_type: "KSampler", inputs: { seed: 0, steps: 24, cfg: 7, sampler_name: "euler_ancestral", scheduler: "normal", denoise: 1, model: ["4",0], positive: ["6",0], negative: ["7",0], latent_image: ["5",0] } },
-    "4": { class_type: "CheckpointLoaderSimple", inputs: { ckpt_name: "__CKPT__" } },
-    "5": { class_type: "EmptyLatentImage", inputs: { width: 512, height: 768, batch_size: 1 } },
-    "6": { class_type: "CLIPTextEncode", inputs: { text: "__POS__", clip: ["4",1] } },
-    "7": { class_type: "CLIPTextEncode", inputs: { text: "__NEG__", clip: ["4",1] } },
-    "8": { class_type: "VAEDecode", inputs: { samples: ["3",0], vae: ["4",2] } },
-    "9": { class_type: "SaveImage", inputs: { filename_prefix: "amica", images: ["8",0] } },
-  };
-  // nodi su cui agiamo
-  const POS_NODE = "6", NEG_NODE = "7", SEED_NODE = "3", SIZE_NODE = "5";
+  /* --- workflow ComfyUI (formato API), gli stessi dei workflow "Anima" e
+         "Krea Realistic" sul PC, senza bozze/upscale. Salvano in output/Anime Studio/.
+         L'intermediario sul PC accetta solo questi tipi di nodo. --- */
+  function buildWorkflow(st, pos, neg, seed, w, h) {
+    if (st === 'anime') return {
+      "1": { class_type: "UNETLoader", inputs: { unet_name: "anima-aesthetic-v1.1.safetensors", weight_dtype: "default" } },
+      "2": { class_type: "CLIPLoader", inputs: { clip_name: "qwen_3_06b_base.safetensors", type: "stable_diffusion", device: "default" } },
+      "3": { class_type: "VAELoader", inputs: { vae_name: "qwen_image_vae.safetensors" } },
+      "4": { class_type: "CLIPTextEncode", inputs: { text: pos, clip: ["2",0] } },
+      "5": { class_type: "CLIPTextEncode", inputs: { text: neg, clip: ["2",0] } },
+      "6": { class_type: "EmptyLatentImage", inputs: { width: w, height: h, batch_size: 1 } },
+      "7": { class_type: "KSampler", inputs: { seed, steps: 30, cfg: 4, sampler_name: "er_sde", scheduler: "simple", denoise: 1,
+             model: ["1",0], positive: ["4",0], negative: ["5",0], latent_image: ["6",0] } },
+      "8": { class_type: "VAEDecode", inputs: { samples: ["7",0], vae: ["3",0] } },
+      "9": { class_type: "SaveImage", inputs: { filename_prefix: "Anime Studio/anime", images: ["8",0] } },
+    };
+    return {
+      "1": { class_type: "UNETLoader", inputs: { unet_name: "lustifyNSFW_v10Krea2_fp8.safetensors", weight_dtype: "default" } },
+      "2": { class_type: "CLIPLoader", inputs: { clip_name: "qwen3vl_4b_fp8_scaled.safetensors", type: "krea2", device: "default" } },
+      "3": { class_type: "VAELoader", inputs: { vae_name: "qwen_image_vae.safetensors" } },
+      "4": { class_type: "CLIPTextEncode", inputs: { text: pos, clip: ["2",0] } },
+      "5": { class_type: "ConditioningZeroOut", inputs: { conditioning: ["4",0] } },
+      "6": { class_type: "EmptyHunyuanLatentVideo", inputs: { width: w, height: h, length: 1, batch_size: 1 } },
+      "7": { class_type: "KSampler", inputs: { seed, steps: 8, cfg: 1, sampler_name: "euler", scheduler: "simple", denoise: 1,
+             model: ["1",0], positive: ["4",0], negative: ["5",0], latent_image: ["6",0] } },
+      "8": { class_type: "VAEDecode", inputs: { samples: ["7",0], vae: ["3",0] } },
+      "9": { class_type: "SaveImage", inputs: { filename_prefix: "Anime Studio/realistico", images: ["8",0] } },
+    };
+  }
 
-  /* --- formati: dal verticale telefono all'orizzontale (multipli di 64) --- */
-  // w/h per modelli SD 1.5, xw/xh per modelli SDXL (Pony, Illustrious...)
+  /* --- formati: dal verticale telefono all'orizzontale.
+         a = Anima (~1,2 MP, multipli di 64), k = Krea2 (~1,5 MP, multipli di 16) --- */
   const RATIOS = [
-    { r: '9:16', w: 512, h: 896, xw: 768,  xh: 1344 },
-    { r: '3:4',  w: 576, h: 768, xw: 896,  xh: 1152 },
-    { r: '1:1',  w: 704, h: 704, xw: 1024, xh: 1024 },
-    { r: '4:3',  w: 768, h: 576, xw: 1152, xh: 896 },
-    { r: '16:9', w: 896, h: 512, xw: 1344, xh: 768 },
+    { r: '9:16', w: 9,  h: 16, a: [832, 1472],  k: [864, 1536] },
+    { r: '3:4',  w: 3,  h: 4,  a: [960, 1280],  k: [1056, 1408] },
+    { r: '1:1',  w: 1,  h: 1,  a: [1088, 1088], k: [1216, 1216] },
+    { r: '4:3',  w: 4,  h: 3,  a: [1280, 960],  k: [1408, 1056] },
+    { r: '16:9', w: 16, h: 9,  a: [1472, 832],  k: [1536, 864] },
   ];
-  const isXL = name => /xl|pony|illustrious|noob/i.test(name);
 
   /* --- stato --- */
   let sel = null, size = { ...RATIOS[0] }, busy = false;
@@ -335,29 +343,10 @@
     setLed('wait', 'provo...');
     try {
       const r = await fetch(u + '/system_stats', { cache: 'no-store' });
-      if (r.ok) { setLed('ok', 'collegato ✓'); loadModels(u); }
-      else setLed('', 'risponde ' + r.status);
+      if (r.ok) setLed('ok', 'collegato ✓');
+      else if (r.status === 404) setLed('', 'indirizzo sbagliato');
+      else setLed('', 'il PC è acceso, ComfyUI no');
     } catch (e) { setLed('', 'non raggiungibile'); }
-  }
-
-  /* --- modelli: elenco letto da ComfyUI, scelta salvata sul telefono --- */
-  async function loadModels(u) {
-    try {
-      const j = await (await fetch(u + '/object_info/CheckpointLoaderSimple', { cache: 'no-store' })).json();
-      const v = j.CheckpointLoaderSimple.input.required.ckpt_name;
-      const list = Array.isArray(v[0]) ? v[0] : ((v[1] && v[1].options) || []);
-      if (!list.length) { setLed('', 'nessun modello trovato'); return; }
-      [['#ckptAnime', 'ckptAnime', /anime|pony|illustrious|noob|counterfeit|anything|meina/i],
-       ['#ckptReal', 'ckptReal', /real|photo|juggernaut|epic|cyber|dream/i]].forEach(([sel, key, hint]) => {
-        const el = $(sel);
-        el.innerHTML = list.map(n => `<option>${n.replace(/</g, '&lt;')}</option>`).join('');
-        const saved = localStorage.getItem(key);
-        el.value = list.includes(saved) ? saved : (list.find(n => hint.test(n)) || list[0]);
-        localStorage.setItem(key, el.value);
-        el.onchange = () => localStorage.setItem(key, el.value);
-      });
-      $('#models').style.display = '';
-    } catch (e) { setLed('', 'collegato, ma non leggo i modelli'); }
   }
 
   /* --- generazione --- */
@@ -382,16 +371,10 @@
 
     try {
       // costruisci il workflow
-      const wf = JSON.parse(JSON.stringify(WORKFLOW));
-      const ckpt = localStorage.getItem(style === 'anime' ? 'ckptAnime' : 'ckptReal');
-      if (!ckpt) throw new Error('Scegli il modello nel ⚙️ (premi "Prova collegamento").');
-      wf["4"].inputs.ckpt_name = ckpt;
-      const xl = isXL(ckpt);
-      wf[POS_NODE].inputs.text = text + ', ' + STYLES[style].pos;
-      wf[NEG_NODE].inputs.text = NEG_BASE + ', ' + STYLES[style].neg;
-      wf[SEED_NODE].inputs.seed = Math.floor(Math.random() * 1e15);
-      wf[SIZE_NODE].inputs.width = xl ? size.xw : size.w;
-      wf[SIZE_NODE].inputs.height = xl ? size.xh : size.h;
+      const st = STYLES[style];
+      const [w, h] = style === 'anime' ? size.a : size.k;
+      const wf = buildWorkflow(style, st.pre + text + st.post, st.neg || '',
+                               Math.floor(Math.random() * 1e15), w, h);
 
       const res = await fetch(u + '/prompt', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -420,7 +403,7 @@
   }
 
   async function waitForImage(u, id, t0) {
-    for (let i = 0; i < 600; i++) { // ~5 min max
+    for (let i = 0; i < 1200; i++) { // ~10 min max (il primo giro carica i modelli)
       await sleep(500);
       let h;
       try { h = await (await fetch(u + '/history/' + id, { cache: 'no-store' })).json(); }
