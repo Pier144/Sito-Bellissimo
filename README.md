@@ -46,6 +46,15 @@ finché l'immagine è pronta e la mostra da `/view`.
 - **Anime**: Anima Aesthetic v1.1 (30 passi, cfg 4, er_sde), ~1,2 MP.
 - **Realistico**: LUSTIFY Krea2 fp8 (8 passi, cfg 1), ~1,5 MP.
 
+"Genera" si può premere più volte di fila: ogni pressione aggiunge una
+generazione alla **coda** (anche con personaggio, stile o formato diversi).
+ComfyUI le fa una alla volta; nella sezione "Coda" ognuna mostra il suo stato
+(in coda con la posizione, in corso coi secondi, fatta, annullata, errore),
+con ✕ per toglierla dalla coda o interromperla se è già partita. Toccando una
+finita la si rivede in grande; "Pulisci" toglie dalla lista quelle finite. La
+lista vive solo nella pagina: ricaricando sparisce (le immagini restano nella
+galleria).
+
 I due workflow sono in `buildWorkflow()` (solo nodi base di ComfyUI) e salvano
 in `output/Anime Studio/` sul PC.
 
@@ -59,7 +68,7 @@ nessuna cronologia salvata a parte.
 
 Collegamento: la pagina (https su GitHub Pages) parla con un piccolo
 intermediario sul PC esposto con Tailscale Funnel. L'intermediario lascia
-passare solo `system_stats`, `galleria`, `nascondi`, `prompt` (solo i nodi di questi workflow e solo
+passare solo `system_stats`, `galleria`, `nascondi`, `coda`, `annulla`, `prompt` (solo i nodi di questi workflow e solo
 salvataggi in `Anime Studio/`), `history` e `view` delle immagini di quella
 cartella, e risponde solo se nel percorso c'è la chiave. L'indirizzo completo
 (con la chiave) **non è nel codice**: si incolla nel campo sotto ⚙️ e resta nel
