@@ -215,9 +215,9 @@
          (quelli sono nascosti e aggiunti in automatico secondo lo stile) --- */
   const CHARS = [
     { name: 'Gojo Satoru', img: 'assets/gojo.webp',
-      p: 'Gojo Satoru, white spiky hair, blindfold over eyes, black jujutsu uniform, confident smirk, dynamic pose' },
+      p: 'Gojo Satoru, white spiky hair, blindfold over eyes, confident smirk, dynamic pose' },
     { name: 'Sung Jin-Woo', img: 'assets/jinwoo.webp',
-      p: 'Sung Jin-Woo, black hair, sharp eyes, dark shadow monarch armor, purple glow, serious expression, standing' },
+      p: 'Sung Jin-Woo, black hair, sharp eyes, purple glow, serious expression, standing' },
     { name: 'Custom', emoji: '✏️', free: true, p: '' },
   ];
 
@@ -273,8 +273,13 @@
       sel = i;
       document.querySelectorAll('.char').forEach(x => x.classList.remove('on'));
       b.classList.add('on');
-      if (!c.free) $('#prompt').value = c.p;
-      else $('#prompt').focus();
+      if (!c.free) { $('#prompt').value = c.p; }
+      else {
+        // svuota solo se c'e' ancora un preset intatto; se ha scritto lei, lo tiene
+        const presets = CHARS.filter(x => !x.free).map(x => x.p);
+        if (presets.includes($('#prompt').value.trim())) $('#prompt').value = '';
+        $('#prompt').focus();
+      }
     });
     charsEl.appendChild(b);
   });
