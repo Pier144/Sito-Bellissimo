@@ -52,12 +52,14 @@ in `output/Anime Studio/` sul PC.
 Sotto il risultato c'è "Le tue immagini": tutte le immagini già salvate in
 quella cartella, dalla più recente, con anteprime leggere (24 alla volta,
 "Mostra altre" per le precedenti). Toccandone una si apre a schermo intero
-con "Salva". L'elenco viene dalla cartella sul PC: nessuna cronologia
-salvata a parte.
+con "Salva" e "Togli dalla galleria": l'immagine sparisce dalla pagina ma
+resta sul PC, spostata in `output/Anime Studio/Tolte dalla galleria/` (da lì
+la pagina non la può più vedere). L'elenco viene dalla cartella sul PC:
+nessuna cronologia salvata a parte.
 
 Collegamento: la pagina (https su GitHub Pages) parla con un piccolo
 intermediario sul PC esposto con Tailscale Funnel. L'intermediario lascia
-passare solo `system_stats`, `galleria`, `prompt` (solo i nodi di questi workflow e solo
+passare solo `system_stats`, `galleria`, `nascondi`, `prompt` (solo i nodi di questi workflow e solo
 salvataggi in `Anime Studio/`), `history` e `view` delle immagini di quella
 cartella, e risponde solo se nel percorso c'è la chiave. L'indirizzo completo
 (con la chiave) **non è nel codice**: si incolla nel campo sotto ⚙️ e resta nel
