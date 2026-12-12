@@ -171,16 +171,25 @@
     <div class="chars" id="chars"></div>
   </div>
 
+  <!-- stile -->
+  <div class="card">
+    <p class="label">Stile</p>
+    <div class="row" id="styles">
+      <button class="chip on" data-style="anime">🎌 Anime</button>
+      <button class="chip" data-style="realistic">📷 Realistico</button>
+    </div>
+  </div>
+
   <!-- prompt -->
   <div class="card">
-    <p class="label">Descrizione (prompt)</p>
-    <textarea id="prompt" placeholder="Scrivi o scegli un personaggio sopra..."></textarea>
-    <div class="row" style="margin-top:10px">
-      <span class="small">Formato:</span>
-      <button class="chip on" data-w="512" data-h="768">Ritratto</button>
-      <button class="chip" data-w="768" data-h="768">Quadrato</button>
-      <button class="chip" data-w="768" data-h="512">Largo</button>
-    </div>
+    <p class="label">Descrizione</p>
+    <textarea id="prompt" placeholder="Scrivi cosa vuoi vedere… es: ragazzo con capelli bianchi, spada, città di notte"></textarea>
+  </div>
+
+  <!-- formato -->
+  <div class="card">
+    <p class="label">Formato</p>
+    <div class="row" id="ratios"></div>
   </div>
 
   <button class="btn" id="go">✨ Genera</button>
@@ -200,23 +209,25 @@
   const $ = s => document.querySelector(s);
   const LS = 'comfyUrl';
 
-  /* --- personaggi: prompt pronti --- */
-  const Q = 'masterpiece, best quality, highly detailed, anime style, sharp focus';
+  /* --- personaggi: solo il soggetto visibile, senza i tag di qualita'
+         (quelli sono nascosti e aggiunti in automatico secondo lo stile) --- */
   const CHARS = [
     { name: 'Gojo Satoru', img: 'assets/gojo.webp',
-      p: `${Q}, Gojo Satoru, white spiky hair, blindfold over eyes, black uniform, jujutsu sorcerer, confident smirk, dynamic pose` },
+      p: 'Gojo Satoru, white spiky hair, blindfold over eyes, black jujutsu uniform, confident smirk, dynamic pose' },
     { name: 'Sung Jin-Woo', img: 'assets/jinwoo.webp',
-      p: `${Q}, Sung Jin-Woo, black hair, sharp eyes, dark shadow monarch armor, purple glow, serious expression, standing` },
-    { name: 'Spadaccino', emoji: '⚔️',
-      p: `${Q}, handsome anime boy, silver hair, katana, flowing coat, cherry blossoms, cinematic lighting` },
-    { name: 'Mago', emoji: '🔮',
-      p: `${Q}, handsome anime sorcerer, glowing magic circle, dark cloak, blue energy, night sky` },
-    { name: 'Guerriero', emoji: '🔥',
-      p: `${Q}, muscular anime warrior, battle damaged, flames background, intense eyes, action pose` },
-    { name: 'Libero', emoji: '✏️', free: true, p: '' },
+      p: 'Sung Jin-Woo, black hair, sharp eyes, dark shadow monarch armor, purple glow, serious expression, standing' },
+    { name: 'Custom', emoji: '✏️', free: true, p: '' },
   ];
 
-  const NEG = 'lowres, bad anatomy, bad hands, extra fingers, watermark, signature, blurry, deformed, ugly, text';
+  /* --- stile: tag aggiunti dietro le quinte, non mostrati nella descrizione --- */
+  const STYLES = {
+    anime:     { pos: 'masterpiece, best quality, anime style, highly detailed, sharp focus, vibrant colors',
+                 neg: 'photo, photorealistic, 3d render, realistic' },
+    realistic: { pos: 'masterpiece, best quality, photorealistic, realistic, detailed skin, cinematic lighting, depth of field, 8k, sharp focus',
+                 neg: 'cartoon, anime, illustration, drawing, 2d, flat colors' },
+  };
+  const NEG_BASE = 'lowres, bad anatomy, bad hands, extra fingers, watermark, signature, blurry, deformed, ugly, text';
+  let style = 'anime';
 
   /* --- workflow ComfyUI (formato API). I numeri dei nodi e il checkpoint
          si adattano stasera al workflow vero. __POS__/__NEG__/__SEED__/__W__/__H__
@@ -235,8 +246,17 @@
   // nodi su cui agiamo
   const POS_NODE = "6", NEG_NODE = "7", SEED_NODE = "3", SIZE_NODE = "5";
 
+  /* --- formati: dal verticale telefono all'orizzontale (multipli di 64) --- */
+  const RATIOS = [
+    { r: '9:16', w: 512, h: 896 },
+    { r: '3:4',  w: 576, h: 768 },
+    { r: '1:1',  w: 704, h: 704 },
+    { r: '4:3',  w: 768, h: 576 },
+    { r: '16:9', w: 896, h: 512 },
+  ];
+
   /* --- stato --- */
-  let sel = null, size = { w: 512, h: 768 }, busy = false;
+  let sel = null, size = { ...RATIOS[0] }, busy = false;
   const clientId = 'amica-' + Math.random().toString(36).slice(2);
 
   function base() { return (localStorage.getItem(LS) || '').trim().replace(/\/+$/, ''); }
@@ -257,12 +277,27 @@
     charsEl.appendChild(b);
   });
 
-  /* --- formato --- */
-  document.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('[data-w]').forEach(x => x.classList.remove('on'));
+  /* --- stile --- */
+  document.querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-style]').forEach(x => x.classList.remove('on'));
     b.classList.add('on');
-    size = { w: +b.dataset.w, h: +b.dataset.h };
+    style = b.dataset.style;
   }));
+
+  /* --- formato --- */
+  const ratiosEl = $('#ratios');
+  RATIOS.forEach((rt, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (i === 0 ? ' on' : '');
+    b.textContent = rt.r;
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#ratios .chip').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      size = { ...rt };
+      $('#stage').style.aspectRatio = rt.w + '/' + rt.h;
+    });
+    ratiosEl.appendChild(b);
+  });
 
   /* --- impostazioni --- */
   $('#url').value = localStorage.getItem(LS) || '';
@@ -289,6 +324,7 @@
 
   /* --- generazione --- */
   const stage = $('#stage'), statusEl = $('#status'), after = $('#after');
+  stage.style.aspectRatio = size.w + '/' + size.h; // forma iniziale (9:16)
   function status(t, err) { statusEl.textContent = t; statusEl.className = 'status' + (err ? ' err' : ''); }
 
   $('#go').addEventListener('click', generate);
@@ -310,8 +346,8 @@
       // costruisci il workflow
       const wf = JSON.parse(JSON.stringify(WORKFLOW));
       wf["4"].inputs.ckpt_name = CKPT;
-      wf[POS_NODE].inputs.text = text;
-      wf[NEG_NODE].inputs.text = NEG;
+      wf[POS_NODE].inputs.text = text + ', ' + STYLES[style].pos;
+      wf[NEG_NODE].inputs.text = NEG_BASE + ', ' + STYLES[style].neg;
       wf[SEED_NODE].inputs.seed = Math.floor(Math.random() * 1e15);
       wf[SIZE_NODE].inputs.width = size.w;
       wf[SIZE_NODE].inputs.height = size.h;
