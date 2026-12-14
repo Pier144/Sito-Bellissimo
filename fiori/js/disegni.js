@@ -259,7 +259,9 @@
   const ROSE = {
     rossa:  ['#5a0414', '#a80c26', '#e8304a', '#ff7a8a'],
     rosa:   ['#8a2a5a', '#e0609a', '#f7a0c4', '#ffe0ec'],
-    bianca: ['#a89a8a', '#eadfcf', '#fbf4ea', '#ffffff'],
+    bianca: ['#4e4a3e', '#b3ab98', '#e8e0cf', '#ffffff'],
+    avorio: ['#5e4832', '#ccb798', '#f0e2cc', '#fffaf0'],
+    cipria: ['#64403f', '#d2aea8', '#f2ddd8', '#fff8f6'],
     pesca:  ['#a04a2a', '#f08a5a', '#ffbe94', '#fff0e0'],
   };
 
@@ -271,6 +273,16 @@
     ctx.translate(x, y);
     ctx.rotate(rot);
     ctx.scale(1, 0.82);
+    // ombra scura sotto la rosa: la stacca da quelle vicine (sulle rose
+    // chiare, senza, i caratteri e i punti si fondono in una macchia unica)
+    const om = ctx.createRadialGradient(0, R * 0.08, R * 0.92, 0, R * 0.08, R * 1.42);
+    om.addColorStop(0, 'rgba(6,5,4,.97)');
+    om.addColorStop(0.55, 'rgba(6,5,4,.8)');
+    om.addColorStop(1, 'rgba(6,5,4,0)');
+    ctx.fillStyle = om;
+    ctx.beginPath();
+    ctx.arc(0, R * 0.08, R * 1.42, 0, TAU);
+    ctx.fill();
     // sepali verdi sotto
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * TAU + r();
@@ -319,8 +331,9 @@
         ctx.restore();
       }
     }
-    // spirale al centro
-    ctx.strokeStyle = buio;
+    // spirale al centro (sulle rose chiare piu' tenue, se no sembra un occhio)
+    const chiara = colore === 'bianca' || colore === 'avorio' || colore === 'cipria';
+    ctx.strokeStyle = chiara ? scuro : buio;
     ctx.lineWidth = 2.2 * s;
     ctx.beginPath();
     for (let k = 0; k < 60; k++) {
@@ -626,6 +639,246 @@
     ctx.restore();
   }
 
+
+  /* ---------- verde e fiorellini di contorno ---------- */
+
+  function boccioloRosa(ctx, x, y, s, rot, colore) {
+    const [buio, scuro, medio, chiaro] = ROSE[colore] || ROSE.bianca;
+    const l = 46 * s, w = 17 * s;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    // petali chiusi a goccia
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(w * 1.4, -l * 0.25, w * 0.8, -l * 0.85, 0, -l);
+    ctx.bezierCurveTo(-w * 0.8, -l * 0.85, -w * 1.4, -l * 0.25, 0, 0);
+    const g = ctx.createLinearGradient(-w, 0, w, -l);
+    g.addColorStop(0, scuro);
+    g.addColorStop(0.6, medio);
+    g.addColorStop(1, chiaro);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = buio;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.4 * s;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.5, -l * 0.15);
+    ctx.quadraticCurveTo(w * 0.3, -l * 0.5, -w * 0.1, -l * 0.95);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    // sepali che abbracciano il bocciolo
+    ctx.fillStyle = '#3f8a34';
+    for (const lato of [-1, 0, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(0, 2);
+      ctx.quadraticCurveTo(lato * w * 1.3, -l * 0.25, lato * w * 0.5, -l * (lato ? 0.6 : 0.45));
+      ctx.quadraticCurveTo(lato * w * 0.4, -l * 0.2, 0, 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // nebbiolina (gypsophila): rametti sottili pieni di puntini bianchi
+  function nebbiolina(ctx, x0, y0, x1, y1, seme, colore) {
+    const r = casuale(seme);
+    const fiore = colore || '#fbf7f0';
+    ctx.save();
+    ctx.lineCap = 'round';
+    function ramo(ax, ay, ang, lung, liv) {
+      const bx = ax + Math.cos(ang) * lung, by = ay + Math.sin(ang) * lung;
+      ctx.strokeStyle = liv ? '#9ab27e' : '#7f9a68';
+      ctx.lineWidth = Math.max(0.8, 2 - liv * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      if (liv >= 3) {
+        // grappolo di fiorellini
+        const n = 3 + Math.floor(r() * 5);
+        for (let i = 0; i < n; i++) {
+          const rr = 1.6 + r() * 2.2;
+          const px = bx + (r() - 0.5) * 9, py = by + (r() - 0.5) * 9;
+          ctx.fillStyle = r() < 0.15 ? '#f4e3e6' : fiore;
+          ctx.beginPath();
+          ctx.arc(px, py, rr, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(200,190,150,.8)';
+          ctx.beginPath();
+          ctx.arc(px, py, rr * 0.35, 0, TAU);
+          ctx.fill();
+        }
+        return;
+      }
+      const figli = 2 + (r() < 0.5 ? 1 : 0);
+      for (let i = 0; i < figli; i++) {
+        ramo(bx, by, ang + (r() - 0.5) * 1.5, lung * (0.55 + r() * 0.2), liv + 1);
+      }
+    }
+    // gambo principale fino al punto di partenza della nuvola
+    ctx.strokeStyle = '#7f9a68';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo((x0 + x1) / 2 + (r() - 0.5) * 40, (y0 + y1) / 2, x0, y0);
+    ctx.stroke();
+    const su = Math.atan2(y0 - y1, x0 - x1);
+    for (let i = 0; i < 4; i++) ramo(x0, y0, su + (r() - 0.5) * 1.6, 34 + r() * 18, 1);
+    ctx.restore();
+  }
+
+  // eucalipto: rametto curvo con foglie tonde grigio-verdi
+  function eucalipto(ctx, x0, y0, x1, y1, piega, seme) {
+    const r = casuale(seme);
+    const g = { x0, y0, x1, y1, cx: (x0 + x1) / 2 + piega, cy: (y0 + y1) / 2 };
+    ctx.save();
+    ctx.strokeStyle = '#7c6a5a';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo(g.cx, g.cy, x1, y1);
+    ctx.stroke();
+    for (let i = 0; i < 13; i++) {
+      // foglie nella parte che sporge dal mazzo, piu' piccole verso la punta
+      const t = 0.4 + i * 0.047;
+      const p = suGambo(g, t);
+      const raggio = 15 + r() * 4 - i * 0.6;
+      const lato = i % 2 ? 1 : -1;
+      const ax = p.x + Math.cos(p.a + lato * Math.PI / 2) * raggio * 0.9;
+      const ay = p.y + Math.sin(p.a + lato * Math.PI / 2) * raggio * 0.9;
+      const gr = ctx.createRadialGradient(ax - raggio * 0.3, ay - raggio * 0.3, 1, ax, ay, raggio);
+      gr.addColorStop(0, '#c7d8cc');
+      gr.addColorStop(0.7, '#8fae9e');
+      gr.addColorStop(1, '#5f7f70');
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.ellipse(ax, ay, raggio, raggio * 0.86, p.a, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(230,240,230,.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(ax, ay);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // spiga di grano
+  function spiga(ctx, x0, y0, x1, y1, seme) {
+    const r = casuale(seme);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#c9a24e';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x0, y0);
+    ctx.stroke();
+    const a = Math.atan2(y0 - y1, x0 - x1);
+    const ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux;
+    for (let i = 0; i < 11; i++) {
+      for (const lato of [-1, 1]) {
+        const d = i * 6.2;
+        const cx = x0 - ux * d + nx * lato * 4.5, cy = y0 - uy * d + ny * lato * 4.5;
+        ctx.fillStyle = ['#e7c66a', '#d8ad48', '#f2d88a'][Math.floor(r() * 3)];
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 6.2, 3.4, a + lato * 0.45, 0, TAU);
+        ctx.fill();
+        // reste
+        ctx.strokeStyle = 'rgba(240,215,140,.7)';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a + lato * 0.35) * 22, cy + Math.sin(a + lato * 0.35) * 22);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // margheritina di contorno
+  function margherita(ctx, x, y, s, seme) {
+    const r = casuale(seme);
+    const n = 16;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, 0.85);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + r() * 0.1;
+      ctx.save();
+      ctx.rotate(a);
+      ctx.fillStyle = r() < 0.5 ? '#ffffff' : '#f3efe6';
+      ctx.beginPath();
+      ctx.ellipse(0, -11 * s, 2.8 * s, 9 * s, 0, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+    const g = ctx.createRadialGradient(-1, -1, 0, 0, 0, 5.5 * s);
+    g.addColorStop(0, '#ffe066');
+    g.addColorStop(1, '#e0a010');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5 * s, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // carta che avvolge i gambi: due fogli con le pieghe
+  function carta(ctx, colori) {
+    const [dietro, davanti, piega] = colori;
+    ctx.save();
+    // foglio dietro, che si apre a ventaglio
+    ctx.beginPath();
+    ctx.moveTo(MANICO.x - 40, MANICO.y + 8);
+    ctx.lineTo(120, 560);
+    ctx.quadraticCurveTo(200, 520, 260, 545);
+    ctx.quadraticCurveTo(350, 500, 440, 545);
+    ctx.quadraticCurveTo(500, 520, 580, 560);
+    ctx.lineTo(MANICO.x + 40, MANICO.y + 8);
+    ctx.closePath();
+    ctx.fillStyle = dietro;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function cartaDavanti(ctx, colori) {
+    const [dietro, davanti, piega] = colori;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(MANICO.x - 38, MANICO.y + 8);
+    ctx.lineTo(165, 650);
+    ctx.quadraticCurveTo(260, 690, 350, 660);
+    ctx.quadraticCurveTo(440, 690, 535, 650);
+    ctx.lineTo(MANICO.x + 38, MANICO.y + 8);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(165, 0, 535, 0);
+    g.addColorStop(0, piega);
+    g.addColorStop(0.35, davanti);
+    g.addColorStop(0.5, piega);
+    g.addColorStop(0.65, davanti);
+    g.addColorStop(1, piega);
+    ctx.fillStyle = g;
+    ctx.fill();
+    // pieghe della carta
+    ctx.strokeStyle = 'rgba(0,0,0,.18)';
+    ctx.lineWidth = 2;
+    for (const [xa, xb] of [[230, 335], [350, 350], [470, 365]]) {
+      ctx.beginPath();
+      ctx.moveTo(xa, 668);
+      ctx.lineTo(xb, MANICO.y);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,.35)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(165, 650);
+    ctx.quadraticCurveTo(260, 690, 350, 660);
+    ctx.quadraticCurveTo(440, 690, 535, 650);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   /* ---------- composizioni ---------- */
 
   function fogliaSulGambo(ctx, g, t, lato, lungo, largo) {
@@ -716,6 +969,73 @@
       fogliaLarga(ctx, 410, 700, 0.85, 150);
       fogliaLarga(ctx, 350, 720, 0.1, 120);
       for (const p of palle) ortensia(ctx, p.x, p.y, p.R, p.c, 900 + p.x);
+    },
+
+    // un mazzo grande e caldo: girasoli, margherite, grano, eucalipto, nebbiolina
+    solare(ctx) {
+      // eucalipto che esce ai lati, oltre i fiori
+      for (const [x, y, sm] of [[40, 400, 1], [660, 400, 2], [95, 235, 3], [605, 235, 4]]) {
+        eucalipto(ctx, MANICO.x, MANICO.y, x, y, (x - 350) * 0.25, 40 + sm);
+      }
+      for (let i = 0; i < 7; i++) {
+        const t = i / 6 - 0.5;
+        spiga(ctx, 350 + t * 470 + (i % 2) * 14, 190 + Math.abs(t) * 170 + (i % 3) * 18, MANICO.x, MANICO.y, 60 + i);
+      }
+      const girasoli = [
+        { x: 350, y: 330, s: 1.45, rot: 0.05 },
+        { x: 190, y: 300, s: 0.95, rot: -0.5 },
+        { x: 515, y: 295, s: 1.0, rot: 0.45 },
+        { x: 230, y: 470, s: 1.15, rot: -0.3 },
+        { x: 470, y: 465, s: 1.2, rot: 0.3 },
+        { x: 350, y: 560, s: 1.05, rot: 0.0 },
+        { x: 115, y: 445, s: 0.78, rot: -0.8 },
+        { x: 590, y: 440, s: 0.8, rot: 0.8 },
+        { x: 350, y: 175, s: 0.8, rot: 0.0 },
+      ];
+      carta(ctx, ['#8a6440', '#c79a68', '#a87a4c']);
+      for (const f of girasoli) gambo(ctx, f.x, f.y, MANICO.x, MANICO.y, 9, (f.x - 350) * 0.15);
+      for (const [x, y, a] of [[200, 600, -0.9], [500, 600, 0.9], [290, 640, -0.4], [410, 640, 0.4]]) fogliaCuore(ctx, x, y, a, 90);
+      for (const [x, y, sm] of [[270, 230, 3], [430, 225, 4], [140, 360, 5], [560, 360, 6], [300, 410, 7], [410, 400, 8], [150, 540, 9], [550, 540, 10]]) {
+        nebbiolina(ctx, x, y, MANICO.x, MANICO.y, 500 + sm);
+      }
+      girasoli.slice().sort((a, b) => a.y - b.y).forEach((f, i) => girasole(ctx, f.x, f.y, f.s, f.rot, 800 + i));
+      for (const [x, y, sm] of [[275, 395, 1], [425, 390, 2], [285, 560, 3], [418, 565, 4], [140, 370, 5], [565, 370, 6], [350, 450, 7], [255, 175, 8], [445, 170, 9]]) {
+        margherita(ctx, x, y, 1.15, 900 + sm);
+      }
+      cartaDavanti(ctx, ['#8a6440', '#d4a874', '#a87a4c']);
+      nastro(ctx, MANICO.x, 790, '#f3e7c9');
+    },
+
+    // rose bianche e avorio con boccioli, eucalipto e nebbiolina
+    rosebianche(ctx) {
+      for (const [x, y, sm] of [[30, 440, 1], [670, 440, 2], [65, 270, 3], [635, 270, 4], [165, 150, 5], [535, 150, 6]]) {
+        eucalipto(ctx, MANICO.x, MANICO.y, x, y, (x - 350) * 0.25, 70 + sm);
+      }
+      carta(ctx, ['#5a4a4c', '#d8c3c0', '#b8a09c']);
+      const rose = [
+        { x: 350, y: 300, s: 1.25, c: 'bianca' },
+        { x: 230, y: 330, s: 1.1, c: 'avorio' },
+        { x: 470, y: 325, s: 1.12, c: 'bianca' },
+        { x: 290, y: 430, s: 1.18, c: 'cipria' },
+        { x: 415, y: 435, s: 1.2, c: 'bianca' },
+        { x: 165, y: 440, s: 1.0, c: 'bianca' },
+        { x: 540, y: 440, s: 1.0, c: 'avorio' },
+        { x: 350, y: 540, s: 1.1, c: 'avorio' },
+        { x: 230, y: 545, s: 1.0, c: 'bianca' },
+        { x: 470, y: 548, s: 1.0, c: 'cipria' },
+        { x: 290, y: 210, s: 0.9, c: 'avorio' },
+        { x: 415, y: 205, s: 0.92, c: 'bianca' },
+      ];
+      for (const f of rose) gambo(ctx, f.x, f.y, MANICO.x, MANICO.y, 7, (f.x - 350) * 0.12);
+      const boccioli = [[350, 160, 0.95, 0.05], [175, 300, 0.85, -0.6], [530, 295, 0.9, 0.6], [110, 520, 0.8, -1.0], [595, 520, 0.8, 1.0]];
+      for (const [x, y, sc, a] of boccioli) gambo(ctx, x, y, MANICO.x, MANICO.y, 5, (x - 350) * 0.1);
+      for (const [x, y, sm] of [[240, 220, 1], [460, 215, 2], [130, 380, 3], [575, 375, 4], [350, 420, 5], [160, 560, 6], [545, 565, 7], [300, 120, 8], [400, 118, 9]]) {
+        nebbiolina(ctx, x, y, MANICO.x, MANICO.y, 600 + sm);
+      }
+      for (const [x, y, sc, a] of boccioli) boccioloRosa(ctx, x, y, sc, a, 'avorio');
+      rose.slice().sort((a, b) => a.y - b.y).forEach((f, i) => rosa(ctx, f.x, f.y, f.s * 0.9, i * 0.9, f.c, 200 + i));
+      cartaDavanti(ctx, ['#5a4a4c', '#e6d4d0', '#b8a09c']);
+      nastro(ctx, MANICO.x, 790, '#fbf4ea');
     },
 
     mazzo(ctx) {

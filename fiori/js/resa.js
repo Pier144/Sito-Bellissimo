@@ -369,6 +369,8 @@
       tela = nuova;
     }
     if (!pennello) pennello = PennelloCPU(tela, bagliore);
+    // il dettaglio in piu' lo regge solo la scheda grafica: a mano si resta leggeri
+    if (pennello.nome !== 'gl') opz.fine = false;
     bagliore.style.display = pennello.nome === 'gl' ? 'none' : '';
 
     const fonte = document.createElement('canvas');

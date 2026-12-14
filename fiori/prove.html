@@ -39,12 +39,14 @@
 <body>
 <main>
   <h1>Prove dei fiori</h1>
-  <p class="sotto">Ogni prova apre il mazzo con un'opzione diversa. In alto a sinistra compaiono fps (fluidità, 60 è il massimo) e numeri: confrontali con "Com'è adesso" sullo stesso telefono.</p>
+  <p class="sotto">Ogni prova apre il mazzo con un'opzione diversa. Ora è tutto acceso per tutti: qui si spegne un effetto alla volta. In alto a sinistra compaiono fps (fluidità, 60 è il massimo) e numeri: confrontali con "Com'è adesso" sullo stesso telefono.</p>
 
   <div class="scegli">
     Fiore:
     <select id="fiore">
       <option value="mazzo">Mazzo misto</option>
+      <option value="solare">Bouquet di girasoli</option>
+      <option value="rosebianche">Rose bianche</option>
       <option value="giglio" selected>Gigli</option>
       <option value="rosa">Rose</option>
       <option value="ragno">Gigli ragno</option>
@@ -63,15 +65,15 @@
 (function () {
   'use strict';
   const PROVE = [
-    ['Com\'è adesso', '', 'Il riferimento, per confrontare.'],
-    ['Scheda grafica', 'motore=gl', 'Stesso risultato, disegnato con WebGL e un bagliore più morbido. Guarda se è più fluido.'],
-    ['Scheda grafica + più dettaglio', 'motore=gl&fine=1', 'Caratteri più piccoli e più del doppio dei punti: si vedono stami e sfumature.'],
-    ['ASCII coi contorni', 'forma=1', 'Sui bordi dei petali caratteri orientati - / | \\ che disegnano il contorno (si vede in ASCII).'],
-    ['Profondità', 'profondita=1', 'Inclina il telefono (su iPhone tocca prima lo schermo e consenti): le corolle si spostano più dei gambi. Da PC segue il mouse.'],
-    ['Petali che cadono', 'petali=1', 'Ogni tanto un petalo si stacca e scende ondeggiando; toccando ne cadono altri.'],
-    ['Suono', 'suono=1', 'Campanelle: tocca un fiore o trascina il dito (più in alto, più acute). Alza il volume.'],
-    ['Foto', 'foto=1', 'Usa le immagini in fiori/img/ al posto del disegno (vedi sotto).'],
-    ['Tutto insieme', 'motore=gl&fine=1&forma=1&profondita=1&petali=1&suono=1', 'Tutte le prove accese.'],
+    ['Com\'è adesso', '', 'Tutto acceso: scheda grafica, più dettaglio, contorni, profondità, petali e suono.'],
+    ['Versione di prima (leggera)', 'motore=cpu&forma=0&profondita=0&petali=0&suono=0', 'Com\'era all\'inizio, senza effetti: utile su telefoni vecchi o per confrontare.'],
+    ['Senza scheda grafica', 'motore=cpu', 'Disegno a mano: senza la scheda grafica sparisce anche il dettaglio in più. Confronta gli fps.'],
+    ['Senza più dettaglio', 'fine=0', 'Caratteri più grandi e meno punti.'],
+    ['Senza contorni', 'forma=0', 'ASCII senza i caratteri orientati - / | \\ sui bordi.'],
+    ['Senza profondità', 'profondita=0', 'Il mazzo non si sposta inclinando il telefono.'],
+    ['Senza petali', 'petali=0', 'Niente petali che cadono.'],
+    ['Senza suono', 'suono=0', 'Niente campanelle.'],
+    ['Con le foto', 'foto=1', 'Usa le immagini in fiori/img/ al posto del disegno (vedi sotto).'],
   ];
   const box = document.getElementById('prove');
   const sel = document.getElementById('fiore');
