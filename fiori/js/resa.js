@@ -479,7 +479,8 @@
     // da coordinate del disegno a pixel CSS dello schermo
     function adattamento() {
       const alto = margini.alto, areaH = Math.max(100, cssH - margini.alto - margini.basso);
-      const k = Math.min(cssW * 0.96 / bbox.w, areaH / bbox.h);
+      // a schermo intero il mazzo puo' sfiorare i bordi (si tagliano solo le punte)
+      const k = Math.min(cssW * (margini.pieno ? 1.1 : 0.96) / bbox.w, areaH / bbox.h);
       const ox = (cssW - bbox.w * k) / 2 - bbox.x * k;
       const oy = alto + (areaH - bbox.h * k) / 2 - bbox.y * k;
       // il manico (perno del vento) e' il fondo del disegno
@@ -731,9 +732,18 @@
       const raggio = dito.forza < 1 ? 55 : 78, r2 = raggio * raggio;
       const dAttivo = dito.attivo && t - dito.ultimo < 0.25;
       const K = 55, C = 7.5;
-      // inclinazione: le parti davanti si spostano di piu' (parallasse)
-      const P = opz.profondita ? 26 : 0;
-      const px = incl.mx * P, py = incl.my * P * 0.6;
+      // inclinazione: piccola rotazione 3D del mazzo attorno al suo centro, con
+      // prospettiva. La cupola (z) fa sporgere le corolle e arretrare i bordi.
+      const tre = opz.profondita && !movimentoRidotto;
+      let ca = 1, sa = 0, cb = 1, sb = 0, cy0 = 0, prof = 0, occhio = 1;
+      if (tre) {
+        const imbardata = incl.mx * 0.2, beccheggio = -incl.my * 0.13; // radianti (~11 e ~7 gradi)
+        ca = Math.cos(imbardata); sa = Math.sin(imbardata);
+        cb = Math.cos(beccheggio); sb = Math.sin(beccheggio);
+        cy0 = (a.cimaY + a.manicoY) / 2;
+        prof = a.mezzaL * 0.75;
+        occhio = Math.max(cssW, cssH) * 1.5;
+      }
       for (let i = 0; i < e.n; i++) {
         const p = clamp((tt - e.rit[i]) / durata, 0, 1);
         const k = easeOut(p);
@@ -743,9 +753,18 @@
         // vento
         const leva = a.manicoY - hy;
         const tremo = ampiezza * e.alt[i] * e.alt[i] * 1.6 * Math.sin(t * 1.9 + hx * 0.035 + e.fase[i] * 0.2);
-        let wx = ang * leva + tremo;
-        let wy = -ang * (hx - a.centroX) * 0.3;
-        if (P) { wx += px * e.z[i]; wy += py * e.z[i]; }
+        const wx = ang * leva + tremo;
+        const wy = -ang * (hx - a.centroX) * 0.3;
+        let X = bx + wx, Y = by + wy;
+        if (tre) {
+          const X0 = X - a.centroX, Y0 = Y - cy0, Z0 = e.z[i] * prof;
+          const X1 = X0 * ca + Z0 * sa, Z1 = Z0 * ca - X0 * sa;
+          const Y1 = Y0 * cb - Z1 * sb, Z2 = Y0 * sb + Z1 * cb;
+          // prospettiva relativa: a riposo (z invariata) il mazzo resta identico
+          const f = (occhio - Z0) / (occhio - Z2);
+          X = a.centroX + X1 * f;
+          Y = cy0 + Y1 * f;
+        }
         // molla verso il riposo, il dito spinge via
         let fx = -K * e.ox[i] - C * e.vx[i];
         let fy = -K * e.oy[i] - C * e.vy[i];
@@ -761,8 +780,8 @@
         }
         e.vx[i] += fx * dt; e.vy[i] += fy * dt;
         e.ox[i] += e.vx[i] * dt; e.oy[i] += e.vy[i] * dt;
-        e.x[i] = bx + wx + e.ox[i];
-        e.y[i] = by + wy + e.oy[i];
+        e.x[i] = X + e.ox[i];
+        e.y[i] = Y + e.oy[i];
       }
     }
 
@@ -1033,7 +1052,7 @@
       get tipo() { return prossimo ? prossimo.tipo : tipo; },
       get modo() { return prossimo ? prossimo.modo : modo; },
       get statistiche() {
-        return { fps: stat.fps, ms: stat.ms, n: el ? el.n : 0, fibre: el && el.fibre ? el.fibre.n : 0, motore: pennello.nome, dpr, foto: !!(opz.foto && foto[tipo]) };
+        return { fps: stat.fps, ms: stat.ms, n: el ? el.n : 0, fibre: el && el.fibre ? el.fibre.n : 0, motore: pennello.nome, dpr, foto: !!(opz.foto && foto[tipo]), incl: [incl.mx, incl.my] };
       },
     };
   }

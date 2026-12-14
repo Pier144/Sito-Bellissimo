@@ -142,6 +142,12 @@ sparpagliare e ogni tanto una "scansione" di righe lo attraversa. 📷 salva (o
 condivide dal telefono) l'immagine con la dedica. Da PC: frecce per cambiare
 fiore, spazio per cambiare stile.
 
+Il pulsante con i quattro angoli mette il mazzo **a schermo intero**: spariscono
+scritte e pulsanti, il mazzo si ingrandisce (puo' sfiorare i bordi) e, dove il
+browser lo permette (Android, PC; non iPhone), spariscono anche le sue barre.
+Si esce col pulsante in alto a destra, con Esc o col tasto indietro; da PC `F`
+entra ed esce.
+
 La dedica si scrive nel link, cosi' ognuna ha il suo:
 
 - `fiori/?per=Nome` mette il nome sotto "un mazzo per";
@@ -169,8 +175,11 @@ millisecondi di calcolo e numero di elementi.
   torna da soli al motore a mano, e allora il dettaglio in piu' resta spento.
 - `fine`: caratteri piu' piccoli e ~2,5 volte i punti (solo con WebGL).
 - `forma`: in ASCII, sui contorni caratteri orientati `- \ | /` (Sobel sui valori delle celle).
-- `profondita`: parallasse col giroscopio (su iPhone dopo un tocco e il
-  permesso) o col mouse; le corolle al centro si spostano piu' dei gambi.
+- `profondita`: piccola rotazione 3D del mazzo (circa 11 gradi di lato e 7 in
+  avanti/indietro, con prospettiva) seguendo il giroscopio, o il mouse in modo
+  piu' leggero. Ogni elemento ha una profondita' a cupola: le corolle al centro
+  sporgono e i bordi arretrano. Su iPhone i dati arrivano dopo il permesso,
+  chiesto al primo tocco.
 - `petali`: petali che si staccano e cadono, altri a ogni tocco.
 - `suono`: campanelle pentatoniche sintetizzate (`js/suono.js`) al tocco e trascinando.
 - `foto=1` (spento): usa `img/<fiore>.webp|png|jpg` al posto del disegno
