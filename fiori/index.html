@@ -103,6 +103,8 @@
             mask: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
   }
   .fiori::-webkit-scrollbar { display: none; }
+  body.solo .fiori { display: none; }
+  body.solo #suggerimento { bottom: calc(env(safe-area-inset-bottom) + 70px); }
   .fiori button {
     flex: none; white-space: nowrap;
     padding: 8px 14px; border-radius: 999px;
@@ -193,8 +195,8 @@
   </div>
 </div>
 
-<script src="js/disegni.js?v=1"></script>
-<script src="js/resa.js?v=1"></script>
-<script src="js/pagina.js?v=1"></script>
+<script src="js/disegni.js?v=2"></script>
+<script src="js/resa.js?v=2"></script>
+<script src="js/pagina.js?v=2"></script>
 </body>
 </html>

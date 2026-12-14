@@ -4,7 +4,9 @@
      &msg=...       testo del biglietto (compare il 💌)
      &da=...        firma del biglietto
      &fiore=giglio  mazzo iniziale (mazzo, giglio, rosa, ragno, girasole, lavanda, ortensia)
-     &modo=punti    stile iniziale (ascii o punti) */
+     &modo=punti    stile iniziale (ascii o punti)
+     &solo=1        mostra solo quel fiore, senza la scelta degli altri
+   I link si preparano comodamente con crea.html. */
 (function () {
   'use strict';
 
@@ -26,6 +28,8 @@
   const da = pulito(parametri.get('da')).slice(0, 40);
   let fiore = FIORI.some(f => f[0] === parametri.get('fiore')) ? parametri.get('fiore') : 'mazzo';
   let modo = parametri.get('modo') === 'punti' ? 'punti' : 'ascii';
+  const solo = parametri.get('solo') === '1';
+  if (solo) document.body.classList.add('solo');
 
   /* ---------- dedica ---------- */
 
@@ -119,6 +123,7 @@
       return;
     }
     const i = FIORI.findIndex(f => f[0] === fiore);
+    if (solo && e.key.startsWith('Arrow')) return;
     if (e.key === 'ArrowRight') scegli(FIORI[(i + 1) % FIORI.length][0], modo);
     else if (e.key === 'ArrowLeft') scegli(FIORI[(i + FIORI.length - 1) % FIORI.length][0], modo);
     else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); scegli(fiore, modo === 'ascii' ? 'punti' : 'ascii'); }

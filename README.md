@@ -146,6 +146,12 @@ La dedica si scrive nel link, cosi' ognuna ha il suo:
 - `fiori/?per=Nome` mette il nome sotto "un mazzo per";
 - `&msg=...` aggiunge il biglietto 💌 (a capo con `%0A`), `&da=...` la firma;
 - `&fiore=` sceglie il mazzo iniziale (`mazzo`, `giglio`, `rosa`, `ragno`,
-  `girasole`, `lavanda`, `ortensia`) e `&modo=punti` lo stile iniziale.
+  `girasole`, `lavanda`, `ortensia`) e `&modo=punti` lo stile iniziale;
+- `&solo=1` mostra solo quel fiore: sparisce la scelta degli altri mazzi.
+
+Per non scrivere i parametri a mano c'e' **`fiori/crea.html`**: si scrivono
+nome, fiore, stile, biglietto e firma, si vede l'anteprima (toccabile) in un
+telefono finto e si copia il link o lo si manda con WhatsApp/Condividi. La
+firma resta salvata nel `localStorage` per la volta dopo.
 
 Esempio: `fiori/?per=Nome&fiore=giglio&msg=Questi%20non%20appassiscono&da=Firma`.
