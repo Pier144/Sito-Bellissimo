@@ -155,3 +155,21 @@ telefono finto e si copia il link o lo si manda con WhatsApp/Condividi. La
 firma resta salvata nel `localStorage` per la volta dopo.
 
 Esempio: `fiori/?per=Nome&fiore=giglio&msg=Questi%20non%20appassiscono&da=Firma`.
+
+### Prove di qualita' (`fiori/prove.html`)
+
+Opzioni sperimentali del link, spente di default, da confrontare sul telefono
+(la pagina `prove.html` le apre tutte, in ASCII e in Punti, con `debug=1` che
+mostra fps, millisecondi di calcolo e numero di elementi):
+
+- `motore=gl`: disegno con WebGL (`PennelloGL` in `js/resa.js`) invece dei
+  pixel scritti a mano (`PennelloCPU`), bagliore vero a piu' passate. Se WebGL
+  manca si torna da soli al motore a mano.
+- `fine=1`: caratteri piu' piccoli e ~2,5 volte i punti (pensato con `motore=gl`).
+- `forma=1`: in ASCII, sui contorni caratteri orientati `- \ | /` (Sobel sui valori delle celle).
+- `profondita=1`: parallasse col giroscopio (su iPhone dopo un tocco e il
+  permesso) o col mouse; le corolle al centro si spostano piu' dei gambi.
+- `petali=1`: petali che si staccano e cadono, altri a ogni tocco.
+- `suono=1`: campanelle pentatoniche sintetizzate (`js/suono.js`) al tocco e trascinando.
+- `foto=1`: usa `img/<fiore>.webp|png|jpg` al posto del disegno (sfondo nero
+  tolto da solo; istruzioni in `fiori/img/LEGGIMI.md`).

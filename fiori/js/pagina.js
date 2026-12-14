@@ -6,6 +6,15 @@
      &fiore=giglio  mazzo iniziale (mazzo, giglio, rosa, ragno, girasole, lavanda, ortensia)
      &modo=punti    stile iniziale (ascii o punti)
      &solo=1        mostra solo quel fiore, senza la scelta degli altri
+   Prove (vedi prove.html), tutte con =1 tranne motore:
+     &motore=gl     disegno con la scheda grafica (WebGL) e bagliore vero
+     &fine=1        piu' dettaglio (caratteri piu' piccoli, piu' punti)
+     &forma=1       ASCII: sui contorni caratteri orientati - / | \
+     &profondita=1  il mazzo si sposta inclinando il telefono (o col mouse)
+     &petali=1      petali che cadono, e qualcuno in piu' a ogni tocco
+     &suono=1       campanelle toccando e sfiorando i fiori
+     &foto=1        usa img/<fiore>.webp|png|jpg al posto del disegno, se c'e'
+     &debug=1       fps e numeri in alto a sinistra
    I link si preparano comodamente con crea.html. */
 (function () {
   'use strict';
@@ -30,6 +39,12 @@
   let modo = parametri.get('modo') === 'punti' ? 'punti' : 'ascii';
   const solo = parametri.get('solo') === '1';
   if (solo) document.body.classList.add('solo');
+  const si = nome => parametri.get(nome) === '1';
+  const opzioni = {
+    motore: parametri.get('motore') === 'gl' ? 'gl' : 'cpu',
+    fine: si('fine'), forma: si('forma'), profondita: si('profondita'), petali: si('petali'), foto: si('foto'),
+  };
+  const suono = si('suono') && window.Suono;
 
   /* ---------- dedica ---------- */
 
@@ -43,7 +58,7 @@
 
   /* ---------- resa ---------- */
 
-  const resa = window.Resa($('tela'), $('bagliore'));
+  const resa = window.Resa($('tela'), $('bagliore'), opzioni);
 
   function margini() {
     const testa = $('testa').getBoundingClientRect();
@@ -80,6 +95,7 @@
     fiore = f; modo = m;
     aggiornaBottoni();
     resa.mostra(fiore, modo);
+    if (suono) suono.cambio();
   }
 
   /* ---------- dito ---------- */
@@ -91,15 +107,32 @@
     tela.setPointerCapture(e.pointerId);
     resa.muoviDito(e.clientX, e.clientY, true);
     nascondiSuggerimento();
+    if (suono) suono.prepara();
+    if (opzioni.profondita) chiediGiroscopio();
   });
   tela.addEventListener('pointermove', e => {
     // col mouse i fiori reagiscono anche solo passandoci sopra
     const attivo = !!giu || e.pointerType === 'mouse';
     if (giu && Math.hypot(e.clientX - giu.x, e.clientY - giu.y) > 10) giu.mosso = true;
     resa.muoviDito(e.clientX, e.clientY, attivo);
+    // trascinando si suonano le note, una ogni tanto
+    if (suono && giu && giu.mosso) {
+      const ora = performance.now();
+      if (!giu.nota || (ora - giu.nota > 110 && Math.hypot(e.clientX - giu.nx, e.clientY - giu.ny) > 22)) {
+        giu.nota = ora; giu.nx = e.clientX; giu.ny = e.clientY;
+        suono.sfiora(e.clientY / innerHeight);
+      }
+    }
+    // col mouse, senza giroscopio, l'inclinazione segue il puntatore
+    if (opzioni.profondita && e.pointerType === 'mouse' && !giroscopioAttivo) {
+      resa.inclina((e.clientX / innerWidth - 0.5) * 1.6, (e.clientY / innerHeight - 0.5) * 1.6);
+    }
   });
   const fine = e => {
-    if (giu && !giu.mosso && performance.now() - giu.t < 300) resa.scoppio(e.clientX, e.clientY);
+    if (giu && !giu.mosso && performance.now() - giu.t < 300) {
+      resa.scoppio(e.clientX, e.clientY);
+      if (suono) suono.tocco(e.clientY / innerHeight);
+    }
     giu = null;
     resa.muoviDito(e.clientX, e.clientY, e.pointerType === 'mouse');
   };
@@ -114,6 +147,45 @@
     sugg.classList.remove('on');
   }
   setTimeout(nascondiSuggerimento, 9000);
+
+  /* ---------- giroscopio ---------- */
+
+  let giroscopioAttivo = false, chiesto = false, base = null;
+  function ascoltaGiroscopio() {
+    addEventListener('deviceorientation', e => {
+      if (e.gamma == null || e.beta == null) return;
+      giroscopioAttivo = true;
+      // la posizione in cui si tiene il telefono all'inizio e' lo "zero"
+      if (base == null) base = e.beta;
+      base += (e.beta - base) * 0.004; // lo zero segue piano piano la mano
+      resa.inclina(e.gamma / 22, (e.beta - base) / 22);
+    });
+  }
+  function chiediGiroscopio() {
+    if (chiesto) return;
+    chiesto = true;
+    const DOE = window.DeviceOrientationEvent;
+    // su iPhone serve il permesso, e solo dopo un tocco
+    if (DOE && typeof DOE.requestPermission === 'function') {
+      DOE.requestPermission().then(r => { if (r === 'granted') ascoltaGiroscopio(); }).catch(() => {});
+    }
+  }
+  if (opzioni.profondita && !(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')) {
+    ascoltaGiroscopio();
+  }
+
+  /* ---------- diagnostica ---------- */
+
+  if (si('debug')) {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:6px;top:calc(env(safe-area-inset-top) + 6px);z-index:20;font:11px/1.35 ui-monospace,Menlo,monospace;color:#9f9;background:rgba(0,0,0,.6);padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre';
+    document.body.appendChild(box);
+    const accese = Object.entries(opzioni).filter(([k, v]) => v === true).map(([k]) => k).concat(suono ? ['suono'] : []);
+    setInterval(() => {
+      const s = resa.statistiche;
+      box.textContent = `${s.motore} ${Math.round(s.fps)} fps  ${s.ms.toFixed(1)} ms\n${s.n} elementi${s.fibre ? ' + ' + s.fibre + ' fibre' : ''}  dpr ${s.dpr.toFixed(2)}${s.foto ? '  foto' : ''}\n${accese.join(' ') || 'base'}`;
+    }, 500);
+  }
 
   /* ---------- tastiera (da PC) ---------- */
 
