@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prove dei fiori</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #000; color: #f4ede4;
+    font: 15px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 22px) 16px 40px; }
+  h1 { margin: 0; font: italic 400 38px/1.05 Georgia, "Times New Roman", serif; }
+  .sotto { color: #a69c95; margin: 8px 0 18px; }
+  .scegli { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; font-size: 14px; color: #a69c95; }
+  select { font: inherit; color: #f4ede4; background: #111; border: 1px solid #333; border-radius: 10px; padding: 8px 10px; }
+  .prova {
+    border: 1px solid rgba(255, 255, 255, .13); border-radius: 16px;
+    padding: 14px 14px 12px; margin: 0 0 12px; background: rgba(255, 255, 255, .03);
+  }
+  .prova h2 { margin: 0; font-size: 17px; }
+  .prova h2 small { font: 12px ui-monospace, Menlo, monospace; color: #8a8; margin-left: 6px; }
+  .prova p { margin: 4px 0 10px; color: #b8aea6; font-size: 14px; }
+  .bottoni { display: flex; gap: 8px; }
+  .bottoni a {
+    flex: 1; text-align: center; text-decoration: none; color: #f4ede4;
+    padding: 10px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, .18);
+    font: 600 13px/1 ui-monospace, Menlo, monospace; letter-spacing: .06em;
+  }
+  .bottoni a:active { background: rgba(255, 255, 255, .1); }
+  .nota { margin-top: 22px; color: #a69c95; font-size: 13px; }
+  .nota code { color: #ffd6e6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prove dei fiori</h1>
+  <p class="sotto">Ogni prova apre il mazzo con un'opzione diversa. In alto a sinistra compaiono fps (fluidità, 60 è il massimo) e numeri: confrontali con "Com'è adesso" sullo stesso telefono.</p>
+
+  <div class="scegli">
+    Fiore:
+    <select id="fiore">
+      <option value="mazzo">Mazzo misto</option>
+      <option value="giglio" selected>Gigli</option>
+      <option value="rosa">Rose</option>
+      <option value="ragno">Gigli ragno</option>
+      <option value="girasole">Girasoli</option>
+      <option value="lavanda">Lavanda</option>
+      <option value="ortensia">Ortensie</option>
+    </select>
+  </div>
+
+  <div id="prove"></div>
+
+  <p class="nota">Le foto (<code>foto=1</code>) si vedono solo dopo aver messo le immagini in <code>fiori/img/</code>, con il nome del fiore (<code>giglio.webp</code>, <code>girasole.png</code>…), su sfondo nero o trasparente. Senza immagini resta il disegno.</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const PROVE = [
+    ['Com\'è adesso', '', 'Il riferimento, per confrontare.'],
+    ['Scheda grafica', 'motore=gl', 'Stesso risultato, disegnato con WebGL e un bagliore più morbido. Guarda se è più fluido.'],
+    ['Scheda grafica + più dettaglio', 'motore=gl&fine=1', 'Caratteri più piccoli e più del doppio dei punti: si vedono stami e sfumature.'],
+    ['ASCII coi contorni', 'forma=1', 'Sui bordi dei petali caratteri orientati - / | \\ che disegnano il contorno (si vede in ASCII).'],
+    ['Profondità', 'profondita=1', 'Inclina il telefono (su iPhone tocca prima lo schermo e consenti): le corolle si spostano più dei gambi. Da PC segue il mouse.'],
+    ['Petali che cadono', 'petali=1', 'Ogni tanto un petalo si stacca e scende ondeggiando; toccando ne cadono altri.'],
+    ['Suono', 'suono=1', 'Campanelle: tocca un fiore o trascina il dito (più in alto, più acute). Alza il volume.'],
+    ['Foto', 'foto=1', 'Usa le immagini in fiori/img/ al posto del disegno (vedi sotto).'],
+    ['Tutto insieme', 'motore=gl&fine=1&forma=1&profondita=1&petali=1&suono=1', 'Tutte le prove accese.'],
+  ];
+  const box = document.getElementById('prove');
+  const sel = document.getElementById('fiore');
+
+  function link(opz, modo) {
+    const p = new URLSearchParams('fiore=' + sel.value + '&modo=' + modo + '&debug=1' + (opz ? '&' + opz : ''));
+    return './?' + p.toString();
+  }
+
+  function disegna() {
+    box.innerHTML = '';
+    for (const [titolo, opz, testo] of PROVE) {
+      const d = document.createElement('section');
+      d.className = 'prova';
+      const h = document.createElement('h2');
+      h.textContent = titolo;
+      if (opz) { const sm = document.createElement('small'); sm.textContent = opz.replace(/&/g, ' '); h.appendChild(sm); }
+      const p = document.createElement('p');
+      p.textContent = testo;
+      const b = document.createElement('div');
+      b.className = 'bottoni';
+      for (const [modo, nome] of [['ascii', 'ASCII'], ['punti', 'PUNTI']]) {
+        const a = document.createElement('a');
+        a.href = link(opz, modo);
+        a.textContent = nome;
+        b.appendChild(a);
+      }
+      d.append(h, p, b);
+      box.appendChild(d);
+    }
+  }
+  sel.addEventListener('change', disegna);
+  disegna();
+})();
+</script>
+</body>
+</html>
