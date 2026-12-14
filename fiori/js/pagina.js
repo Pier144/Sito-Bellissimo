@@ -105,6 +105,9 @@
   /* ---------- dito ---------- */
 
   const tela = $('tela');
+  // col mouse gli effetti sono piu' leggeri che col dito
+  const FORZA_MOUSE = 0.3;    // fiori che si scostano passandoci sopra
+  const INCLINA_MOUSE = 0.55; // inclinazione del mazzo che segue il puntatore (era 1,6)
   let giu = null;
   tela.addEventListener('pointerdown', e => {
     giu = { x: e.clientX, y: e.clientY, t: performance.now(), mosso: false };
@@ -118,7 +121,7 @@
     // col mouse i fiori reagiscono anche solo passandoci sopra
     const attivo = !!giu || e.pointerType === 'mouse';
     if (giu && Math.hypot(e.clientX - giu.x, e.clientY - giu.y) > 10) giu.mosso = true;
-    resa.muoviDito(e.clientX, e.clientY, attivo);
+    resa.muoviDito(e.clientX, e.clientY, attivo, giu ? 1 : FORZA_MOUSE);
     // trascinando si suonano le note, una ogni tanto
     if (suono && giu && giu.mosso) {
       const ora = performance.now();
@@ -129,7 +132,7 @@
     }
     // col mouse, senza giroscopio, l'inclinazione segue il puntatore
     if (opzioni.profondita && e.pointerType === 'mouse' && !giroscopioAttivo) {
-      resa.inclina((e.clientX / innerWidth - 0.5) * 1.6, (e.clientY / innerHeight - 0.5) * 1.6);
+      resa.inclina((e.clientX / innerWidth - 0.5) * INCLINA_MOUSE, (e.clientY / innerHeight - 0.5) * INCLINA_MOUSE);
     }
   });
   const fine = e => {
@@ -138,7 +141,7 @@
       if (suono) suono.tocco(e.clientY / innerHeight);
     }
     giu = null;
-    resa.muoviDito(e.clientX, e.clientY, e.pointerType === 'mouse');
+    resa.muoviDito(e.clientX, e.clientY, e.pointerType === 'mouse', FORZA_MOUSE);
   };
   tela.addEventListener('pointerup', fine);
   tela.addEventListener('pointercancel', fine);

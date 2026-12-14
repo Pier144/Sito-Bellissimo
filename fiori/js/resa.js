@@ -389,7 +389,7 @@
     let stelle = [];
     const petali = [];
     let prossimoPetalo = 0;
-    const dito = { x: 0, y: 0, vx: 0, vy: 0, attivo: false, ultimo: 0 };
+    const dito = { x: 0, y: 0, vx: 0, vy: 0, attivo: false, ultimo: 0, forza: 1 };
     const incl = { x: 0, y: 0, mx: 0, my: 0 }; // inclinazione: voluta e attuale
     const stat = { fps: 60, ms: 0 };
     const foto = {};        // immagini caricate da img/
@@ -727,7 +727,8 @@
       // il mazzo oscilla tutto insieme attorno al manico, piu' un tremolio in cima
       const ampiezza = movimentoRidotto ? 0.2 : 1;
       const ang = ampiezza * (0.018 * Math.sin(t * 0.62) + 0.008 * Math.sin(t * 1.37 + 1));
-      const raggio = 78, r2 = raggio * raggio;
+      // il mouse che passa sopra sposta meno e su un'area piu' piccola del dito
+      const raggio = dito.forza < 1 ? 55 : 78, r2 = raggio * raggio;
       const dAttivo = dito.attivo && t - dito.ultimo < 0.25;
       const K = 55, C = 7.5;
       // inclinazione: le parti davanti si spostano di piu' (parallasse)
@@ -753,9 +754,9 @@
           const q = dx * dx + dy * dy;
           if (q < r2) {
             const dd = Math.sqrt(q) || 1, f = 1 - dd / raggio;
-            const spinta = 5200 * f * f;
-            fx += dx / dd * spinta + dito.vx * 9 * f;
-            fy += dy / dd * spinta + dito.vy * 9 * f;
+            const spinta = 5200 * f * f * dito.forza;
+            fx += dx / dd * spinta + dito.vx * 9 * f * dito.forza;
+            fy += dy / dd * spinta + dito.vy * 9 * f * dito.forza;
           }
         }
         e.vx[i] += fx * dt; e.vy[i] += fy * dt;
@@ -997,7 +998,8 @@
       if (fonteDati) costruisci();
     }
 
-    function muoviDito(x, y, attivo) {
+    // forza: 1 col dito o tenendo premuto, meno col mouse che passa sopra
+    function muoviDito(x, y, attivo, forza) {
       const ora = performance.now() / 1000;
       const dt = Math.max(0.008, ora - (dito.ultimo || ora));
       if (dito.attivo && attivo) {
@@ -1007,6 +1009,7 @@
         dito.vx = dito.vy = 0;
       }
       dito.x = x; dito.y = y; dito.attivo = attivo; dito.ultimo = ora;
+      dito.forza = forza == null ? 1 : forza;
       dito.vx = clamp(dito.vx, -1500, 1500); dito.vy = clamp(dito.vy, -1500, 1500);
     }
 
