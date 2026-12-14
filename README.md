@@ -122,3 +122,36 @@ Progressi nel `localStorage`. La logica e' in `js/regole.js`, testata con
 
 Per ricominciare da zero: `torre-sushi/#reset`. Per provare subito il finale:
 `torre-sushi/#livello4` (apre tutti i livelli).
+
+## Fiori (`fiori/`)
+
+Un mazzo di fiori "scritto in codice" da regalare. I fiori sono disegnati in
+canvas (`js/disegni.js`: gigli, rose, gigli ragno, girasoli, lavanda, ortensie
+e un mazzo misto) su una tela nascosta, che `js/resa.js` ridisegna a ogni
+fotogramma in due stili:
+
+- **ASCII**: caratteri colorati, piu' fitti dove il fiore e' piu' pieno e
+  luminoso; all'ingresso crescono dal manico verso l'alto rimescolandosi.
+- **Punti**: nuvola di punti che arriva a sciame da tutto lo schermo, con le
+  fibre chiare sui bordi dei petali.
+
+Il mazzo ondeggia al vento, il dito (o il mouse) spinge via i caratteri e i
+punti che poi tornano a posto lasciando le scie, un tocco veloce li fa
+sparpagliare e ogni tanto una "scansione" di righe lo attraversa. 📷 salva (o
+condivide dal telefono) l'immagine con la dedica. Da PC: frecce per cambiare
+fiore, spazio per cambiare stile.
+
+La dedica si scrive nel link, cosi' ognuna ha il suo:
+
+- `fiori/?per=Nome` mette il nome sotto "un mazzo per";
+- `&msg=...` aggiunge il biglietto 💌 (a capo con `%0A`), `&da=...` la firma;
+- `&fiore=` sceglie il mazzo iniziale (`mazzo`, `giglio`, `rosa`, `ragno`,
+  `girasole`, `lavanda`, `ortensia`) e `&modo=punti` lo stile iniziale;
+- `&solo=1` mostra solo quel fiore: sparisce la scelta degli altri mazzi.
+
+Per non scrivere i parametri a mano c'e' **`fiori/crea.html`**: si scrivono
+nome, fiore, stile, biglietto e firma, si vede l'anteprima (toccabile) in un
+telefono finto e si copia il link o lo si manda con WhatsApp/Condividi. La
+firma resta salvata nel `localStorage` per la volta dopo.
+
+Esempio: `fiori/?per=Nome&fiore=giglio&msg=Questi%20non%20appassiscono&da=Firma`.
