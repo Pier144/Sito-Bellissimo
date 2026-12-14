@@ -3,24 +3,26 @@
      ?per=Nome      a chi e' dedicato il mazzo
      &msg=...       testo del biglietto (compare il 💌)
      &da=...        firma del biglietto
-     &fiore=giglio  mazzo iniziale (mazzo, giglio, rosa, ragno, girasole, lavanda, ortensia)
+     &fiore=giglio  mazzo iniziale (mazzo, solare, rosebianche, giglio, rosa, ragno, girasole, lavanda, ortensia)
      &modo=punti    stile iniziale (ascii o punti)
      &solo=1        mostra solo quel fiore, senza la scelta degli altri
-   Prove (vedi prove.html), tutte con =1 tranne motore:
-     &motore=gl     disegno con la scheda grafica (WebGL) e bagliore vero
-     &fine=1        piu' dettaglio (caratteri piu' piccoli, piu' punti)
-     &forma=1       ASCII: sui contorni caratteri orientati - / | \
-     &profondita=1  il mazzo si sposta inclinando il telefono (o col mouse)
-     &petali=1      petali che cadono, e qualcuno in piu' a ogni tocco
-     &suono=1       campanelle toccando e sfiorando i fiori
+   Effetti, tutti accesi tranne foto; si spengono con =0 (motore=cpu):
+     &motore=cpu    disegno a mano invece che con la scheda grafica (WebGL)
+     &fine=0        meno dettaglio (con la scheda grafica: caratteri piccoli, piu' punti)
+     &forma=0       ASCII senza i caratteri orientati - / | \ sui contorni
+     &profondita=0  il mazzo non si sposta inclinando il telefono (o col mouse)
+     &petali=0      niente petali che cadono
+     &suono=0       niente campanelle
      &foto=1        usa img/<fiore>.webp|png|jpg al posto del disegno, se c'e'
-     &debug=1       fps e numeri in alto a sinistra
+     &debug=1       fps e numeri in alto a sinistra (vedi prove.html)
    I link si preparano comodamente con crea.html. */
 (function () {
   'use strict';
 
   const FIORI = [
     ['mazzo', 'Mazzo misto'],
+    ['solare', 'Bouquet di girasoli'],
+    ['rosebianche', 'Rose bianche'],
     ['giglio', 'Gigli'],
     ['rosa', 'Rose'],
     ['ragno', 'Gigli ragno'],
@@ -39,12 +41,14 @@
   let modo = parametri.get('modo') === 'punti' ? 'punti' : 'ascii';
   const solo = parametri.get('solo') === '1';
   if (solo) document.body.classList.add('solo');
+  // acceso se manca dal link, spento con =0
+  const acceso = nome => parametri.get(nome) !== '0';
   const si = nome => parametri.get(nome) === '1';
   const opzioni = {
-    motore: parametri.get('motore') === 'gl' ? 'gl' : 'cpu',
-    fine: si('fine'), forma: si('forma'), profondita: si('profondita'), petali: si('petali'), foto: si('foto'),
+    motore: parametri.get('motore') === 'cpu' ? 'cpu' : 'gl',
+    fine: acceso('fine'), forma: acceso('forma'), profondita: acceso('profondita'), petali: acceso('petali'), foto: si('foto'),
   };
-  const suono = si('suono') && window.Suono;
+  const suono = acceso('suono') && window.Suono;
 
   /* ---------- dedica ---------- */
 
@@ -180,9 +184,10 @@
     const box = document.createElement('div');
     box.style.cssText = 'position:fixed;left:6px;top:calc(env(safe-area-inset-top) + 6px);z-index:20;font:11px/1.35 ui-monospace,Menlo,monospace;color:#9f9;background:rgba(0,0,0,.6);padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre';
     document.body.appendChild(box);
-    const accese = Object.entries(opzioni).filter(([k, v]) => v === true).map(([k]) => k).concat(suono ? ['suono'] : []);
     setInterval(() => {
       const s = resa.statistiche;
+      // senza scheda grafica il dettaglio in piu' resta spento
+      const accese = Object.entries(opzioni).filter(([k, v]) => v === true && !(k === 'fine' && s.motore !== 'gl')).map(([k]) => k).concat(suono ? ['suono'] : []);
       box.textContent = `${s.motore} ${Math.round(s.fps)} fps  ${s.ms.toFixed(1)} ms\n${s.n} elementi${s.fibre ? ' + ' + s.fibre + ' fibre' : ''}  dpr ${s.dpr.toFixed(2)}${s.foto ? '  foto' : ''}\n${accese.join(' ') || 'base'}`;
     }, 500);
   }
