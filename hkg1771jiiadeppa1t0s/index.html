@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Girasoli</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #tela, #bagliore { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #bagliore { pointer-events: none; mix-blend-mode: screen; opacity: .85; }
+</style>
+</head>
+<body>
+<canvas id="tela" aria-label="Un mazzo di girasoli fatto di punti"></canvas>
+<canvas id="bagliore" aria-hidden="true"></canvas>
+<script src="js/disegni.js"></script>
+<script src="js/modello3d.js"></script>
+<script src="js/vista3d.js"></script>
+<script src="js/resa.js"></script>
+<script src="js/avvio.js"></script>
+</body>
+</html>
