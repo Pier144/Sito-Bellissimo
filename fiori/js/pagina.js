@@ -65,6 +65,8 @@
   const resa = window.Resa($('tela'), $('bagliore'), opzioni);
 
   function margini() {
+    // a schermo intero il mazzo prende tutto lo spazio
+    if (document.body.classList.contains('pieno')) return { alto: 14, basso: 14, pieno: true };
     const testa = $('testa').getBoundingClientRect();
     const piede = $('piede').getBoundingClientRect();
     return { alto: testa.bottom + 4, basso: window.innerHeight - piede.top + 26 };
@@ -105,6 +107,9 @@
   /* ---------- dito ---------- */
 
   const tela = $('tela');
+  // col mouse gli effetti sono piu' leggeri che col dito
+  const FORZA_MOUSE = 0.3;    // fiori che si scostano passandoci sopra
+  const INCLINA_MOUSE = 0.55; // inclinazione del mazzo che segue il puntatore (era 1,6)
   let giu = null;
   tela.addEventListener('pointerdown', e => {
     giu = { x: e.clientX, y: e.clientY, t: performance.now(), mosso: false };
@@ -118,7 +123,7 @@
     // col mouse i fiori reagiscono anche solo passandoci sopra
     const attivo = !!giu || e.pointerType === 'mouse';
     if (giu && Math.hypot(e.clientX - giu.x, e.clientY - giu.y) > 10) giu.mosso = true;
-    resa.muoviDito(e.clientX, e.clientY, attivo);
+    resa.muoviDito(e.clientX, e.clientY, attivo, giu ? 1 : FORZA_MOUSE);
     // trascinando si suonano le note, una ogni tanto
     if (suono && giu && giu.mosso) {
       const ora = performance.now();
@@ -129,7 +134,7 @@
     }
     // col mouse, senza giroscopio, l'inclinazione segue il puntatore
     if (opzioni.profondita && e.pointerType === 'mouse' && !giroscopioAttivo) {
-      resa.inclina((e.clientX / innerWidth - 0.5) * 1.6, (e.clientY / innerHeight - 0.5) * 1.6);
+      resa.inclina((e.clientX / innerWidth - 0.5) * INCLINA_MOUSE, (e.clientY / innerHeight - 0.5) * INCLINA_MOUSE);
     }
   });
   const fine = e => {
@@ -138,7 +143,7 @@
       if (suono) suono.tocco(e.clientY / innerHeight);
     }
     giu = null;
-    resa.muoviDito(e.clientX, e.clientY, e.pointerType === 'mouse');
+    resa.muoviDito(e.clientX, e.clientY, e.pointerType === 'mouse', FORZA_MOUSE);
   };
   tela.addEventListener('pointerup', fine);
   tela.addEventListener('pointercancel', fine);
@@ -152,10 +157,49 @@
   }
   setTimeout(nascondiSuggerimento, 9000);
 
+  /* ---------- schermo intero ---------- */
+
+  const fsElemento = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function riadatta() {
+    misure = [innerWidth, innerHeight];
+    resa.ridimensiona(margini());
+  }
+  function entraPieno() {
+    document.body.classList.add('pieno');
+    nascondiSuggerimento();
+    // dove si puo' (Android, PC) spariscono anche le barre del browser;
+    // su iPhone Safari non lo permette e resta il mazzo senza scritte e bottoni
+    const r = document.documentElement;
+    const richiedi = r.requestFullscreen || r.webkitRequestFullscreen;
+    if (richiedi) {
+      try { const p = richiedi.call(r); if (p && p.catch) p.catch(() => {}); } catch (err) {}
+    }
+    setTimeout(riadatta, 80);
+  }
+  function esciPieno() {
+    document.body.classList.remove('pieno');
+    if (fsElemento()) {
+      const esci = document.exitFullscreen || document.webkitExitFullscreen;
+      try { const p = esci.call(document); if (p && p.catch) p.catch(() => {}); } catch (err) {}
+    }
+    setTimeout(riadatta, 80);
+  }
+  $('pieno').addEventListener('click', entraPieno);
+  $('esci').addEventListener('click', esciPieno);
+  for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) {
+    document.addEventListener(ev, () => {
+      // uscito col tasto indietro o Esc: torno anche alla vista normale
+      if (!fsElemento() && document.body.classList.contains('pieno')) document.body.classList.remove('pieno');
+      setTimeout(riadatta, 200);
+    });
+  }
+
   /* ---------- giroscopio ---------- */
 
-  let giroscopioAttivo = false, chiesto = false, base = null;
+  let giroscopioAttivo = false, inAscolto = false, base = null;
   function ascoltaGiroscopio() {
+    if (inAscolto) return;
+    inAscolto = true;
     addEventListener('deviceorientation', e => {
       if (e.gamma == null || e.beta == null) return;
       giroscopioAttivo = true;
@@ -165,18 +209,18 @@
       resa.inclina(e.gamma / 22, (e.beta - base) / 22);
     });
   }
+  // in ascolto da subito: dove serve il permesso (iPhone, alcuni Chrome) i dati
+  // arrivano solo dopo averlo dato, e lo si puo' chiedere solo dopo un tocco
+  let chiesto = false;
   function chiediGiroscopio() {
     if (chiesto) return;
     chiesto = true;
     const DOE = window.DeviceOrientationEvent;
-    // su iPhone serve il permesso, e solo dopo un tocco
     if (DOE && typeof DOE.requestPermission === 'function') {
-      DOE.requestPermission().then(r => { if (r === 'granted') ascoltaGiroscopio(); }).catch(() => {});
+      try { DOE.requestPermission().catch(() => {}); } catch (err) {}
     }
   }
-  if (opzioni.profondita && !(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')) {
-    ascoltaGiroscopio();
-  }
+  if (opzioni.profondita) ascoltaGiroscopio();
 
   /* ---------- diagnostica ---------- */
 
@@ -188,13 +232,15 @@
       const s = resa.statistiche;
       // senza scheda grafica il dettaglio in piu' resta spento
       const accese = Object.entries(opzioni).filter(([k, v]) => v === true && !(k === 'fine' && s.motore !== 'gl')).map(([k]) => k).concat(suono ? ['suono'] : []);
-      box.textContent = `${s.motore} ${Math.round(s.fps)} fps  ${s.ms.toFixed(1)} ms\n${s.n} elementi${s.fibre ? ' + ' + s.fibre + ' fibre' : ''}  dpr ${s.dpr.toFixed(2)}${s.foto ? '  foto' : ''}\n${accese.join(' ') || 'base'}`;
+      box.textContent = `${s.motore} ${Math.round(s.fps)} fps  ${s.ms.toFixed(1)} ms\n${s.n} elementi${s.fibre ? ' + ' + s.fibre + ' fibre' : ''}  dpr ${s.dpr.toFixed(2)}${s.foto ? '  foto' : ''}\n${accese.join(' ') || 'base'}${opzioni.profondita ? `  incl ${s.incl[0].toFixed(2)} ${s.incl[1].toFixed(2)}` : ''}`;
     }, 500);
   }
 
   /* ---------- tastiera (da PC) ---------- */
 
   addEventListener('keydown', e => {
+    if (e.key === 'f' || e.key === 'F') { document.body.classList.contains('pieno') ? esciPieno() : entraPieno(); return; }
+    if (e.key === 'Escape' && document.body.classList.contains('pieno')) { esciPieno(); return; }
     if ($('biglietto').classList.contains('on')) {
       if (e.key === 'Escape') chiudiBiglietto();
       return;
