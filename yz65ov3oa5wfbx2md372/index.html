@@ -4,50 +4,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#3A2C21">
 <title>Per Ilaria</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<script>
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anim');
+</script>
 <style>
   * { box-sizing: border-box; }
-  html { background: #EDE4D6; }
-  body { margin: 0; color: #2B2420; font-family: 'Fraunces', Georgia, 'Times New Roman', serif; }
-  main { position: relative; overflow: hidden; max-width: 640px; min-height: 100vh; margin: 0 auto; padding: 72px 24px 120px; background: #F7F1E8; display: flex; flex-direction: column; gap: 56px; }
-  .strofa { margin: 0; font-style: italic; font-size: clamp(15.5px, 4.1vw, 19px); line-height: 1.7; text-align: center; position: relative; z-index: 1; }
+  html { background: #3A2C21; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% 0%, #6A5440 0%, #4B3A2C 60%, #3A2C21 100%) fixed; color: #5A2A2A; font-family: 'Caveat', 'Segoe Script', cursive; }
+  .lettera { max-width: 720px; margin: 0 auto; padding: clamp(12px, 3.5vw, 30px); }
+  .carta { position: relative; overflow: hidden; border-radius: 4px; background: url(img/carta.webp), #EFE4CC; box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.32), 0 26px 60px rgba(0,0,0,.30); }
+
+  /* each page of the notepad */
+  .pagina { position: relative; perspective: 1600px; }
+  .pagina:nth-child(1) { z-index: 3; }
+  .pagina:nth-child(2) { z-index: 2; }
+  .pagina:nth-child(3) { z-index: 1; }
+  .foglio { position: relative; container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: clamp(36px, 9vw, 60px); padding: clamp(44px, 11vw, 84px) clamp(16px, 5vw, 60px) clamp(40px, 9vw, 64px); background: url(img/carta.webp), radial-gradient(ellipse at 50% 45%, rgba(255,252,240,.85) 0%, rgba(255,252,240,0) 70%), #F7EEDB; box-shadow: inset 0 0 70px rgba(150,112,52,.15), inset 0 0 5px rgba(120,90,40,.18); transform-origin: 50% 0; backface-visibility: hidden; }
+  .pagina + .pagina .foglio { border-top: 1px solid rgba(96,72,36,.18); }
+  .pagina + .pagina .foglio::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 18px; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); }
+  .pagina:last-child .foglio { padding-bottom: clamp(90px, 22vw, 150px); }
+
+  /* verses */
+  .strofa { position: relative; z-index: 2; margin: 0; font-size: clamp(19px, 5.3vw, 31px); font-weight: 500; line-height: 1.18; text-align: center; }
   .strofa span { display: block; text-wrap: balance; }
-  .foto { margin: 0; padding: 10px; background: #FFFFFF; box-shadow: 0 8px 22px rgba(60,40,30,0.16); position: relative; z-index: 1; }
+  .strofa span + span { margin-top: .42em; }
+
+  /* polaroids */
+  .foto { position: relative; z-index: 2; margin: 0; padding: clamp(6px, 1.6vw, 10px); background: #FFFDF8; box-shadow: 0 1px 2px rgba(60,40,20,.30), 0 8px 18px rgba(60,40,20,.22); }
   .foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .ritratto { align-self: center; width: min(62%, 280px); aspect-ratio: 212 / 290; transform: rotate(2.5deg); }
+  .foto::before { content: ''; position: absolute; top: -9%; left: 50%; width: 34%; height: 11%; min-height: 14px; translate: -50% 0; rotate: var(--nastro, -3deg); background: rgba(246,204,110,.78); box-shadow: 0 1px 2px rgba(80,60,20,.25); }
+  .ritratto { width: min(68%, 380px); aspect-ratio: 380 / 520; padding: clamp(9px, 2.4vw, 16px); transform: rotate(2.5deg); }
+  .ritratto::before { top: -5%; height: 6.5%; }
   .ritratto img { object-position: center 35%; }
-  .riga { display: flex; justify-content: center; align-items: flex-start; gap: 4%; position: relative; z-index: 1; }
+  .riga { position: relative; z-index: 2; display: flex; justify-content: center; width: 100%; }
+  .riga.tre { align-items: flex-start; gap: 3.5%; }
   .riga.tre .foto { width: 30%; aspect-ratio: 4 / 5; }
   .riga.tre .foto:nth-child(1) { transform: rotate(-3deg); }
-  .riga.tre .foto:nth-child(2) { transform: rotate(1.5deg); margin-top: 22px; }
+  .riga.tre .foto:nth-child(2) { transform: rotate(1.5deg); margin-top: 4%; --nastro: 4deg; }
   .riga.tre .foto:nth-child(3) { transform: rotate(-1deg); }
-  .riga.due { align-items: center; }
-  .riga.due .larga { width: 60%; aspect-ratio: 16 / 9; transform: rotate(-1.5deg); }
-  .riga.due .stretta { width: 31%; aspect-ratio: 10 / 13; transform: rotate(3deg); }
-  .fiore { position: absolute; pointer-events: none; z-index: 0; filter: drop-shadow(0 4px 6px rgba(80,50,10,0.18)); }
-  .f1 { top: -34px; right: -38px; width: 150px; transform: rotate(12deg); }
-  .f2 { top: 20%; left: -62px; width: 120px; transform: rotate(-20deg); }
-  .f3 { top: 47%; right: -56px; width: 104px; transform: rotate(35deg); }
-  .f4 { top: 66%; left: -50px; width: 92px; transform: rotate(8deg); }
-  .f5 { top: 82%; right: -48px; width: 100px; transform: rotate(-15deg); }
-  .f6 { bottom: -56px; left: -52px; width: 170px; transform: rotate(-5deg); }
-  .f7 { bottom: 46px; left: 110px; width: 46px; transform: rotate(30deg); }
-  @media (prefers-reduced-motion: no-preference) {
-    main > * { animation: entra 0.9s ease both; }
-    main > *:nth-child(2) { animation-delay: 0.15s; }
-    main > *:nth-child(3) { animation-delay: 0.3s; }
-    @keyframes entra { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
-  }
+  .riga.due { align-items: center; gap: 4.5%; }
+  .riga.due .larga { width: 60%; aspect-ratio: 440 / 248; transform: rotate(-1.5deg); }
+  .riga.due .larga::before { height: 14%; }
+  .riga.due .stretta { width: 30%; aspect-ratio: 206 / 268; transform: rotate(3deg); --nastro: 5deg; }
+
+  /* sunflowers */
+  .fl { position: absolute; z-index: 1; width: var(--s); aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(80,50,10,.20)); transform: rotate(var(--r)); }
+  .fl img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .fl.spec img { transform: scaleX(-1); }
+
+  /* page drop, like a notepad */
+  @keyframes cade { 0% { transform: rotateX(-100deg); filter: brightness(.68); } 60% { filter: brightness(.92); } 100% { transform: rotateX(0deg); filter: brightness(1); } }
+  @keyframes sboccia { from { opacity: 0; scale: .25; rotate: -40deg; } 70% { opacity: 1; } to { opacity: 1; scale: 1; rotate: 0deg; } }
+  @keyframes ondeggia { from { rotate: -2.2deg; } to { rotate: 2.2deg; } }
+  .anim .pagina:not(.in) .foglio { transform: rotateX(-100deg); }
+  .anim .pagina.in .foglio { animation: cade 1.3s cubic-bezier(.22,.7,.3,1) var(--d, 0s) both; }
+  .anim .pagina:not(.in) .fl { opacity: 0; }
+  .anim .pagina.in .fl { animation: sboccia 1.3s cubic-bezier(.2,.9,.25,1.1) calc(var(--d, 0s) + .9s + var(--i, 0) * .12s) both; }
+  .anim .pagina.in .fl img { transform-origin: 50% 88%; animation: ondeggia 6s ease-in-out calc(var(--d, 0s) + 2.2s) infinite alternate; }
+  .anim .pagina.in .fl:nth-of-type(2n) img { animation-duration: 7.5s; animation-direction: alternate-reverse; }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="girasole" viewBox="-55 -55 110 110"><g><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(0.0)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(22.5)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(45.0)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(67.5)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(90.0)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(112.5)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(135.0)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(157.5)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(180.0)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(202.5)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(225.0)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(247.5)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(270.0)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(292.5)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(315.0)"></ellipse><ellipse cx="0" cy="-31" rx="8.5" ry="19" fill="#E9A800" transform="rotate(337.5)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(11.25)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(33.75)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(56.25)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(78.75)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(101.25)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(123.75)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(146.25)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(168.75)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(191.25)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(213.75)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(236.25)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(258.75)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(281.25)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(303.75)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(326.25)"></ellipse><ellipse cx="0" cy="-27" rx="7" ry="15" fill="#F7C531" transform="rotate(348.75)"></ellipse></g><circle r="17" fill="#4A2E15"></circle><circle r="13" fill="#5E3B1C"></circle><circle cx="5.0" cy="0.0" r="1.4" fill="#8A5A2B"></circle><circle cx="2.5" cy="4.3" r="1.4" fill="#8A5A2B"></circle><circle cx="-2.5" cy="4.3" r="1.4" fill="#8A5A2B"></circle><circle cx="-5.0" cy="0.0" r="1.4" fill="#8A5A2B"></circle><circle cx="-2.5" cy="-4.3" r="1.4" fill="#8A5A2B"></circle><circle cx="2.5" cy="-4.3" r="1.4" fill="#8A5A2B"></circle><circle cx="10.0" cy="0.0" r="1.4" fill="#8A5A2B"></circle><circle cx="8.7" cy="5.0" r="1.4" fill="#8A5A2B"></circle><circle cx="5.0" cy="8.7" r="1.4" fill="#8A5A2B"></circle><circle cx="0.0" cy="10.0" r="1.4" fill="#8A5A2B"></circle><circle cx="-5.0" cy="8.7" r="1.4" fill="#8A5A2B"></circle><circle cx="-8.7" cy="5.0" r="1.4" fill="#8A5A2B"></circle><circle cx="-10.0" cy="0.0" r="1.4" fill="#8A5A2B"></circle><circle cx="-8.7" cy="-5.0" r="1.4" fill="#8A5A2B"></circle><circle cx="-5.0" cy="-8.7" r="1.4" fill="#8A5A2B"></circle><circle cx="-0.0" cy="-10.0" r="1.4" fill="#8A5A2B"></circle><circle cx="5.0" cy="-8.7" r="1.4" fill="#8A5A2B"></circle><circle cx="8.7" cy="-5.0" r="1.4" fill="#8A5A2B"></circle></symbol></defs></svg>
-<main>
-  <figure class="foto ritratto"><img src="img/ritratto.jpg" alt="Ilaria al sole" width="675" height="1200"></figure>
+<main class="lettera">
+ <div class="carta">
 
+  <section class="pagina">
+   <div class="foglio">
+    <figure class="foto ritratto"><img src="img/ritratto.jpg" alt="Ilaria al sole" width="675" height="1200"></figure>
     <p class="strofa">
       <span>Te l'ho scritto in cento lingue diverse,</span>
       <span>ma le parole, una a una, si son perse.</span>
@@ -56,13 +84,20 @@
       <span>Ho provato in francese, in greco, in giapponese,</span>
       <span>ma il bene che ti voglio non conosce paese.</span>
     </p>
+    <div class="fl" style="--s: 36cqw; --r: 140deg; --i: 0; top: -9cqw; left: -10cqw"><img src="img/girasole-1.webp" alt=""></div>
+    <div class="fl" style="--s: 29cqw; --r: -132deg; --i: 1; top: -7cqw; right: -8cqw"><img src="img/girasole-2.webp" alt=""></div>
+    <div class="fl" style="--s: 22cqw; --r: 70deg; --i: 2; top: 64%; left: -9cqw"><img src="img/girasole-3.webp" alt=""></div>
+    <div class="fl" style="--s: 17cqw; --r: -74deg; --i: 3; top: 86%; right: -8cqw"><img src="img/girasole-4.webp" alt=""></div>
+   </div>
+  </section>
 
-  <div class="riga tre">
-    <figure class="foto"><img src="img/vigneti.jpg" alt="Noi due tra i vigneti" style="object-position: center 60%" loading="lazy" width="675" height="1200"></figure>
-    <figure class="foto"><img src="img/tendone.jpg" alt="Noi due sotto il tendone" style="object-position: center 45%" loading="lazy" width="675" height="1200"></figure>
-    <figure class="foto"><img src="img/auto.jpg" alt="Noi due vicino all'auto" style="object-position: 70% 40%" loading="lazy" width="675" height="1200"></figure>
-  </div>
-
+  <section class="pagina">
+   <div class="foglio">
+    <div class="riga tre">
+      <figure class="foto"><img src="img/vigneti.jpg" alt="Noi due tra i vigneti" style="object-position: center 60%" loading="lazy" width="675" height="1200"></figure>
+      <figure class="foto"><img src="img/tendone.jpg" alt="Noi due sotto il tendone" style="object-position: center 45%" loading="lazy" width="675" height="1200"></figure>
+      <figure class="foto"><img src="img/auto.jpg" alt="Noi due vicino all'auto" style="object-position: 70% 40%" loading="lazy" width="675" height="1200"></figure>
+    </div>
     <p class="strofa">
       <span>Così ho chiuso il vocabolario e ho imparato</span>
       <span>che il bene vero non va tradotto, va dimostrato.</span>
@@ -71,7 +106,13 @@
       <span>Si dice piano, con un gesto, una risata,</span>
       <span>con una mano tesa in una brutta giornata.</span>
     </p>
+    <div class="fl spec" style="--s: 23cqw; --r: 66deg; --i: 0; top: 40%; left: -10cqw"><img src="img/girasole-1.webp" alt=""></div>
+    <div class="fl spec" style="--s: 25cqw; --r: -68deg; --i: 1; bottom: -13cqw; right: -9cqw"><img src="img/girasole-2.webp" alt=""></div>
+   </div>
+  </section>
 
+  <section class="pagina">
+   <div class="foglio">
     <p class="strofa">
       <span>Tu lo fai da sempre, e senza far rumore</span>
       <span>mi hai scaldato l'inverno, e insieme il cuore.</span>
@@ -80,13 +121,36 @@
       <span>Buon Natale, amica mia, sotto queste luci d'inverno,</span>
       <span>ti voglio bene adesso, e te ne vorrò in eterno.</span>
     </p>
+    <div class="riga due">
+      <figure class="foto larga"><img src="img/luci.jpg" alt="Noi due sotto le luci" loading="lazy" width="1200" height="675"></figure>
+      <figure class="foto stretta"><img src="img/dallalto.jpg" alt="Noi due visti dall'alto" style="object-position: center 40%" loading="lazy" width="675" height="1200"></figure>
+    </div>
+    <div class="fl spec" style="--s: 18cqw; --r: 76deg; --i: 0; top: 2%; left: -8cqw"><img src="img/girasole-3.webp" alt=""></div>
+    <div class="fl" style="--s: 39cqw; --r: 40deg; --i: 1; bottom: -12cqw; left: -11cqw"><img src="img/girasole-4.webp" alt=""></div>
+    <div class="fl" style="--s: 30cqw; --r: -42deg; --i: 2; bottom: -10cqw; right: -10cqw"><img src="img/girasole-2.webp" alt=""></div>
+    <div class="fl" style="--s: 10cqw; --r: -6deg; --i: 3; bottom: 4cqw; left: 36%"><img src="img/girasole-3.webp" alt=""></div>
+   </div>
+  </section>
 
-  <div class="riga due">
-    <figure class="foto larga"><img src="img/luci.jpg" alt="Noi due sotto le luci" loading="lazy" width="1200" height="675"></figure>
-    <figure class="foto stretta"><img src="img/dallalto.jpg" alt="Noi due visti dall'alto" style="object-position: center 40%" loading="lazy" width="675" height="1200"></figure>
-  </div>
-
-  <svg class="fiore f1" viewBox="0 0 110 110" aria-hidden="true"><use href="#girasole"></use></svg><svg class="fiore f2" viewBox="0 0 110 110" aria-hidden="true"><use href="#girasole"></use></svg><svg class="fiore f3" viewBox="0 0 110 110" aria-hidden="true"><use href="#girasole"></use></svg><svg class="fiore f4" viewBox="0 0 110 110" aria-hidden="true"><use href="#girasole"></use></svg><svg class="fiore f5" viewBox="0 0 110 110" aria-hidden="true"><use href="#girasole"></use></svg><svg class="fiore f6" viewBox="0 0 110 110" aria-hidden="true"><use href="#girasole"></use></svg><svg class="fiore f7" viewBox="0 0 110 110" aria-hidden="true"><use href="#girasole"></use></svg>
+ </div>
 </main>
+<script>
+  (function () {
+    if (!document.documentElement.classList.contains('anim')) return;
+    var pagine = Array.prototype.slice.call(document.querySelectorAll('.pagina'));
+    var io = new IntersectionObserver(function (entries) {
+      var nuove = [];
+      entries.forEach(function (e) {
+        var p = e.target;
+        if (e.isIntersecting && e.intersectionRatio >= 0.12) { if (!p.classList.contains('in')) nuove.push(p); }
+        else if (!e.isIntersecting) p.classList.remove('in');
+      });
+      // pages arriving together drop one after another
+      nuove.sort(function (a, b) { return pagine.indexOf(a) - pagine.indexOf(b); });
+      nuove.forEach(function (p, i) { p.style.setProperty('--d', (i * 0.6) + 's'); p.classList.add('in'); });
+    }, { threshold: [0, 0.12] });
+    pagine.forEach(function (p) { io.observe(p); });
+  })();
+</script>
 </body>
 </html>
