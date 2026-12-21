@@ -10,17 +10,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <script>
-  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anim');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anim');
 </script>
 <style>
   * { box-sizing: border-box; }
-  html { background: #3A2C21; scroll-snap-type: y mandatory; }
+  html { background: #3A2C21; }
   body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% 0%, #6A5440 0%, #4B3A2C 60%, #3A2C21 100%) fixed; color: #5A2A2A; font-family: 'Caveat', 'Segoe Script', cursive; }
   .lettera { max-width: 720px; margin: 0 auto; padding: 0 clamp(12px, 3.5vw, 30px); }
   .carta { position: relative; overflow: hidden; overflow: clip; border-radius: 4px; background: url(img/carta.webp), #EFE4CC; box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.32), 0 26px 60px rgba(0,0,0,.30); }
 
   /* each page of the notepad */
-  .pagina { position: relative; perspective: 1600px; scroll-snap-align: start; scroll-snap-stop: always; }
+  .pagina { position: relative; perspective: 1600px; }
   .pagina:nth-child(1) { z-index: 3; }
   .pagina:nth-child(2) { z-index: 2; }
   .pagina:nth-child(3) { z-index: 1; }
@@ -61,11 +61,11 @@
   @keyframes cade { 0% { transform: rotateX(-100deg); filter: brightness(.68); } 60% { filter: brightness(.92); } 100% { transform: rotateX(0deg); filter: brightness(1); } }
   @keyframes sboccia { from { opacity: 0; scale: .25; rotate: -40deg; } 70% { opacity: 1; } to { opacity: 1; scale: 1; rotate: 0deg; } }
   @keyframes ondeggia { from { rotate: -2.2deg; } to { rotate: 2.2deg; } }
-  .anim .pagina:not(.in) .foglio { transform: rotateX(-100deg); }
-  .anim .pagina.in .foglio { animation: cade 1.3s cubic-bezier(.22,.7,.3,1) var(--d, 0s) both; }
+  .anim .pagina.apri .foglio { animation: cade 1.3s cubic-bezier(.22,.7,.3,1) both; }
+  .anim .pagina + .pagina .foglio { transform: rotateX(-100deg); will-change: transform, filter; }
   .anim .pagina:not(.in) .fl { opacity: 0; }
-  .anim .pagina.in .fl { animation: sboccia 1.3s cubic-bezier(.2,.9,.25,1.1) calc(var(--d, 0s) + .9s + var(--i, 0) * .12s) both; }
-  .anim .pagina.in .fl img { transform-origin: 50% 88%; animation: ondeggia 6s ease-in-out calc(var(--d, 0s) + 2.2s) infinite alternate; }
+  .anim .pagina.in .fl { animation: sboccia 1.3s cubic-bezier(.2,.9,.25,1.1) calc(var(--d, 0s) + .1s + var(--i, 0) * .12s) both; }
+  .anim .pagina.in .fl img { transform-origin: 50% 88%; animation: ondeggia 6s ease-in-out calc(var(--d, 0s) + 1.4s) infinite alternate; }
   .anim .pagina.in .fl:nth-of-type(2n) img { animation-duration: 7.5s; animation-direction: alternate-reverse; }
 </style>
 </head>
@@ -136,21 +136,101 @@
 </main>
 <script>
   (function () {
-    if (!document.documentElement.classList.contains('anim')) return;
+    var root = document.documentElement;
+    if (!root.classList.contains('anim')) return;
     var pagine = Array.prototype.slice.call(document.querySelectorAll('.pagina'));
-    var io = new IntersectionObserver(function (entries) {
-      var nuove = [];
-      entries.forEach(function (e) {
-        var p = e.target;
-        var vista = e.isIntersecting ? e.intersectionRect.height / (window.innerHeight || 1) : 0;
-        if (e.isIntersecting && (e.intersectionRatio >= 0.55 || vista >= 0.55)) { if (!p.classList.contains('in')) nuove.push(p); }
-        else if (!e.isIntersecting) p.classList.remove('in');
+    var fogli = pagine.map(function (p) { return p.querySelector('.foglio'); });
+    var clamp = function (v) { return Math.min(1, Math.max(0, v)); };
+    var smooth = function (a, b, v) { var t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+    var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+
+    // the first sheet drops when the letter opens, its sunflowers right after
+    pagine[0].classList.add('apri');
+    pagine[0].style.setProperty('--d', '.9s');
+    setTimeout(function () { pagine[0].style.removeProperty('--d'); }, 3000);
+
+    // the next sheets unfold while they slide into place, following the scroll
+    var raf = 0;
+    function misura() {
+      raf = 0;
+      var h = window.innerHeight;
+      pagine.forEach(function (p, i) {
+        var r = p.getBoundingClientRect();
+        var q = (h - r.top) / h; // 0 with its top at the bottom of the screen, 1 with its top at the top
+        if (i > 0) {
+          var t = smooth(0.15, 1, q);
+          fogli[i].style.transform = t >= 1 ? 'none' : 'rotateX(' + (-100 * (1 - t)).toFixed(2) + 'deg)';
+          fogli[i].style.filter = t >= 1 ? 'none' : 'brightness(' + (0.68 + 0.32 * t).toFixed(3) + ')';
+        }
+        var dentro = r.bottom > 1 && r.top < h - 1;
+        if (dentro && q >= 0.97) p.classList.add('in');
+        else if (!dentro) p.classList.remove('in');
       });
-      // pages arriving together drop one after another
-      nuove.sort(function (a, b) { return pagine.indexOf(a) - pagine.indexOf(b); });
-      nuove.forEach(function (p, i) { p.style.setProperty('--d', (i * 0.6) + 's'); p.classList.add('in'); });
-    }, { threshold: [0, 0.25, 0.4, 0.55, 0.7, 0.85, 1] });
-    pagine.forEach(function (p) { io.observe(p); });
+    }
+    var chiedi = function () { if (!raf) raf = requestAnimationFrame(misura); };
+    misura();
+    window.addEventListener('scroll', chiedi, { passive: true });
+    window.addEventListener('resize', chiedi);
+
+    // one gesture glides to the next sheet (or back), like the first sections of the portfolio
+    var DURATA = 1400, TOLL = 16;
+    var gliding = false, quiete = 0, anim = 0, touchY = null;
+    function soste() {
+      var y = window.scrollY, h = window.innerHeight, out = [];
+      var max = document.documentElement.scrollHeight - h;
+      pagine.forEach(function (p) {
+        var top = y + p.getBoundingClientRect().top;
+        out.push(Math.min(max, Math.round(top)));
+        var extra = p.offsetHeight - h; // a sheet taller than the screen gets a second stop at its end
+        if (extra > 40) out.push(Math.min(max, Math.round(top + extra)));
+      });
+      return out;
+    }
+    function meta(dir) {
+      var y = window.scrollY, s = soste(), i;
+      if (dir > 0) { for (i = 0; i < s.length; i++) if (s[i] > y + TOLL) return s[i]; }
+      else { for (i = s.length - 1; i >= 0; i--) if (s[i] < y - TOLL) return s[i]; }
+      return null;
+    }
+    var occupato = function () { return gliding || performance.now() < quiete; };
+    function parti(dir) {
+      var to = meta(dir), from = window.scrollY;
+      if (to === null || Math.abs(to - from) < 1) return false;
+      gliding = true;
+      var t0 = performance.now();
+      var passo = function (now) {
+        var k = Math.min(1, (now - t0) / DURATA);
+        window.scrollTo(0, from + (to - from) * ease(k));
+        if (k < 1) anim = requestAnimationFrame(passo);
+        else { gliding = false; anim = 0; quiete = now + 180; }
+      };
+      anim = requestAnimationFrame(passo);
+      return true;
+    }
+    function ferma() { if (!gliding) return; cancelAnimationFrame(anim); anim = 0; gliding = false; }
+
+    window.addEventListener('wheel', function (e) {
+      if (e.ctrlKey) return;
+      if (occupato()) { e.preventDefault(); return; }
+      if (e.deltaY === 0 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      if (parti(e.deltaY > 0 ? 1 : -1)) e.preventDefault();
+    }, { passive: false });
+    window.addEventListener('touchstart', function (e) { touchY = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+    window.addEventListener('touchmove', function (e) {
+      if (gliding) { e.preventDefault(); return; }
+      if (touchY === null) return;
+      var dy = touchY - e.touches[0].clientY;
+      if (Math.abs(dy) > 8 && parti(dy > 0 ? 1 : -1)) { e.preventDefault(); touchY = null; }
+    }, { passive: false });
+    window.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      var giu = (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') && !e.shiftKey;
+      var su = e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey);
+      if (!giu && !su) return;
+      if (gliding) { e.preventDefault(); return; }
+      if (parti(giu ? 1 : -1)) e.preventDefault();
+    });
+    window.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'touch') ferma(); });
   })();
 </script>
 </body>
