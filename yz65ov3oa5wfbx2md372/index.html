@@ -14,23 +14,23 @@
 </script>
 <style>
   * { box-sizing: border-box; }
-  html { background: #3A2C21; }
+  html { background: #3A2C21; scroll-snap-type: y mandatory; }
   body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% 0%, #6A5440 0%, #4B3A2C 60%, #3A2C21 100%) fixed; color: #5A2A2A; font-family: 'Caveat', 'Segoe Script', cursive; }
-  .lettera { max-width: 720px; margin: 0 auto; padding: clamp(12px, 3.5vw, 30px); }
-  .carta { position: relative; overflow: hidden; border-radius: 4px; background: url(img/carta.webp), #EFE4CC; box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.32), 0 26px 60px rgba(0,0,0,.30); }
+  .lettera { max-width: 720px; margin: 0 auto; padding: 0 clamp(12px, 3.5vw, 30px); }
+  .carta { position: relative; overflow: hidden; overflow: clip; border-radius: 4px; background: url(img/carta.webp), #EFE4CC; box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.32), 0 26px 60px rgba(0,0,0,.30); }
 
   /* each page of the notepad */
-  .pagina { position: relative; perspective: 1600px; }
+  .pagina { position: relative; perspective: 1600px; scroll-snap-align: start; scroll-snap-stop: always; }
   .pagina:nth-child(1) { z-index: 3; }
   .pagina:nth-child(2) { z-index: 2; }
   .pagina:nth-child(3) { z-index: 1; }
-  .foglio { position: relative; container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: clamp(36px, 9vw, 60px); padding: clamp(44px, 11vw, 84px) clamp(16px, 5vw, 60px) clamp(40px, 9vw, 64px); background: url(img/carta.webp), radial-gradient(ellipse at 50% 45%, rgba(255,252,240,.85) 0%, rgba(255,252,240,0) 70%), #F7EEDB; box-shadow: inset 0 0 70px rgba(150,112,52,.15), inset 0 0 5px rgba(120,90,40,.18); transform-origin: 50% 0; backface-visibility: hidden; }
+  .foglio { position: relative; container-type: inline-size; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; min-height: 100svh; gap: clamp(22px, 4.5vh, 56px); gap: clamp(22px, 4.5svh, 56px); padding: clamp(28px, 6vh, 72px) clamp(16px, 5vw, 60px) clamp(28px, 5vh, 56px); padding: clamp(28px, 6svh, 72px) clamp(16px, 5vw, 60px) clamp(28px, 5svh, 56px); background: url(img/carta.webp), radial-gradient(ellipse at 50% 45%, rgba(255,252,240,.85) 0%, rgba(255,252,240,0) 70%), #F7EEDB; box-shadow: inset 0 0 70px rgba(150,112,52,.15), inset 0 0 5px rgba(120,90,40,.18); transform-origin: 50% 0; backface-visibility: hidden; }
   .pagina + .pagina .foglio { border-top: 1px solid rgba(96,72,36,.18); }
   .pagina + .pagina .foglio::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 18px; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); }
-  .pagina:last-child .foglio { padding-bottom: clamp(90px, 22vw, 150px); }
+  .pagina:last-child .foglio { padding-bottom: clamp(80px, 14vh, 140px); padding-bottom: clamp(80px, 14svh, 140px); }
 
   /* verses */
-  .strofa { position: relative; z-index: 2; margin: 0; font-size: clamp(19px, 5.3vw, 31px); font-weight: 500; line-height: 1.18; text-align: center; }
+  .strofa { position: relative; z-index: 2; margin: 0; font-size: clamp(16px, min(5.3vw, 3.1vh), 31px); font-size: clamp(16px, min(5.3vw, 3.1svh), 31px); font-weight: 500; line-height: 1.18; text-align: center; }
   .strofa span { display: block; text-wrap: balance; }
   .strofa span + span { margin-top: .42em; }
 
@@ -38,19 +38,19 @@
   .foto { position: relative; z-index: 2; margin: 0; padding: clamp(6px, 1.6vw, 10px); background: #FFFDF8; box-shadow: 0 1px 2px rgba(60,40,20,.30), 0 8px 18px rgba(60,40,20,.22); }
   .foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .foto::before { content: ''; position: absolute; top: -9%; left: 50%; width: 34%; height: 11%; min-height: 14px; translate: -50% 0; rotate: var(--nastro, -3deg); background: rgba(246,204,110,.78); box-shadow: 0 1px 2px rgba(80,60,20,.25); }
-  .ritratto { width: min(68%, 380px); aspect-ratio: 380 / 520; padding: clamp(9px, 2.4vw, 16px); transform: rotate(2.5deg); }
+  .ritratto { width: min(64%, 380px, 31vh); width: min(64%, 380px, 31svh); aspect-ratio: 380 / 520; padding: clamp(9px, 2.4vw, 16px); transform: rotate(2.5deg); }
   .ritratto::before { top: -5%; height: 6.5%; }
   .ritratto img { object-position: center 35%; }
   .riga { position: relative; z-index: 2; display: flex; justify-content: center; width: 100%; }
   .riga.tre { align-items: flex-start; gap: 3.5%; }
-  .riga.tre .foto { width: 30%; aspect-ratio: 4 / 5; }
+  .riga.tre .foto { width: min(30%, 24vh); width: min(30%, 24svh); aspect-ratio: 4 / 5; }
   .riga.tre .foto:nth-child(1) { transform: rotate(-3deg); }
   .riga.tre .foto:nth-child(2) { transform: rotate(1.5deg); margin-top: 4%; --nastro: 4deg; }
   .riga.tre .foto:nth-child(3) { transform: rotate(-1deg); }
   .riga.due { align-items: center; gap: 4.5%; }
-  .riga.due .larga { width: 60%; aspect-ratio: 440 / 248; transform: rotate(-1.5deg); }
+  .riga.due .larga { width: min(60%, 58vh); width: min(60%, 58svh); aspect-ratio: 440 / 248; transform: rotate(-1.5deg); }
   .riga.due .larga::before { height: 14%; }
-  .riga.due .stretta { width: 30%; aspect-ratio: 206 / 268; transform: rotate(3deg); --nastro: 5deg; }
+  .riga.due .stretta { width: min(30%, 29vh); width: min(30%, 29svh); aspect-ratio: 206 / 268; transform: rotate(3deg); --nastro: 5deg; }
 
   /* sunflowers */
   .fl { position: absolute; z-index: 1; width: var(--s); aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(80,50,10,.20)); transform: rotate(var(--r)); }
@@ -142,13 +142,14 @@
       var nuove = [];
       entries.forEach(function (e) {
         var p = e.target;
-        if (e.isIntersecting && e.intersectionRatio >= 0.12) { if (!p.classList.contains('in')) nuove.push(p); }
+        var vista = e.isIntersecting ? e.intersectionRect.height / (window.innerHeight || 1) : 0;
+        if (e.isIntersecting && (e.intersectionRatio >= 0.55 || vista >= 0.55)) { if (!p.classList.contains('in')) nuove.push(p); }
         else if (!e.isIntersecting) p.classList.remove('in');
       });
       // pages arriving together drop one after another
       nuove.sort(function (a, b) { return pagine.indexOf(a) - pagine.indexOf(b); });
       nuove.forEach(function (p, i) { p.style.setProperty('--d', (i * 0.6) + 's'); p.classList.add('in'); });
-    }, { threshold: [0, 0.12] });
+    }, { threshold: [0, 0.25, 0.4, 0.55, 0.7, 0.85, 1] });
     pagine.forEach(function (p) { io.observe(p); });
   })();
 </script>
