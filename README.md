@@ -100,6 +100,9 @@ grande sfida con un premio e ha il pulsante "Accetta la sfida" che porta alla
 Torre di Sushi. Resta finche' non si accetta la sfida; il giorno dopo
 l'accettazione tornano le profezie normali.
 
+Le profezie per un giorno preciso (sorprese, compleanni) stanno in `SPECIALI`, con
+la data come chiave: valgono solo quel giorno e hanno la precedenza sulla sfida.
+
 Per ricominciare dalla prima profezia (e riproporre la sfida): apri `oracolo/#reset` e ricarica.
 
 ## Torre di Sushi (`torre-sushi/`)
