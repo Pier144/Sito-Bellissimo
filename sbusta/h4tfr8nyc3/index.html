@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#17117a">
+<title>Un pacchetto per te</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link href="../stile.css" rel="stylesheet">
+<style>
+  :root {
+    --titolo: "Bowlby One", Impact, sans-serif; --corpo: Figtree, system-ui, sans-serif;
+    --fondo: #4a3df0; --fondo2: #17117a; --bagliore: #ff7a9c; --raggio: #ff9fb633; --testo: #fff;
+    --tasto: #fff; --tasto-testo: #17117a; --cornice: #fff; --cornice-testo: #17117a; --oro: #fff;
+  }
+</style>
+</head>
+<body>
+<main id="scena" style="visibility:hidden">
+  <div id="raggi"></div>
+  <div id="alone"></div>
+  <header><h1 id="titolo"></h1><p id="sotto"></p></header>
+  <div id="velo"></div>
+  <div id="mazzo"></div>
+  <canvas id="busta" aria-hidden="true"></canvas>
+  <canvas id="scintille" aria-hidden="true"></canvas>
+  <div id="dito"></div>
+  <button id="azione" type="button"></button>
+  <div id="annuncio" class="nascosto" aria-live="polite"></div>
+</main>
+<script>
+  // Le carte stanno cifrate in carte.bin e si aprono con la chiave
+  // che sta nel link dopo il #. Si preparano con strumenti/cifra.py, vedi il README.
+  const PACCHETTO = {
+    invito: "Scorri sul bordo per strapparlo",
+    ultima: "Questa è speciale",
+    finale: "Tutte per te", finaleSotto: "Tocca una carta per rivederla",
+    caratteri: ["96px 'Bowlby One'", "600 30px Figtree"],
+    colori: ["#5b3df5", "#ff7a9c", "#8d6bff", "#ff4766", "#17117a", "#ffe14d"],
+    cifrato: true
+  };
+</script>
+<script src="disegno.js"></script>
+<script src="../js/suono.js"></script>
+<script src="../js/apri.js"></script>
+<script src="../js/busta.js"></script>
+<script src="../js/motore.js"></script>
+</body>
+</html>

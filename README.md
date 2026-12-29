@@ -187,3 +187,31 @@ millisecondi di calcolo e numero di elementi.
 - `suono`: campanelle pentatoniche sintetizzate (`js/suono.js`) al tocco e trascinando.
 - `foto=1` (spento): usa `img/<fiore>.webp|png|jpg` al posto del disegno
   (sfondo nero tolto da solo; istruzioni in `fiori/img/LEGGIMI.md`).
+
+## Sbusta (`sbusta/`)
+
+Un pacchetto di carte fatte con foto. Si scorre il dito lungo il bordo (o si
+tocca) e la busta si strappa, le carte escono, si girano una alla volta e alla
+fine restano tutte sul tavolo, da toccare per rivederle in grande.
+
+Ogni pacchetto e' una sottocartella con un nome difficile da indovinare e il suo
+indirizzo; le pagine non si citano tra loro e non stanno nella lista `SITES`.
+**Il repository e' pubblico: niente foto o testi personali in queste cartelle.**
+
+- `sbusta/<codice>/index.html`: colori, testi e carte (lista `PACCHETTO.carte`).
+  Una carta senza `foto` usa un'illustrazione segnaposto. `tipo` puo' essere
+  `rara` (riflessi) o `unica` (foto a tutta carta, di solito l'ultima).
+  Con `cifrato: true` al posto di `carte`, le carte arrivano da `carte.bin`.
+- `sbusta/<codice>/disegno.js`: stampa della busta, retro delle carte, scintille.
+- `sbusta/js/busta.js`: la lamina in WebGL2 (pieghe, riflessi, strappo che segue
+  il dito); senza WebGL2 resta una busta piatta che si apre lo stesso.
+- `sbusta/js/motore.js`: gesti, carte e passaggi; `suono.js`: suoni con WebAudio.
+
+Carte vere, cifrate: foto, titoli e testi stanno in `sbusta/<codice>/carte.bin`
+(AES-256-GCM, `js/apri.js` lo apre nel browser). La chiave sta solo nel link, dopo
+il `#`; senza, la pagina dice che il pacchetto e' chiuso.
+Gli originali, `carte.json` e `chiave.txt` stanno in `_privato/sbusta/<codice>/`,
+fuori da git. Dopo ogni modifica: `python sbusta/strumenti/cifra.py <codice>`
+(servono Pillow e cryptography; toglie i metadati, riusa la chiave esistente).
+In `carte.json` ogni carta ha `foto` e, se servono, `titolo` e `testo` (senza, la carta
+e' solo la foto), `tipo`, `posizione` del ritaglio e `ruota` in gradi.

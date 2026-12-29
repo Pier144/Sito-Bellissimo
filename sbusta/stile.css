@@ -1,0 +1,65 @@
+/* Comune ai pacchetti. I colori (--fondo, --bagliore, ...) li decide ogni pagina. */
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--fondo2); }
+body { color: var(--testo); font: 17px/1.35 var(--corpo); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+#scena { --cw: min(76vw, 36vh, 370px); position: fixed; inset: 0; overflow: hidden; background: radial-gradient(ellipse 90% 65% at 50% 46%, var(--fondo) 0%, var(--fondo2) 100%); }
+@supports (height: 1svh) { #scena { --cw: min(76vw, 36svh, 370px); } }
+#scena > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#busta { z-index: 3; }
+#scintille { z-index: 6; }
+
+#raggi { position: absolute; left: 50%; top: 47%; width: 190vmax; height: 190vmax; margin: -95vmax 0 0 -95vmax; opacity: 0; background: repeating-conic-gradient(from 0deg, var(--raggio) 0 7deg, transparent 7deg 20deg); -webkit-mask: radial-gradient(circle, #000 0, transparent 42%); mask: radial-gradient(circle, #000 0, transparent 42%); transition: opacity 1s; animation: ruota 70s linear infinite; }
+.aperta #raggi { opacity: .55; }
+.speciale #raggi { opacity: 1; }
+.fine #raggi { opacity: .3; }
+@keyframes ruota { to { transform: rotate(1turn); } }
+#alone { position: absolute; left: 50%; top: 47%; width: calc(var(--cw) * 2.6); aspect-ratio: 1; transform: translate(-50%, -50%) scale(.8); border-radius: 50%; background: radial-gradient(circle, var(--bagliore), transparent 66%); opacity: .4; transition: opacity .6s, transform .9s cubic-bezier(.2, .9, .3, 1); }
+.aperta #alone { opacity: .75; transform: translate(-50%, -50%) scale(1.05); }
+.speciale #alone { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+
+header { position: absolute; z-index: 5; inset: max(4.2vh, env(safe-area-inset-top)) 20px auto; text-align: center; pointer-events: none; }
+h1 { font: var(--peso-titolo, 400) clamp(22px, 6.8vw, 40px)/1.05 var(--titolo); text-wrap: balance; }
+header p { margin: 8px auto 0; max-width: 32ch; opacity: .85; text-wrap: balance; }
+#azione { position: absolute; z-index: 7; left: 50%; bottom: max(4.6vh, env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 48px; padding: 10px 24px; border: 0; border-radius: 99px; background: var(--tasto); color: var(--tasto-testo); font: 600 17px/1.2 var(--corpo); white-space: nowrap; cursor: pointer; }
+#azione:focus-visible { outline: 3px solid var(--testo); outline-offset: 3px; }
+#dito { position: absolute; z-index: 5; left: 0; top: 0; width: 46px; height: 46px; margin: -23px; border-radius: 50%; border: 3px solid #fff; background: #ffffff55; box-shadow: 0 2px 10px #0005; pointer-events: none; opacity: 0; }
+
+#mazzo { position: absolute; z-index: 2; left: 50%; top: 47%; width: 0; height: 0; perspective: 1400px; }
+.aperta #mazzo { z-index: 4; }
+#velo { position: absolute; z-index: 4; inset: 0; background: var(--fondo2); opacity: 0; pointer-events: none; transition: opacity .35s; }
+.ingrandita #velo { opacity: .8; }
+header { transition: opacity .25s; }
+.ingrandita header { opacity: 0; }
+.carta { position: absolute; width: var(--cw); height: calc(var(--cw) * 1.4); left: calc(var(--cw) * -.5); top: calc(var(--cw) * -.7); transform-style: preserve-3d; will-change: transform; font-size: calc(var(--cw) / 18); }
+.gira { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform .62s cubic-bezier(.3, 1.25, .45, 1); }
+.speciale .gira { transition-duration: 1.15s; }
+.carta.girata .gira { transform: none; }
+.faccia { position: absolute; inset: 0; border-radius: 1em; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.retro { transform: rotateY(180deg); box-shadow: 0 0 0 1px #0002; }
+.faccia canvas, .faccia img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* la foto scorre un poco dentro la cornice mentre la carta si inclina */
+.foto > * { transform: scale(1.08) translate(calc((.5 - var(--mx, .5)) * 5%), calc((.5 - var(--my, .5)) * 5%)); }
+.fronte { background: var(--cornice); color: var(--cornice-testo); box-shadow: 0 .9em 2em #0006; }
+.foto { position: absolute; inset: .7em .7em 5.1em; border-radius: .55em; overflow: hidden; }
+.didascalia { position: absolute; left: 1em; right: 1em; bottom: 0; height: 5.1em; display: flex; flex-direction: column; justify-content: center; }
+.didascalia b { font: var(--peso-titolo, 400) 1.45em/1.1 var(--titolo); }
+.didascalia span { margin-top: .25em; font-size: .92em; line-height: 1.2; }
+.numero { position: absolute; top: 1.15em; right: 1.15em; padding: .2em .65em; border-radius: 9em; background: var(--cornice); font-weight: 600; font-size: .85em; }
+.foil { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: color-dodge;
+  background: repeating-linear-gradient(115deg, #ff5f8f 0%, #ffd75f 7%, #6cffa8 14%, #5fd0ff 21%, #b07bff 28%, #ff5f8f 35%);
+  background-size: 300% 300%; background-position: calc(var(--mx, .5) * 100%) calc(var(--my, .5) * 100%);
+  -webkit-mask: linear-gradient(115deg, #0003 20%, #000 45%, #0002 60%, #000 85%); mask: linear-gradient(115deg, #0003 20%, #000 45%, #0002 60%, #000 85%); -webkit-mask-size: 260% 100%; mask-size: 260% 100%; -webkit-mask-position: calc(var(--mx, .5) * 100%) 0; mask-position: calc(var(--mx, .5) * 100%) 0; }
+.rara .foil { opacity: .36; }
+.unica .foil { opacity: .5; }
+.muta .foil { opacity: 0; }
+.rara.muta .foil, .unica.muta .foil { opacity: .26; }
+.luce { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at calc(var(--mx, .5) * 100%) calc(var(--my, .5) * 100%), #ffffff55, transparent 55%); }
+/* senza titolo: solo la foto dentro la cornice */
+.muta .foto { inset: .7em; }
+/* la carta speciale: foto a tutta carta */
+.unica .foto { inset: 0; border-radius: 0; }
+.unica .didascalia { height: auto; left: 0; right: 0; padding: 4.5em 1.2em 1.2em; color: #fff; background: linear-gradient(transparent, #000b); }
+.unica .didascalia b { font-size: 1.9em; }
+.unica .fronte::after { content: ''; position: absolute; inset: .55em; border: .16em solid var(--oro); border-radius: .6em; pointer-events: none; }
+.nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) { #raggi { animation: none; } .gira, .speciale .gira { transition-duration: .01s; } }
