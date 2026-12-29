@@ -26,9 +26,8 @@ const DISEGNO = (() => {
       cometa(c, w * .32, h * .62, w * .17, -Math.PI + .72, CODA2);
       c.fillStyle = '#17117a'; c.fillRect(0, 0, w, h * .062); c.fillRect(0, h * .938, w, h * .062);
       c.textAlign = 'center'; c.font = '124px "Bowlby One", Impact, sans-serif';
-      c.fillStyle = '#17117a'; c.fillText('Noi due', w / 2 + 7, h * .275 + 8);
-      c.fillStyle = '#fff'; c.fillText('Noi due', w / 2, h * .275);
-      c.font = '600 34px Figtree, sans-serif'; c.fillText(PACCHETTO.carte.length + ' carte, una sola edizione', w / 2, h * .33);
+      c.fillStyle = '#17117a'; c.fillText('Noi due', w / 2 + 7, h * .29 + 8);
+      c.fillStyle = '#fff'; c.fillText('Noi due', w / 2, h * .29);
     },
     retro(c, w, h) {
       c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);

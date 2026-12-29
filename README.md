@@ -201,7 +201,17 @@ indirizzo; le pagine non si citano tra loro e non stanno nella lista `SITES`.
 - `sbusta/<codice>/index.html`: colori, testi e carte (lista `PACCHETTO.carte`).
   Una carta senza `foto` usa un'illustrazione segnaposto. `tipo` puo' essere
   `rara` (riflessi) o `unica` (foto a tutta carta, di solito l'ultima).
+  Con `cifrato: true` al posto di `carte`, le carte arrivano da `carte.bin`.
 - `sbusta/<codice>/disegno.js`: stampa della busta, retro delle carte, scintille.
 - `sbusta/js/busta.js`: la lamina in WebGL2 (pieghe, riflessi, strappo che segue
   il dito); senza WebGL2 resta una busta piatta che si apre lo stesso.
 - `sbusta/js/motore.js`: gesti, carte e passaggi; `suono.js`: suoni con WebAudio.
+
+Carte vere, cifrate: foto, titoli e testi stanno in `sbusta/<codice>/carte.bin`
+(AES-256-GCM, `js/apri.js` lo apre nel browser). La chiave sta solo nel link, dopo
+il `#`; senza, la pagina dice che il pacchetto e' chiuso.
+Gli originali, `carte.json` e `chiave.txt` stanno in `_privato/sbusta/<codice>/`,
+fuori da git. Dopo ogni modifica: `python sbusta/strumenti/cifra.py <codice>`
+(servono Pillow e cryptography; toglie i metadati, riusa la chiave esistente).
+In `carte.json` ogni carta ha `foto` e, se servono, `titolo` e `testo` (senza, la carta
+e' solo la foto), `tipo`, `posizione` del ritaglio e `ruota` in gradi.

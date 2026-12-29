@@ -2,8 +2,8 @@
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--fondo2); }
 body { color: var(--testo); font: 17px/1.35 var(--corpo); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
-#scena { --cw: min(70vw, 34vh, 330px); position: fixed; inset: 0; overflow: hidden; background: radial-gradient(ellipse 90% 65% at 50% 46%, var(--fondo) 0%, var(--fondo2) 100%); }
-@supports (height: 1svh) { #scena { --cw: min(70vw, 34svh, 330px); } }
+#scena { --cw: min(76vw, 36vh, 370px); position: fixed; inset: 0; overflow: hidden; background: radial-gradient(ellipse 90% 65% at 50% 46%, var(--fondo) 0%, var(--fondo2) 100%); }
+@supports (height: 1svh) { #scena { --cw: min(76vw, 36svh, 370px); } }
 #scena > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #busta { z-index: 3; }
 #scintille { z-index: 6; }
@@ -37,6 +37,8 @@ header { transition: opacity .25s; }
 .faccia { position: absolute; inset: 0; border-radius: 1em; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .retro { transform: rotateY(180deg); box-shadow: 0 0 0 1px #0002; }
 .faccia canvas, .faccia img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* la foto scorre un poco dentro la cornice mentre la carta si inclina */
+.foto > * { transform: scale(1.08) translate(calc((.5 - var(--mx, .5)) * 5%), calc((.5 - var(--my, .5)) * 5%)); }
 .fronte { background: var(--cornice); color: var(--cornice-testo); box-shadow: 0 .9em 2em #0006; }
 .foto { position: absolute; inset: .7em .7em 5.1em; border-radius: .55em; overflow: hidden; }
 .didascalia { position: absolute; left: 1em; right: 1em; bottom: 0; height: 5.1em; display: flex; flex-direction: column; justify-content: center; }
@@ -49,7 +51,11 @@ header { transition: opacity .25s; }
   -webkit-mask: linear-gradient(115deg, #0003 20%, #000 45%, #0002 60%, #000 85%); mask: linear-gradient(115deg, #0003 20%, #000 45%, #0002 60%, #000 85%); -webkit-mask-size: 260% 100%; mask-size: 260% 100%; -webkit-mask-position: calc(var(--mx, .5) * 100%) 0; mask-position: calc(var(--mx, .5) * 100%) 0; }
 .rara .foil { opacity: .36; }
 .unica .foil { opacity: .5; }
+.muta .foil { opacity: 0; }
+.rara.muta .foil, .unica.muta .foil { opacity: .26; }
 .luce { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at calc(var(--mx, .5) * 100%) calc(var(--my, .5) * 100%), #ffffff55, transparent 55%); }
+/* senza titolo: solo la foto dentro la cornice */
+.muta .foto { inset: .7em; }
 /* la carta speciale: foto a tutta carta */
 .unica .foto { inset: 0; border-radius: 0; }
 .unica .didascalia { height: auto; left: 0; right: 0; padding: 4.5em 1.2em 1.2em; color: #fff; background: linear-gradient(transparent, #000b); }

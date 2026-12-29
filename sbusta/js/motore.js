@@ -6,7 +6,20 @@
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lerp = (a, b, k) => a + (b - a) * k;
   const morbido = t => 1 - Math.pow(1 - t, 3);
-  const P = PACCHETTO, N = P.carte.length;
+  const P = PACCHETTO;
+
+  if (P.cifrato) {
+    $('titolo').textContent = 'Un pacchetto per te'; $('sotto').textContent = 'Sta arrivando';
+    azione.hidden = true; scena.style.visibility = 'visible';
+    try { P.carte = await apriCarte(); }
+    catch (e) {
+      const rete = e.rete || e instanceof TypeError;
+      $('titolo').textContent = rete ? 'Non riesco a caricarlo' : 'Questo pacchetto è chiuso';
+      $('sotto').textContent = rete ? 'Controlla la connessione e ricarica la pagina' : 'Si apre solo con il link completo, copialo di nuovo per intero';
+      return;
+    }
+  }
+  const N = P.carte.length;
 
   // I caratteri servono prima di disegnare la stampa; se non arrivano si va avanti.
   await Promise.race([
@@ -25,11 +38,16 @@
     const copia = document.createElement('canvas'); copia.width = 500; copia.height = 700;
     copia.getContext('2d').drawImage(retro, 0, 0);
     el.querySelector('.retro').append(copia);
-    if (d.foto) { const im = new Image(); im.src = d.foto; im.alt = d.titolo; im.draggable = false; if (d.posizione) im.style.objectPosition = d.posizione; el.querySelector('.foto').append(im); }
+    if (d.foto) { const im = new Image(); im.src = d.foto; im.alt = d.titolo || 'Foto ' + (i + 1); im.draggable = false; if (d.posizione) im.style.objectPosition = d.posizione; el.querySelector('.foto').append(im); }
     else el.querySelector('.foto').append(segnaposto(d.scena ?? i, P.colori));
-    el.querySelector('b').textContent = d.titolo;
-    el.querySelector('.didascalia span').textContent = d.testo;
-    el.querySelector('.numero').textContent = (i + 1) + '/' + N;
+    if (d.titolo) {
+      el.querySelector('b').textContent = d.titolo;
+      el.querySelector('.didascalia span').textContent = d.testo;
+      el.querySelector('.numero').textContent = (i + 1) + '/' + N;
+    } else { // senza titolo la carta e' solo la foto
+      el.classList.add('muta');
+      el.querySelector('.didascalia').remove(); el.querySelector('.numero').remove();
+    }
     el.style.zIndex = N - i;
     mazzo.append(el);
     // posizione corrente e posizione da raggiungere
@@ -69,7 +87,8 @@
   }
 
   // ---------- stati ----------
-  let stato, i, girata, grande, puntatore = null, inizio = 0, mirino = { x: 0, y: 0 };
+  let stato, i, girata, grande, puntatore = null, inizio = 0, mirino = { x: 0, y: 0, tel: false };
+  const INGRANDITA = 1.08; // la carta in mano e' un po' piu' grande che nella busta
   function scrivi(titolo, sotto, tasto) {
     $('titolo').textContent = titolo; $('sotto').textContent = sotto; azione.textContent = tasto;
   }
@@ -88,13 +107,13 @@
       else if (stato === 'carte') {
         const q = k - i;
         if (q < 0) return;
-        Object.assign(m, { x: q * 1.5, y: q * -5, r: q ? ((k * 37) % 5 - 2) * .9 : 0, s: 1 - q * .012, z: -q * 6 });
+        Object.assign(m, { x: q * 1.5, y: q * -5, r: q ? ((k * 37) % 5 - 2) * .9 : 0, s: INGRANDITA - q * .012, z: -q * 6 });
       } else if (stato === 'fine') {
-        const col = N <= 4 ? 2 : 3, righe = Math.ceil(N / col), largo = Math.min(W - 32, H * .52), passo = largo / col;
-        const s = Math.min((passo - 10) / cw, H * .56 / righe / (cw * 1.4)), py = cw * 1.4 * s + 12;
+        const col = N <= 4 ? 2 : 3, righe = Math.ceil(N / col), largo = Math.min(W - 20, H * .58), passo = largo / col;
+        const s = Math.min((passo - 8) / cw, H * .6 / righe / (cw * 1.4)), py = cw * 1.4 * s + 10;
         const riga = Math.floor(k / col), inRiga = Math.min(col, N - riga * col);
-        Object.assign(m, { x: (k % col - (inRiga - 1) / 2) * (cw * s + 10), y: (riga - (righe - 1) / 2) * py + H * .03, r: ((k * 53) % 5 - 2) * .8, s, z: 0 });
-        if (grande === k) Object.assign(m, { x: 0, y: 0, r: 0, s: 1.12, z: 200 });
+        Object.assign(m, { x: (k % col - (inRiga - 1) / 2) * (cw * s + 8), y: (riga - (righe - 1) / 2) * py + H * .03, r: ((k * 53) % 5 - 2) * .8, s, z: 0 });
+        if (grande === k) Object.assign(m, { x: 0, y: 0, r: 0, s: Math.min(1.2, (W - 24) / cw), z: 200 });
       }
     });
   }
@@ -113,35 +132,38 @@
       disponi(); aggiorna();
     }, calmo ? 50 : 1350);
   }
+  const descrivi = k => P.carte[k].titolo ? P.carte[k].titolo + '. ' + P.carte[k].testo : 'Foto ' + (k + 1) + ' di ' + N;
   function aggiorna() {
     const c = carte[i], speciale = c.d.tipo === 'unica';
     scena.classList.toggle('speciale', speciale);
-    scrivi(girata ? c.d.titolo : speciale ? P.ultima : 'Carta ' + (i + 1) + ' di ' + N, '', girata ? (i < N - 1 ? 'Prossima carta' : 'Guardale tutte') : 'Gira la carta');
-    $('annuncio').textContent = girata ? c.d.titolo + '. ' + c.d.testo : '';
+    scrivi(girata ? c.d.titolo || '' : speciale ? P.ultima : 'Carta ' + (i + 1) + ' di ' + N, '', girata ? (i < N - 1 ? 'Prossima carta' : 'Guardale tutte') : 'Gira la carta');
+    $('annuncio').textContent = girata ? descrivi(i) : '';
   }
   function gira() {
-    girata = true; carte[i].el.classList.add('girata'); suono.gira();
+    girata = true; carte[i].el.classList.add('girata');
     const t = carte[i].d.tipo;
+    if (t !== 'unica') suono.gira();
     if (t === 'rara') { suono.rara(); scoppio(34, W / 2, H / 2 + y0, 6); }
-    if (t === 'unica') { suono.speciale(); navigator.vibrate?.([20, 60, 40]); setTimeout(() => scoppio(130, W / 2, H / 2 + y0, 10), 420); }
+    if (t === 'unica') { suono.speciale(); navigator.vibrate?.([15, 885, 70]); setTimeout(() => scoppio(130, W / 2, H / 2 + y0, 10), 900); }
     aggiorna();
   }
   function prossima(verso = 1) {
-    const c = carte[i]; suono.via();
     if (i === N - 1) return tutte();
-    Object.assign(c.m, { x: verso * (W * .5 + cw), y: c.m.y - 40, r: verso * 22, z: 60 }); c.k = .14;
+    const c = carte[i]; suono.via();
+        Object.assign(c.m, { x: verso * (W * .5 + cw), y: c.m.y - 40, r: verso * 22, z: 60 }); c.k = .14;
     i++; girata = false; disponi(); aggiorna();
   }
   function tutte() {
     stato = 'fine'; scena.classList.remove('speciale'); scena.classList.add('fine');
+    suono.tutte(N);
     carte.forEach(c => { c.k = .1; c.el.classList.add('girata'); });
     scrivi(P.finale, P.finaleSotto, 'Richiudi il pacchetto'); $('annuncio').textContent = '';
     disponi();
   }
   function ingrandisci(k) {
-    grande = k; scena.classList.toggle('ingrandita', k !== null); suono.via();
+    grande = k; scena.classList.toggle('ingrandita', k !== null); suono.tocco();
     azione.textContent = k === null ? 'Richiudi il pacchetto' : 'Torna alle carte';
-    $('annuncio').textContent = k === null ? '' : P.carte[k].titolo + '. ' + P.carte[k].testo;
+    $('annuncio').textContent = k === null ? '' : descrivi(k);
     disponi();
   }
   function avanti() {
@@ -161,7 +183,7 @@
     try { scena.setPointerCapture(e.pointerId); } catch (_) {}
   });
   addEventListener('pointermove', e => {
-    mirino = { x: e.clientX / W * 2 - 1, y: e.clientY / H * 2 - 1 };
+    mirino = { x: e.clientX / W * 2 - 1, y: e.clientY / H * 2 - 1, tel: false };
     if (!puntatore || !e.isPrimary) return;
     const dx = e.clientX - puntatore.x0, vel = Math.abs(e.clientX - puntatore.x);
     puntatore.x = e.clientX; puntatore.y = e.clientY;
@@ -188,26 +210,37 @@
     }
   }
   addEventListener('pointerup', lascia); addEventListener('pointercancel', lascia);
-  // Dove non serve un permesso (Android) la lamina segue anche il telefono.
+  // Le carte seguono il telefono (dove non serve un permesso, come su Android). Conta quanto
+  // lo si muove rispetto a come lo si tiene: la posizione di riposo si riadatta in pochi secondi.
+  // Si passa dalla gravita' perche' beta e gamma saltano quando il telefono e' in verticale.
+  const stringi = v => Math.max(-1, Math.min(1, v)), PIENO = .24; // 14 gradi per l'inclinazione massima
+  let riposo = null;
   addEventListener('deviceorientation', e => {
-    if (e.gamma == null || puntatore) return;
-    mirino = { x: Math.max(-1, Math.min(1, e.gamma / 28)), y: Math.max(-1, Math.min(1, (e.beta - 45) / 28)) };
+    if (e.gamma == null || e.beta == null || puntatore) return;
+    const be = e.beta * Math.PI / 180, ga = e.gamma * Math.PI / 180;
+    const lato = Math.asin(stringi(Math.cos(be) * Math.sin(ga))), alto = Math.atan2(Math.sin(be), Math.cos(be) * Math.cos(ga));
+    riposo ||= { lato, alto };
+    const dl = lato - riposo.lato, da = Math.atan2(Math.sin(alto - riposo.alto), Math.cos(alto - riposo.alto));
+    riposo.lato += dl * .004; riposo.alto += da * .004;
+    mirino = { x: stringi(dl / PIENO), y: stringi(da / PIENO), tel: true };
   });
 
   // ---------- un fotogramma ----------
   let prima = performance.now();
   function passo(ora) {
-    const f = Math.min(3, (ora - prima) / 16.67); prima = ora;
+    // il primo fotogramma puo' avere un orario precedente a `prima`: mai tempo negativo, o le posizioni diventano NaN
+    const f = Math.max(0, Math.min(3, (ora - prima) / 16.67)); prima = ora;
     const kk = k => 1 - Math.pow(1 - k, f), t = (ora - inizio) / 1000;
     const onda = calmo ? 0 : 1;
+    const tel = mirino.tel && !calmo, piegaX = tel ? .44 : .2, piegaY = tel ? .62 : .3;
 
     // busta
     if (b.giu < 2) {
       if (b.auto && stato === 'chiusa') { const era = b.meta; b.meta += calmo ? 1 : .02 * f; if (Math.floor(era * 24) !== Math.floor(b.meta * 24)) suono.fruscio(.5); }
       b.strappo = Math.max(b.strappo, lerp(b.strappo, b.meta, kk(.35)));
       const fermo = b.meta > .01 ? .25 : 1;
-      b.rx = lerp(b.rx, (-mirino.y * .2 + Math.sin(ora / 1300) * .05 * onda) * fermo, kk(.08));
-      b.ry = lerp(b.ry, (mirino.x * .34 + Math.sin(ora / 1700) * .13 * onda) * fermo, kk(.08));
+      b.rx = lerp(b.rx, (-mirino.y * (tel ? .32 : .2) + Math.sin(ora / 1300) * .05 * onda) * fermo, kk(.08));
+      b.ry = lerp(b.ry, (mirino.x * (tel ? .5 : .34) + Math.sin(ora / 1700) * .13 * onda) * fermo, kk(.08));
       if (stato === 'chiusa' && b.strappo > .9) apri();
       if (stato !== 'chiusa') { b.volo = Math.min(1, b.volo + .021 * f); b.rx = lerp(b.rx, 0, kk(.12)); b.ry = lerp(b.ry, 0, kk(.12)); }
       if (b.giu) { b.y += (6 + b.y * .09) * f; if (b.y > H) b.giu = 2; }
@@ -226,19 +259,22 @@
     const trascina = puntatore && puntatore.mosso && stato === 'carte' && girata;
     carte.forEach((c, k) => {
       const m = c.m, q = kk(c.k), davanti = (stato === 'carte' && k === i) || grande === k;
-      const tx = m.x + (trascina && k === i ? puntatore.x - puntatore.x0 : 0);
+      // col telefono il mazzo si apre a ventaglio: davanti si sposta di piu', dietro di meno
+      const segue = tel && stato === 'carte' && k >= i ? 16 - (k - i) * 7 : 0;
+      const tx = m.x + (trascina && k === i ? puntatore.x - puntatore.x0 : 0) + mirino.x * segue;
       c.x = lerp(c.x, tx, trascina && k === i ? .6 : q);
-      if (stato !== 'chiusa') c.y = lerp(c.y, m.y, q);
+      if (stato !== 'chiusa') c.y = lerp(c.y, m.y + mirino.y * segue * .7, q);
       c.r = lerp(c.r, m.r + (trascina && k === i ? (puntatore.x - puntatore.x0) * .05 : 0), q);
       c.s = lerp(c.s, m.s, q); c.z = lerp(c.z, m.z, q);
       if (stato !== 'chiusa') {
         const trema = davanti && c.d.tipo === 'unica' && !girata && stato === 'carte' ? Math.sin(ora / 38) * .7 * onda : 0;
-        c.rx = lerp(c.rx, davanti ? -mirino.y * .2 + Math.sin(ora / 1500) * .05 * onda : 0, kk(.1));
-        c.ry = lerp(c.ry, davanti ? mirino.x * .3 + Math.sin(ora / 1900) * .09 * onda : 0, kk(.1));
+        const quanto = davanti ? 1 : tel && (stato === 'carte' || (stato === 'fine' && grande === null)) ? .6 : 0;
+        c.rx = lerp(c.rx, -mirino.y * piegaX * quanto + (davanti ? Math.sin(ora / 1500) * .05 * onda : 0), kk(tel ? .16 : .1));
+        c.ry = lerp(c.ry, mirino.x * piegaY * quanto + (davanti ? Math.sin(ora / 1900) * .09 * onda : 0), kk(tel ? .16 : .1));
         c.r += trema * .3;
       }
       c.el.style.transform = `translate3d(${c.x.toFixed(2)}px,${c.y.toFixed(2)}px,${c.z.toFixed(1)}px) scale(${c.s.toFixed(4)}) rotate(${c.r.toFixed(2)}deg) rotateX(${c.rx.toFixed(4)}rad) rotateY(${c.ry.toFixed(4)}rad)`;
-      if (davanti) { c.el.style.setProperty('--mx', (.5 + c.ry * 1.6).toFixed(3)); c.el.style.setProperty('--my', (.5 - c.rx * 1.8).toFixed(3)); }
+      if (davanti || (tel && stato === 'fine')) { c.el.style.setProperty('--mx', (.5 + c.ry * (tel ? .8 : 1.6)).toFixed(3)); c.el.style.setProperty('--my', (.5 - c.rx * (tel ? 1.1 : 1.8)).toFixed(3)); }
       if (stato === 'carte' && k < i - 1) c.el.style.visibility = 'hidden';
       if (stato === 'fine') { c.el.style.visibility = 'visible'; }
       c.el.style.zIndex = grande === k ? 99 : stato === 'carte' && k === i - 1 ? 98 : N - k;
@@ -259,7 +295,7 @@
 
   ricomincia(); misura();
   addEventListener('resize', misura);
-  scena.style.visibility = 'visible';
+  scena.style.visibility = 'visible'; azione.hidden = false;
   inizio = performance.now();
   requestAnimationFrame(passo);
 })();

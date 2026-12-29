@@ -32,28 +32,20 @@
   <div id="annuncio" class="nascosto" aria-live="polite"></div>
 </main>
 <script>
-  // Testi e carte provvisori. Per una foto vera: aggiungere foto: "percorso" alla carta
-  // (e, se serve, posizione: "50% 30%" per scegliere cosa resta nel ritaglio).
-  // tipo: "" normale, "rara" con riflessi, "unica" a tutta carta (di solito l'ultima).
+  // Le carte stanno cifrate in carte.bin e si aprono con la chiave
+  // che sta nel link dopo il #. Si preparano con strumenti/cifra.py, vedi il README.
   const PACCHETTO = {
     invito: "Scorri sul bordo per strapparlo",
     ultima: "Questa è speciale",
     finale: "Tutte per te", finaleSotto: "Tocca una carta per rivederla",
     caratteri: ["96px 'Bowlby One'", "600 30px Figtree"],
     colori: ["#5b3df5", "#ff7a9c", "#8d6bff", "#ff4766", "#17117a", "#ffe14d"],
-    carte: [
-      { titolo: "Il primo tramonto", testo: "Qui andrà una foto al mare", scena: 0 },
-      { titolo: "La strada lunga", testo: "Qui andrà la foto di un viaggio", scena: 1 },
-      { titolo: "Colazione lenta", testo: "Qui andrà una foto di casa", scena: 4 },
-      { titolo: "Notte in tenda", testo: "Qui andrà una foto sotto le stelle", scena: 2 },
-      { titolo: "La nostra città", testo: "Carta rara: una foto che ami", tipo: "rara", scena: 3 },
-      { titolo: "Noi", testo: "La foto più bella di tutte", tipo: "unica", scena: 5 }
-    ]
+    cifrato: true
   };
 </script>
 <script src="disegno.js"></script>
 <script src="../js/suono.js"></script>
-<script src="../js/segnaposto.js"></script>
+<script src="../js/apri.js"></script>
 <script src="../js/busta.js"></script>
 <script src="../js/motore.js"></script>
 </body>
