@@ -187,3 +187,21 @@ millisecondi di calcolo e numero di elementi.
 - `suono`: campanelle pentatoniche sintetizzate (`js/suono.js`) al tocco e trascinando.
 - `foto=1` (spento): usa `img/<fiore>.webp|png|jpg` al posto del disegno
   (sfondo nero tolto da solo; istruzioni in `fiori/img/LEGGIMI.md`).
+
+## Sbusta (`sbusta/`)
+
+Un pacchetto di carte fatte con foto. Si scorre il dito lungo il bordo (o si
+tocca) e la busta si strappa, le carte escono, si girano una alla volta e alla
+fine restano tutte sul tavolo, da toccare per rivederle in grande.
+
+Ogni pacchetto e' una sottocartella con un nome difficile da indovinare e il suo
+indirizzo; le pagine non si citano tra loro e non stanno nella lista `SITES`.
+**Il repository e' pubblico: niente foto o testi personali in queste cartelle.**
+
+- `sbusta/<codice>/index.html`: colori, testi e carte (lista `PACCHETTO.carte`).
+  Una carta senza `foto` usa un'illustrazione segnaposto. `tipo` puo' essere
+  `rara` (riflessi) o `unica` (foto a tutta carta, di solito l'ultima).
+- `sbusta/<codice>/disegno.js`: stampa della busta, retro delle carte, scintille.
+- `sbusta/js/busta.js`: la lamina in WebGL2 (pieghe, riflessi, strappo che segue
+  il dito); senza WebGL2 resta una busta piatta che si apre lo stesso.
+- `sbusta/js/motore.js`: gesti, carte e passaggi; `suono.js`: suoni con WebAudio.

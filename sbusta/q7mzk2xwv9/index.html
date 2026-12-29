@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07302a">
+<title>Un pacchetto per te</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Yeseva+One&display=swap" rel="stylesheet">
+<link href="../stile.css" rel="stylesheet">
+<style>
+  :root {
+    --titolo: "Yeseva One", Georgia, serif; --corpo: Figtree, system-ui, sans-serif;
+    --fondo: #17705c; --fondo2: #07302a; --bagliore: #ffd34d; --raggio: #ffd34d33; --testo: #fff6d8;
+    --tasto: #ffc21a; --tasto-testo: #3a1c08; --cornice: #ffc21a; --cornice-testo: #3a1c08; --oro: #ffe08a;
+  }
+</style>
+</head>
+<body>
+<main id="scena" style="visibility:hidden">
+  <div id="raggi"></div>
+  <div id="alone"></div>
+  <header><h1 id="titolo"></h1><p id="sotto"></p></header>
+  <div id="velo"></div>
+  <div id="mazzo"></div>
+  <canvas id="busta" aria-hidden="true"></canvas>
+  <canvas id="scintille" aria-hidden="true"></canvas>
+  <div id="dito"></div>
+  <button id="azione" type="button"></button>
+  <div id="annuncio" class="nascosto" aria-live="polite"></div>
+</main>
+<script>
+  // Testi e carte provvisori. Per una foto vera: aggiungere foto: "percorso" alla carta
+  // (e, se serve, posizione: "50% 30%" per scegliere cosa resta nel ritaglio).
+  // tipo: "" normale, "rara" con riflessi, "unica" a tutta carta (di solito l'ultima).
+  const PACCHETTO = {
+    invito: "Scorri sul bordo per strapparlo",
+    ultima: "Occhio a questa",
+    finale: "Collezione completa", finaleSotto: "Tocca una carta per rivederla",
+    caratteri: ["96px 'Yeseva One'", "600 30px Figtree"],
+    colori: ["#e8574a", "#ffb35c", "#c9793a", "#1f7a62", "#0b3b38", "#ffe08a"],
+    carte: [
+      { titolo: "In giro di sera", testo: "Qui andrà una foto in città", scena: 3 },
+      { titolo: "Caffè infinito", testo: "Qui andrà una foto al bar", scena: 4 },
+      { titolo: "Fuori rotta", testo: "Qui andrà la foto di una gita", scena: 1 },
+      { titolo: "Piedi nel mare", testo: "Qui andrà una foto d'estate", scena: 0 },
+      { titolo: "Notte in bianco", testo: "Carta rara: la foto più assurda", tipo: "rara", scena: 2 },
+      { titolo: "Squadra", testo: "La foto che vi racconta meglio", tipo: "unica", scena: 5 }
+    ]
+  };
+</script>
+<script src="disegno.js"></script>
+<script src="../js/suono.js"></script>
+<script src="../js/segnaposto.js"></script>
+<script src="../js/busta.js"></script>
+<script src="../js/motore.js"></script>
+</body>
+</html>
