@@ -126,6 +126,42 @@ Progressi nel `localStorage`. La logica e' in `js/regole.js`, testata con
 Per ricominciare da zero: `torre-sushi/#reset`. Per provare subito il finale:
 `torre-sushi/#livello4` (apre tutti i livelli).
 
+## Red Flag Rally (`red-flag/`)
+
+Gioco di guida in 3D per telefono e PC. Un giro di circa 3 minuti in un canyon
+con il KARST X4 (dalla raccolta Veicoli) per prendere 4 bandiere rosse. L'auto
+accelera e frena da sola, si sterza trascinando il pollice o con le frecce.
+Le bandiere stanno ferme ma non si possono mancare: passandoci accanto, a
+qualunque distanza, volano da sole sul portapacchi e ci restano. Al traguardo
+arrivano i complimenti, con un diploma da salvare o condividere come immagine.
+Ci sono quattro rampe (la seconda bandiera si prende in volo), un nitro che si
+carica tenendo stretta la curva e parte raddrizzando, con le fiamme da sotto
+l'auto, il sole che tramonta
+durante il giro e una musica che aggiunge uno strumento a ogni bandiera. A meta'
+giro, nella gola, parte una frana: massi da schivare, altri che saltano sopra il
+tetto e un pilastro che crolla dietro l'auto, ripreso al rallentatore.
+
+- `js/pista.js`: tracciato (lista `PUNTI`), rampe (`RAMPE`) e terreno, solo calcoli; `js/guida.js`:
+  fisica, salti, turbo e bandiere (lista `BANDIERE`, `VMAX` per la durata del giro).
+- `js/frana.js`: quando e dove cade ogni masso (solo calcoli), `js/crollo.js` la parte visiva.
+- `js/mondo.js` canyon e cielo, `js/auto.js` veicolo, `js/effetti.js` bandiere e
+  particelle, `js/suono.js` suoni sintetizzati, `js/cambio.js` marce simulate per
+  il motore, `js/brani.js` la musica da file (`deserto_b`,
+  surf rock), `js/musica.js` quella sintetizzata di riserva se i file non si caricano, `js/gioco.js` tutto il resto.
+- Musica generata in locale: `strumenti/musica_ai.py` la chiede a ComfyUI (ACE-Step 1.5),
+  `strumenti/prepara_musica.py` ne ricava un giro senza giunta diviso in 4 strati in
+  `musica/`. Il brano si sceglie con `usaBrano` in fondo a `js/gioco.js`.
+- Sul telefono il primo tocco apre il gioco a schermo intero. Su iPhone Safari non lo
+  permette, li' serve aggiungere la pagina alla schermata Home.
+- `lib/` contiene three.js r183 (licenza MIT), servito da qui. Unico mini-sito con una libreria.
+- `dati/karst.bin.gz` e' la versione leggera dell'auto (1,5 MB). Per rifarla, o per
+  un altro veicolo, si usa `strumenti/esporta_auto.py` con Blender (istruzioni in
+  testa al file) e poi si comprime il risultato con `gzip -9`.
+
+Serve un server, anche locale (`python -m http.server`): aprendo il file a mano i
+moduli non partono. Prove con piloti automatici, compreso uno che schiva le
+bandiere: `node --test "red-flag/test/*.test.mjs"`.
+
 ## Fiori (`fiori/`)
 
 Un mazzo di fiori "scritto in codice" da regalare. I fiori sono disegnati in

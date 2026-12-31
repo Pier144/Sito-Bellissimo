@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>🚩 Red Flag Rally</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#c98f63">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Red Flag Rally">
+<link rel="stylesheet" href="stile.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+</head>
+<body class="attesa">
+<canvas id="tela" aria-label="Il gioco"></canvas>
+
+<div id="cruscotto" aria-hidden="true">
+  <ul id="prese"></ul>
+  <svg id="mappa" viewBox="0 0 100 100"></svg>
+  <div id="carica"><i></i></div>
+  <p id="velocita"><b>0</b> km/h</p>
+  <div id="pollice"><i></i></div>
+</div>
+<p id="conto" aria-live="assertive"></p>
+<p id="detto" aria-live="polite"></p>
+<button id="audio" type="button" aria-pressed="false" aria-label="Togli il suono"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4.5v-15L8 9z"/><path class="onde" d="M16 8.5c1.8 1.9 1.8 5.1 0 7M18.6 6c3.2 3.300 3.200 8.700 0 12"/><path class="croce" d="M16.500 9.500l5 5m0-5l-5 5"/></svg></button>
+
+<main id="inizio">
+  <h1><span>Red Flag</span> Rally</h1>
+  <p>Fai un giro completo del canyon e recupera le 4 bandiere nel percorso.</p>
+  <button id="gira" type="button"><svg viewBox="0 0 44 32" aria-hidden="true"><g class="telefono"><rect x="14" y="4" width="16" height="26" rx="3"/><path d="M20 26.500h4"/></g></svg><span>Gira il telefono, si gioca meglio</span></button>
+  <button id="via" type="button" class="grande" disabled>Preparo il canyon</button>
+  <div id="barra"><i></i></div>
+  <p class="aiuto" id="aiuto"></p>
+</main>
+
+<section id="fine" hidden>
+  <h2>Complimenti, <br>le hai prese tutte</h2>
+  <p id="esito"></p>
+  <div class="tasti"><button id="diploma" type="button" class="grande">Salva il diploma</button><button id="ancora" type="button">Rifai il giro</button></div>
+  <a href="../">Torna agli altri mini-siti</a>
+</section>
+<script type="module" src="js/gioco.js"></script>
+</body>
+</html>

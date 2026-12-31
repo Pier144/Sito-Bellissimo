@@ -1,0 +1,75 @@
+:root { --rosso: #d3160c; --carta: #fff1dc; --notte: #1b120c; --stretto: "Avenir Next Condensed", "Bahnschrift", "Roboto Condensed", "Arial Narrow", sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #c98f63; color: var(--carta); font: 17px/1.4 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: none; overscroll-behavior: none; }
+#tela { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; transition: opacity .9s; }
+.attesa #tela { opacity: 0; }
+button { font: 700 18px/1 var(--stretto); color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--carta); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+#inizio { position: fixed; inset: auto 0 0; padding: 120px 28px calc(34px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(27,18,12,.55) 34%, rgba(27,18,12,.86)); transition: opacity .35s, transform .35s; }
+#inizio.via { opacity: 0; transform: translateY(30px); pointer-events: none; }
+h1 { font: italic 900 clamp(58px, 18vw, 128px)/.82 var(--stretto); letter-spacing: -.02em; text-transform: uppercase; }
+h1 span { display: block; color: #ff3a26; }
+#inizio p { max-width: 25em; margin: 18px 0 20px; text-wrap: pretty; }
+#inizio .aiuto { margin: 14px 0 0; font-size: 15px; opacity: .8; min-height: 1.4em; }
+.grande { background: var(--rosso); min-height: 58px; padding: 0 34px; font-size: 23px; border-radius: 5px; box-shadow: 0 5px 0 #7d0b05; transition: transform .08s, box-shadow .08s, background .3s; }
+.grande:active { transform: translateY(4px); box-shadow: 0 1px 0 #7d0b05; }
+.grande:disabled { background: rgba(255,241,220,.16); box-shadow: none; cursor: default; }
+#barra { height: 4px; width: min(100%, 300px); margin-top: 16px; background: rgba(255,241,220,.2); border-radius: 2px; transition: opacity .4s; }
+#barra i { display: block; height: 100%; width: 0; background: var(--carta); border-radius: 2px; transition: width .2s; }
+.pronto #barra { opacity: 0; }
+
+#cruscotto { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.corsa #cruscotto { opacity: 1; }
+#prese { position: absolute; left: 18px; top: calc(16px + env(safe-area-inset-top)); display: flex; gap: 7px; list-style: none; padding: 0; }
+#prese svg { width: 36px; height: 44px; overflow: visible; filter: drop-shadow(0 2px 3px rgba(27,18,12,.45)); }
+#prese .asta { stroke: var(--carta); stroke-width: 3; stroke-linecap: round; }
+#prese .telo { fill: rgba(27,18,12,.28); stroke: var(--carta); stroke-width: 2; stroke-linejoin: round; transition: fill .2s; }
+#prese .presa .telo { fill: #ff2413; }
+#prese .presa svg { animation: colpo .6s cubic-bezier(.2,1.6,.4,1); }
+@keyframes colpo { 0% { transform: scale(1); } 30% { transform: scale(1.75) rotate(-9deg); } 100% { transform: none; } }
+#mappa { position: absolute; right: 14px; top: calc(12px + env(safe-area-inset-top)); width: clamp(96px, 27vw, 150px); overflow: visible; filter: drop-shadow(0 2px 3px rgba(27,18,12,.5)); }
+#mappa path { fill: none; stroke: var(--carta); stroke-width: 3; stroke-linejoin: round; opacity: .9; }
+#mappa .f { fill: #ff2413; stroke: var(--carta); stroke-width: 1.4; transition: opacity .3s; }
+#mappa .f.presa { opacity: 0; }
+#mappa .io { fill: var(--notte); stroke: var(--carta); stroke-width: 2.4; }
+#velocita { position: absolute; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); font: 600 16px/1 var(--stretto); text-shadow: 0 2px 5px rgba(27,18,12,.6); }
+#velocita b { font: italic 900 46px/1 var(--stretto); font-variant-numeric: tabular-nums; }
+#carica { position: absolute; right: 20px; bottom: calc(76px + env(safe-area-inset-bottom)); width: 118px; height: 9px; border-radius: 5px; background: rgba(27,18,12,.35); overflow: hidden; }
+#carica i { display: block; height: 100%; background: #ffb52e; transform: scaleX(0); transform-origin: left; }
+#carica.pronta i, #carica.va i { background: #ff2d1a; }
+#carica.pronta { box-shadow: 0 0 0 2px var(--carta); }
+#detto { position: fixed; left: 0; right: 0; top: 31%; text-align: center; font: italic 900 clamp(34px, 9vw, 60px)/1 var(--stretto); text-shadow: 0 3px 16px rgba(27,18,12,.6); opacity: 0; transform: translateY(10px); transition: opacity .2s, transform .2s; pointer-events: none; }
+#detto.su { opacity: 1; transform: none; }
+#pollice { position: absolute; width: 132px; height: 8px; margin: -4px -66px; border-radius: 4px; background: rgba(255,241,220,.28); opacity: 0; transition: opacity .15s; }
+#pollice.su { opacity: 1; }
+#pollice i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; border: 4px solid var(--carta); background: rgba(211,22,12,.75); }
+#conto { position: fixed; left: 0; right: 0; top: 24%; text-align: center; font: italic 900 clamp(110px, 34vw, 220px)/1 var(--stretto); color: var(--carta); text-shadow: 0 6px 30px rgba(27,18,12,.5); pointer-events: none; }
+#conto span { display: inline-block; animation: arriva .8s both; }
+@keyframes arriva { 0% { transform: scale(1.7); opacity: 0; } 18%, 65% { transform: none; opacity: 1; } 100% { transform: scale(.85); opacity: 0; } }
+#audio { position: fixed; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: 48px; height: 48px; background: none; opacity: 0; pointer-events: none; transition: opacity .4s; }
+.corsa #audio { opacity: .85; pointer-events: auto; }
+#audio svg { width: 28px; fill: var(--carta); filter: drop-shadow(0 1px 3px rgba(27,18,12,.6)); }
+#audio .onde, #audio .croce { fill: none; stroke: var(--carta); stroke-width: 2; stroke-linecap: round; }
+#audio .croce, #audio[aria-pressed=true] .onde { display: none; } #audio[aria-pressed=true] .croce { display: inline; }
+
+#fine { position: fixed; inset: auto 0 0; padding: 130px 28px calc(28px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(27,18,12,.6) 30%, rgba(27,18,12,.9)); animation: sale .7s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes sale { from { opacity: 0; transform: translateY(50px); } }
+h2 { font: italic 900 clamp(38px, 11.5vw, 82px)/.92 var(--stretto); letter-spacing: -.015em; text-wrap: balance; }
+#fine p { max-width: 27em; margin: 16px 0 22px; text-wrap: pretty; }
+.tasti { display: flex; flex-wrap: wrap; gap: 12px; }
+.tasti button:not(.grande) { min-height: 58px; padding: 0 24px; font-size: 21px; background: rgba(255,241,220,.14); border-radius: 5px; }
+#fine a { display: inline-block; margin-top: 20px; color: inherit; opacity: .8; text-underline-offset: 3px; padding: 6px 0; }
+@media (min-width: 760px) { #inizio, #fine { top: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; background: linear-gradient(90deg, rgba(27,18,12,.78), rgba(27,18,12,.45) 34%, transparent 58%); } #inizio, #fine { padding-left: 6vw; padding-right: 6vw; padding-bottom: 52px; } #prese svg { width: 44px; height: 54px; } #prese { left: 28px; top: 24px; } #mappa { right: 28px; top: 22px; } }
+@media (max-height: 480px) { h1 { font-size: 62px; } h1 span { display: inline; } h2 { font-size: 36px; } h2 br { display: none; } #inizio p, #fine p { margin: 8px 0 12px; } #inizio, #fine { padding-top: 60px; padding-bottom: 16px; } #fine a { margin-top: 8px; } }
+@media (prefers-reduced-motion: reduce) { #conto span, #fine, #prese .presa svg { animation-duration: .01s; } #conto span { animation: none; } }
+
+.aiuto:empty { display: none; }
+#gira { display: none; align-items: center; gap: 12px; min-height: 48px; margin: 0 0 18px; padding: 0; background: none; font: 600 18px/1.25 var(--stretto); text-align: left; }
+#gira svg { flex: none; width: 44px; height: 32px; fill: none; stroke: #ff3a26; stroke-width: 2.6; stroke-linecap: round; }
+#gira .telefono { transform-origin: 22px 17px; animation: gira 3.2s cubic-bezier(.5,0,.2,1) infinite; }
+@keyframes gira { 0%, 22% { transform: none; } 48%, 82% { transform: rotate(-90deg); } 100% { transform: none; } }
+@media (orientation: portrait) and (pointer: coarse) { #gira { display: flex; } }
+@media (prefers-reduced-motion: reduce) { #gira .telefono { animation: none; transform: rotate(-90deg); } }
