@@ -139,9 +139,11 @@ carica tenendo stretta la curva e parte raddrizzando, con le fiamme da sotto
 l'auto, il sole che tramonta
 durante il giro e una musica che aggiunge uno strumento a ogni bandiera. A meta'
 giro, nella gola, parte una frana: massi da schivare, altri che saltano sopra il
-tetto e un pilastro che crolla dietro l'auto, ripreso al rallentatore.
+tetto e un pilastro che crolla dietro l'auto, ripreso al rallentatore. Tre conche di
+fango riempiono i tratti vuoti: rallentano poco, schizzano e sporcano l'auto fino al
+traguardo. Presa l'ultima bandiera il nitro resta acceso fino all'arrivo.
 
-- `js/pista.js`: tracciato (lista `PUNTI`), rampe (`RAMPE`) e terreno, solo calcoli; `js/guida.js`:
+- `js/pista.js`: tracciato (lista `PUNTI`), rampe (`RAMPE`), fango (`CONCHE`) e terreno, solo calcoli; `js/guida.js`:
   fisica, salti, turbo e bandiere (lista `BANDIERE`, `VMAX` per la durata del giro).
 - `js/frana.js`: quando e dove cade ogni masso (solo calcoli), `js/crollo.js` la parte visiva.
 - `js/mondo.js` canyon e cielo, `js/auto.js` veicolo, `js/effetti.js` bandiere e
@@ -151,6 +153,8 @@ tetto e un pilastro che crolla dietro l'auto, ripreso al rallentatore.
 - Musica generata in locale: `strumenti/musica_ai.py` la chiede a ComfyUI (ACE-Step 1.5),
   `strumenti/prepara_musica.py` ne ricava un giro senza giunta diviso in 4 strati in
   `musica/`. Il brano si sceglie con `usaBrano` in fondo a `js/gioco.js`.
+  `strumenti/prepara_finale.py` ricava dalle ultime battute dello stesso brano la chiusura del
+  traguardo (`_fine.mp3`), che entra a tempo; i complimenti compaiono sull'ultimo colpo.
 - Sul telefono il primo tocco apre il gioco a schermo intero. Su iPhone Safari non lo
   permette, li' serve aggiungere la pagina alla schermata Home.
 - `lib/` contiene three.js r183 (licenza MIT), servito da qui. Unico mini-sito con una libreria.

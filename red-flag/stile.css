@@ -73,3 +73,11 @@ h2 { font: italic 900 clamp(38px, 11.5vw, 82px)/.92 var(--stretto); letter-spaci
 @keyframes gira { 0%, 22% { transform: none; } 48%, 82% { transform: rotate(-90deg); } 100% { transform: none; } }
 @media (orientation: portrait) and (pointer: coarse) { #gira { display: flex; } }
 @media (prefers-reduced-motion: reduce) { #gira .telefono { animation: none; transform: rotate(-90deg); } }
+#schizzi { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#schizzi i { position: absolute; translate: -50% -50%; opacity: 0; background: radial-gradient(circle at 38% 32%, #7a5434, #4a2f1b 45%, #35210f 80%); animation: cola 1.9s ease-in both; }
+@keyframes cola { 0% { opacity: 0; scale: .3; } 6% { opacity: .92; scale: 1; } 45% { opacity: .85; transform: none; } 100% { opacity: 0; scale: .9; } }
+#ferma { position: fixed; left: 62px; bottom: calc(12px + env(safe-area-inset-bottom)); width: 48px; height: 48px; padding: 0; background: none; opacity: .85; transition: opacity .3s; }
+#ferma:disabled { opacity: 0; pointer-events: none; }
+#ferma svg { width: 28px; fill: var(--carta); filter: drop-shadow(0 1px 3px rgba(27,18,12,.6)); }
+#pausa { position: fixed; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 24px; background: rgba(27,18,12,.66); }
+#pausa .tasti { justify-content: center; }

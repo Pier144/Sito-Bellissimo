@@ -55,6 +55,11 @@ export function carica(k) { if (!C) return; const t = C.currentTime; sale.freque
 export function scatto(k) { if (!C) return; const s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(), t = C.currentTime; s.buffer = rumoreB; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(3600, t + .28); f.frequency.exponentialRampToValueAtTime(700, t + 1.1); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.30 + .2 * k, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + 1.15); s.connect(f); f.connect(g); g.connect(U_); s.start(t, 0, 1.2); suona(41, 0, .45, .3, 'sine', -12); schiocco(.25, .02) }
 /** il getto del nitro finche' spinge: k da 0 a 1 */
 export function nitro(k) { if (!C) return; const t = C.currentTime; getto.r.frequency.setTargetAtTime(500 + 1100 * k + Math.random() * 160 * k, t, .05); getto.g.gain.setTargetAtTime(.20 * k, t, .05); cupo.g.gain.setTargetAtTime(k * (.42 + Math.random() * .16), t, .04) }
+/** tuffo nel fango, piu' forte se si arriva veloci */
+export function tuffo(k) { if (!C) return; soffio('lowpass', 900, .7, 0, .55, .75 * k); soffio('bandpass', 420, 1.4, .02, .35, .6 * k); suona(36, 0, .28, .4 * k, 'sine', -9); for (let i = 0; i < 12; i++) soffio('bandpass', 500 + Math.random() * 1300, 4, .05 + Math.random() * .7, .05 + Math.random() * .06, .22 * k * Math.random()) }
+export const scoppietti = () => { if (C) for (let i = 0; i < 6; i++) schiocco(.35 - i * .03, i * .07 + Math.random() * .05) }
+/** chiusura del brano al traguardo; dice tra quanti secondi cade l'ultimo colpo */
+export function finale() { const t = musica?.finale?.(); if (t) { stato_.suona = false; return t } fermaMusica(); fanfara(); return 2.6 }
 export const stacco = () => C && soffio('bandpass', 700, .8, 0, .7, .22)
 export const atterra = f => { if (C) { suona(33, 0, .32, Math.min(.5, f * .06), 'sine', -10); soffio('lowpass', 700, .7, 0, .35, Math.min(.6, f * .075)); for (let i = 0; i < 7; i++) soffio('bandpass', 1200 + Math.random() * 2400, 6, .03 + Math.random() * .28, .04, .12) } }
 let rombo
@@ -64,7 +69,7 @@ export function frana(k) { if (!C) return; if (!rombo) { const s = C.createBuffe
 export function masso(r, d) { if (!C) return; const v = Math.min(1, r / 2) * Math.max(0, 1 - d / 55); if (v < .05) return; suona(40 - r * 4, 0, .3 + r * .1, .42 * v, 'sine', -9); soffio('lowpass', 500 + 700 / r, .7, 0, .35 + r * .12, .75 * v); for (let i = 0; i < 4; i++) soffio('bandpass', 700 + Math.random() * 1800, 5, .04 + Math.random() * .3, .05, .22 * v) }
 export function boato(k = 1) { if (!C) return; suona(30, 0, 1.6, .6 * k, 'sine', -12); suona(37, .02, .8, .4 * k, 'triangle', -14); soffio('lowpass', 420, .6, 0, 1.7, 1 * k); soffio('lowpass', 1500, .6, 0, .45, .7 * k) }
 export const suonaMusica = () => { stato_ = { suona: true, livello: 0, volume: .5 }; musica?.via(.5) }, strumenti = n => { stato_.livello = n; musica?.livello(n) }, ovatta = k => musica?.ovatta(k), fermaMusica = () => { stato_.suona = false; musica?.ferma() }
-export function festa() { if (!musica) return; stato_ = { suona: true, livello: 4, volume: .34 }; musica.via(0); musica.livello(4, true); musica.volume(.34, .4) }
+export function festa() { if (!musica) return; stato_ = { suona: true, livello: 1, volume: .26 }; musica.via(0); musica.livello(1, true); musica.volume(.26, 1.2) }
 export const conto = ultimo => C && suona(ultimo ? 81 : 69, 0, ultimo ? .6 : .22, .22, 'square')
 export function presa(n) { if (!C) return; const b = 67 + n * 2; [0, 4, 7, 12, 16].forEach((d, i) => { suona(b + d, i * .07, .5, .2); suona(b + d + 12, i * .07 + .02, .35, .06, 'sine') }); suona(b - 24, 0, .5, .3, 'sine', -7); soffio('highpass', 2600, .5, 0, .5, .10) }
 export const botta = f => { if (C) { suona(34, 0, .25, Math.min(.35, f * .06), 'sine', -9); soffio('lowpass', 1400, .8, 0, .22, Math.min(.4, f * .07)) } }

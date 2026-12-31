@@ -16,6 +16,7 @@
 <body class="attesa">
 <canvas id="tela" aria-label="Il gioco"></canvas>
 
+<div id="schizzi" aria-hidden="true"></div>
 <div id="cruscotto" aria-hidden="true">
   <ul id="prese"></ul>
   <svg id="mappa" viewBox="0 0 100 100"></svg>
@@ -26,6 +27,12 @@
 <p id="conto" aria-live="assertive"></p>
 <p id="detto" aria-live="polite"></p>
 <button id="audio" type="button" aria-pressed="false" aria-label="Togli il suono"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4.5v-15L8 9z"/><path class="onde" d="M16 8.5c1.8 1.9 1.8 5.1 0 7M18.6 6c3.2 3.300 3.200 8.700 0 12"/><path class="croce" d="M16.500 9.500l5 5m0-5l-5 5"/></svg></button>
+
+<button id="ferma" type="button" disabled aria-label="Metti in pausa"><svg viewBox="0 0 24 24"><path d="M6 4.500h4v15H6zM14 4.500h4v15h-4z"/></svg></button>
+<section id="pausa" role="dialog" aria-label="In pausa" hidden>
+  <h2>In pausa</h2>
+  <div class="tasti"><button id="riprendi" type="button" class="grande">Riprendi</button><button id="daccapo" type="button">Ricomincia</button></div>
+</section>
 
 <main id="inizio">
   <h1><span>Red Flag</span> Rally</h1>

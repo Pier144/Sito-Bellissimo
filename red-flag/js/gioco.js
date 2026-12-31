@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { costruisci, cielo, statico, tramonta, SOLE, FOSCHIA, U, CARATTERE } from './mondo.js'
+import { costruisci, cielo, statico, tramonta, SOLE, FOSCHIA, U, UF, CARATTERE } from './mondo.js'
 import { caricaAuto, UA } from './auto.js'
 import { bandieraPista, bandieraAuto, sventola, Particelle, granelli, mulinello, onda, bagliore, getti } from './effetti.js'
 import { nuovaAuto, passo, nuoveBandiere, tocca, VMAX, SOGLIA } from './guida.js'
@@ -22,9 +22,16 @@ function ora(k) {
 }
 
 // ---------- stato ----------
-let o = nuovaAuto(), bandiere = nuoveBandiere(), fase = 'attesa', tempo = 0, inizioFine = 0, prese = 0, A, mondo, piste = [], tetto = [], P, ultimo = 0, lento = 1, spinta = 0, saltata = 0, volo = 0, consiglio = 0, frana = nuovaFrana(), massi, aria, vortici = [], urtoOnda, sotto, fuochi, nitro = 0, pieno = 0
+let o = nuovaAuto(), bandiere = nuoveBandiere(), fase = 'attesa', tempo = 0, inizioFine = 0, prese = 0, A, mondo, piste = [], tetto = [], P, ultimo = 0, lento = 1, spinta = 0, saltata = 0, volo = 0, consiglio = 0, frana = nuovaFrana(), massi, aria, vortici = [], urtoOnda, sotto, fuochi, nitro = 0, pieno = 0, bagnato = 0, infangata = 0, immerso = false
 const comando = { sterzo: 0, freno: 0, via: false }, tasti = new Set()
 const cs = { a: o.a, pos: new T.Vector3(), mira: new T.Vector3(), fov: 60, trema: 0 }, vb = { molla: 0, vm: 0, rollio: 0, vr: 0, becch: 0, vb: 0, bec: 0, rol: 0, y: o.y }
+
+// ---------- pausa: si ferma tutto, suoni compresi; scatta anche da sola se si lascia la pagina in gara ----------
+let fermo = false
+function pausa(si) {
+  if (si === fermo || (si && fase !== 'corsa')) return; fermo = si; $('#pausa').hidden = !si; $('#ferma').disabled = si; suono.pausa(si || document.hidden); tasti.clear(); dita.clear(); pollice.classList.remove('su')
+  if (si) $('#riprendi').focus({ preventScroll: true })
+}
 
 // ---------- comandi ----------
 const dita = new Map(), pollice = $('#pollice'), palla = $('#pollice i')
@@ -32,7 +39,7 @@ $('#tela').addEventListener('pointerdown', e => { if (fase !== 'corsa' && fase !
 addEventListener('pointermove', e => { const d = dita.get(e.pointerId); if (d) { d.x = e.clientX; if (d === dita.values().next().value) palla.style.transform = `translateX(${lim(d.x - d.x0, -66, 66)}px)` } })
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { dita.delete(e.pointerId); if (!dita.size) pollice.classList.remove('su') })
 const GIOCO = ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'KeyA', 'KeyD', 'KeyS', 'Space']
-addEventListener('keydown', e => { if (fase === 'corsa' && GIOCO.includes(e.code)) e.preventDefault(); tasti.add(e.code) }); addEventListener('keyup', e => tasti.delete(e.code)); addEventListener('blur', () => { tasti.clear(); dita.clear(); pollice.classList.remove('su') })
+addEventListener('keydown', e => { if (fase === 'corsa' && !fermo && GIOCO.includes(e.code)) e.preventDefault(); if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) pausa(!fermo); tasti.add(e.code) }); addEventListener('keyup', e => tasti.delete(e.code)); addEventListener('blur', () => { tasti.clear(); dita.clear(); pollice.classList.remove('su') })
 for (const n of ['contextmenu', 'gesturestart', 'touchmove']) document.addEventListener(n, e => e.preventDefault(), { passive: false })
 function leggiComandi() {
   const d = dita.values().next().value, k = t => t.some(x => tasti.has(x)) ? 1 : 0
@@ -47,19 +54,19 @@ $('#prese').innerHTML = bandiere.map(() => `<li>${BAND}</li>`).join('')
 const punti = [...document.querySelectorAll('#mappa .f')], io = $('#mappa .io'), vel = $('#velocita b')
 const metti = (c, [x, y]) => { c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)) }
 const riga = $('#carica i'), scocca = $('#carica')
-function cruscotto() { const k = o.turbo > 0 ? Math.min(1, o.turbo / 2.2) : o.carica; riga.style.transform = `scaleX(${k.toFixed(3)})`; scocca.className = o.turbo > 0 ? 'va' : o.carica >= SOGLIA ? 'pronta' : ''; if (!consiglio && o.carica >= .5) { consiglio = 1; detto('Ora raddrizza!') } metti(io, cs.mappa(o.x, o.z)); bandiere.forEach((b, i) => { metti(punti[i], cs.mappa(b.x, b.z)); punti[i].classList.toggle('presa', b.presa) }); const v = Math.round(o.v * 3.6) + ''; if (vel.textContent !== v) vel.textContent = v }
+function cruscotto() { const k = o.finale ? 1 : o.turbo > 0 ? Math.min(1, o.turbo / 2.2) : o.carica; riga.style.transform = `scaleX(${k.toFixed(3)})`; scocca.className = o.turbo > 0 ? 'va' : o.carica >= SOGLIA ? 'pronta' : ''; if (!consiglio && o.carica >= .5) { consiglio = 1; detto('Ora raddrizza!') } metti(io, cs.mappa(o.x, o.z)); bandiere.forEach((b, i) => { metti(punti[i], cs.mappa(b.x, b.z)); punti[i].classList.toggle('presa', b.presa) }); const v = Math.round(o.v * 3.6) + ''; if (vel.textContent !== v) vel.textContent = v }
 
 // ---------- svolgimento ----------
 function azzera() {
-  o = nuovaAuto(); bandiere = nuoveBandiere(); frana = nuovaFrana(); suono.frana(0); prese = 0; tempo = 0; lento = 1; spinta = 0; regia = 0; nitro = 0; vb.y = o.y; UA.polvere.value = .25; comando.via = false
+  o = nuovaAuto(); bandiere = nuoveBandiere(); frana = nuovaFrana(); suono.frana(0); prese = 0; tempo = 0; lento = 1; spinta = 0; regia = 0; nitro = 0; bagnato = 0; infangata = UA.fango.value = 0; immerso = false; vb.y = o.y; UA.polvere.value = .25; comando.via = false
   document.querySelectorAll('#prese li').forEach(l => l.classList.remove('presa')); tetto.forEach(t => t.visible = false); piste.forEach(p => { p.g.visible = p.col.visible = p.an.visible = true; p.volo = 0; p.su.scale.setScalar(1); p.su.rotation.set(0, 0, 0) }); consiglio = 0; detto('')
 }
 const detto = t => { const d = $('#detto'); if (d.textContent !== t) d.textContent = t; d.classList.toggle('su', !!t) }
 const dorme = ms => new Promise(f => setTimeout(f, ms))
 async function parti() {
-  if (fase === 'conto' || fase === 'corsa') return; intero(); suono.avvia(); azzera(); fase = 'conto'; $('#fine').hidden = true; $('#inizio').classList.add('via'); corpo.classList.add('corsa'); scena3d(0, true)
+  if (fase === 'conto' || fase === 'corsa') return; intero(); suono.avvia(); suono.fermaMusica(); azzera(); fase = 'conto'; $('#ferma').disabled = true; $('#fine').hidden = true; $('#inizio').classList.add('via'); corpo.classList.add('corsa'); scena3d(0, true)
   for (const t of ['3', '2', '1']) { $('#conto').innerHTML = `<span>${t}</span>`; suono.conto(false); await dorme(800) }
-  $('#conto').innerHTML = '<span>Via!</span>'; suono.conto(true); fase = 'corsa'; comando.via = true; suono.suonaMusica(); setTimeout(() => $('#conto').textContent = '', 900)
+  $('#conto').innerHTML = '<span>Via!</span>'; suono.conto(true); fase = 'corsa'; $('#ferma').disabled = false; comando.via = true; suono.suonaMusica(); setTimeout(() => $('#conto').textContent = '', 900)
 }
 function prendi(i) {
   const b = bandiere[i]; prese++; piste[i].volo = U.tempo.value; piste[i].col.visible = piste[i].an.visible = false; suono.strumenti(prese); $('#prese').children[prese - 1].classList.add('presa')
@@ -67,9 +74,11 @@ function prendi(i) {
 }
 const durata = s => { const m = Math.floor(s / 60), r = Math.round(s % 60); return `${m} ${m === 1 ? 'minuto' : 'minuti'}${r ? ` e ${r} ${r === 1 ? 'secondo' : 'secondi'}` : ''}` }
 function arrivo() {
-  fase = 'fine'; inizioFine = U.tempo.value; comando.via = false; corpo.classList.remove('corsa'); suono.fermaMusica(); suono.fanfara(); suono.carica(0); detto(''); setTimeout(() => fase === 'fine' && suono.festa(), 3300); dita.clear(); pollice.classList.remove('su')
+  fase = 'fine'; $('#ferma').disabled = true; inizioFine = U.tempo.value; comando.via = false; corpo.classList.remove('corsa'); const mio = inizioFine, colpo = suono.finale() * 1000, dopo = (ms, f) => setTimeout(() => fase === 'fine' && inizioFine === mio && f(), ms); suono.scoppietti(); suono.carica(0); detto(''); dita.clear(); pollice.classList.remove('su')
   $('#esito').textContent = `Quattro red flag su quattro in ${durata(tempo)}. Non te ne sfugge una, si vede che hai esperienza.`
-  for (const l of [-8, 8]) { const p = punto(0, l); P.scoppio(p.x, p.y + 5, p.z, 130, 9) } setTimeout(() => { if (fase === 'fine') { $('#fine').hidden = false; $('#diploma').focus({ preventScroll: true }) } }, 2600)
+  for (const l of [-8, 8]) { const p = punto(0, l); P.scoppio(p.x, p.y + 5, p.z, 130, 9) } 
+  dopo(colpo, () => { $('#fine').hidden = false; $('#diploma').focus({ preventScroll: true }); P.scoppio(o.x, o.y + 3.5, o.z, 150, 8, o.vx * .6, o.vz * .6); cs.trema = .4 })     // tutto insieme sull'ultimo colpo della band
+  dopo(colpo + 4600, () => suono.festa())
 }
 
 // ---------- frana ----------
@@ -96,9 +105,17 @@ function simula(dt) {
     passo(o, comando, h); if (fase === 'corsa') { passoFrana(frana, o, h); for (const e of frana.eventi) succede(e) } if (o.urto > 2.5 && U.tempo.value - saltata > .35) { saltata = U.tempo.value; suono.botta(o.urto); cs.trema = Math.min(1, o.urto / 6); const l = Math.sign(o.lato) * 1.1, x = o.x - Math.sin(o.a) * l + Math.cos(o.a) * 1.6, z = o.z + Math.cos(o.a) * l + Math.sin(o.a) * 1.6, y = quota(x, z), f = Math.min(1, o.urto / 6); P.scintille(x, y + .6, z, o.vx * .6, o.vz * .6, 10 + 26 * f | 0); P.sassi(x, y, z, o.vx * .5, o.vz * .5, 10 + 14 * f | 0, .9, 5); for (let i = 0; i < 9; i++) P.polvere(x, y, z, o.vx * .4, o.vz * .4, mescola(.42, .95, ombra), .4, .7) }
     if (o.stacco) { lento = .36; suono.stacco(); navigator.vibrate?.(30); if (tasti.size + dita.size) detto('') }
     if (o.atterra) { const f = o.atterra, l = mescola(.42, .95, ombra); suono.atterra(f); vb.vm -= f * .17; cs.trema = Math.min(1, f / 7); navigator.vibrate?.(50); for (let i = 0; i < (ricco ? 46 : 26); i++) { const a = Math.random() * 6.28, c = Math.cos(a), s = Math.sin(a), k = 3 + Math.random() * 6; P.nasce(o.x + c * 1.5, o.y + .2, o.z + s * 1.5, o.vx * .7 + c * k, .5 + Math.random() * 2.2, o.vz * .7 + s * k, .84 * l, .62 * l, .43 * l, .42, .9, .9 + Math.random() * .8, 4) } P.sassi(o.x, o.y, o.z, o.vx * .6, o.vz * .6, 22, l, 5) }
-    if (o.scatto) { suono.scatto(o.scatto); pieno = o.scatto; vampata(); cs.trema = .45; vb.vb += .8; navigator.vibrate?.(40); consiglio = 2; detto('') }
+    if (o.scatto) { suono.scatto(o.scatto); pieno = o.scatto; vampata(); cs.trema = .45; vb.vb += .8; navigator.vibrate?.(40); consiglio = 2; detto(''); if (o.finale) { detto('Nitro fino al traguardo!'); setTimeout(() => $('#detto').textContent.startsWith('Nitro') && detto(''), 2200) } }
+    if (o.fango > .25 && !immerso) { immerso = true; tuffo() } else if (o.fango < .05) immerso = false
     if (fase === 'corsa') { bandiere.forEach((b, i) => { if (tocca(b, o)) prendi(i) }); if (o.prog >= LUNGHEZZA) arrivo() }
   }
+}
+
+/** l'ingresso nel fango: due ali di fango ai lati, qualche schizzo sull'obiettivo e l'auto che si sporca */
+function tuffo() {
+  const k = Math.min(1, o.v / 26), ca = Math.cos(o.a), sa = Math.sin(o.a), l = mescola(.55, 1.1, ombra); suono.tuffo(k); cs.trema = Math.max(cs.trema, .45 * k); vb.vm -= .5 * k; vb.vb -= .5 * k; infangata = Math.min(1, infangata + .42); navigator.vibrate?.(60)
+  for (let i = 0; i < (ricco ? 170 : 90) * k; i++) { const d = Math.random() < .5 ? -1 : 1, x = 1.2 + Math.random() * .9, z = d * (.7 + Math.random() * .4), f = d * (2 + Math.random() * 6.5), a = .55 + Math.random() * .4; P.fango(o.x + ca * x - sa * z, vb.y + .1, o.z + sa * x + ca * z, o.vx * a - sa * f, 2 + Math.random() * 5.2, o.vz * a + ca * f, .05 + Math.random() ** 3 * .24, l); if (i % 3 === 0) P.spruzzo(o.x + ca * x - sa * z, vb.y + .2, o.z + sa * x + ca * z, o.vx * a - sa * f * .8, 1.5 + Math.random() * 3.4, o.vz * a + ca * f * .8, .5 + Math.random() * .5, l) }
+  if (!calmo) { const v = $('#schizzi'); v.innerHTML = Array.from({ length: 30 }, () => { const s = Math.random() < .5, x = s ? Math.random() * 100 : Math.random() < .5 ? Math.random() * 16 : 84 + Math.random() * 16, y = s ? (Math.random() < .4 ? Math.random() * 14 : 80 + Math.random() * 20) : Math.random() * 100, r = .35 + Math.random() ** 3 * 2.6; return `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${r.toFixed(1)}vmax;height:${(r * (.7 + Math.random() * .8)).toFixed(1)}vmax;border-radius:${[0, 0, 0, 0].map(() => 35 + Math.random() * 40 | 0).join('% ')}%;rotate:${Math.random() * 360 | 0}deg;animation-delay:${(Math.random() * .12).toFixed(2)}s"></i>` }).join('') }
 }
 
 /** l'accensione del nitro: il fuoco sbuca da sotto tutto intorno e alza la sabbia */
@@ -109,7 +126,7 @@ function vampata() {
 }
 
 // ---------- scena, un fotogramma ----------
-const v1 = new T.Vector3(), v2 = new T.Vector3(); let ombra = 1, giriRuota = 0, resto = 0, pietre = 0, braci = 0, fuoco = 0, terriccio = 0, attimo = 0, regia = 0
+const v1 = new T.Vector3(), v2 = new T.Vector3(); let ombra = 1, giriRuota = 0, resto = 0, pietre = 0, braci = 0, fuoco = 0, zolle = 0, terriccio = 0, attimo = 0, regia = 0
 function scena3d(dt, subito) {
   const t = U.tempo.value += dt, ca = Math.cos(o.a), sa = Math.sin(o.a), h = A.ruote.map(r => quota(o.x + ca * r.x - sa * r.z, o.z + sa * r.x + ca * r.z)), m = k => subito ? 1 : 1 - Math.exp(-dt * k)
   // telaio appoggiato alle quattro ruote, cassa che ondeggia sulle molle
@@ -136,8 +153,11 @@ function scena3d(dt, subito) {
   // polvere, ghiaia sparata nelle derapate, granelli nell'aria
   if (dt > 0) {
     const der = Math.abs(o.deriva), sgomma = o.v < 11 && o.acc > 3 ? 1 : 0, l = mescola(.42, .95, ombra), dietro = i => { const r = A.ruote[i], x = o.x + ca * (r.x - .3) - sa * r.z, z = o.z + sa * (r.x - .3) + ca * r.z; return [x, quota(x, z), z] }
-    if (!o.aria) resto += dt * (o.v * (1.3 + 1.7 * o.fuori + Math.min(3, der * .7)) + sgomma * 46) * (ricco ? 1.35 : .8); while (resto > 1) { resto--; const [x, y, z] = dietro(Math.random() < .5 ? 2 : 3), f = Math.min(1, o.v / 20), k = sgomma ? -2.5 : (.45 + .25 * Math.random()) * o.v; P.polvere(x, y, z, ca * k, sa * k, l, .26 + .16 * f + .14 * Math.min(1, der * .4) + .16 * sgomma, .8 + Math.random() * .7) }
+    if (!o.aria) resto += dt * (1 - Math.min(1, bagnato * 1.6)) * (o.v * (1.3 + 1.7 * o.fuori + Math.min(3, der * .7)) + sgomma * 46) * (ricco ? 1.35 : .8); while (resto > 1) { resto--; const [x, y, z] = dietro(Math.random() < .5 ? 2 : 3), f = Math.min(1, o.v / 20), k = sgomma ? -2.5 : (.45 + .25 * Math.random()) * o.v; P.polvere(x, y, z, ca * k, sa * k, l, .26 + .16 * f + .14 * Math.min(1, der * .4) + .16 * sgomma, .8 + Math.random() * .7) }
     if (!o.aria) pietre += dt * ((der > .9 ? der * 13 : 0) + o.fuori * o.v * 1.1 + sgomma * 60) * (ricco ? 1 : .6); while (pietre > 1) { pietre--; const [x, y, z] = dietro(Math.random() < .5 ? 2 : 3), q = o.deriva * 1.6; P.sassi(x, y, z, o.vx * .45 - ca * 3 - sa * q, o.vz * .45 - sa * 3 + ca * q, 1, l) }
+    // fango: finche' ci si sta dentro le ruote lo alzano ai lati, uscendo ne perdono ancora un po'
+    bagnato = Math.max(o.fango, bagnato - dt * .8); UA.fango.value += (infangata - UA.fango.value) * m(5); UF.auto.value.set(o.x, o.z, UF.auto.value.z + (o.fango * Math.min(1, o.v / 12) - UF.auto.value.z) * m(o.fango > .1 ? 10 : 1.2), 0)
+    if (bagnato > .05 && !o.aria) { zolle += dt * o.v * (o.fango > .1 ? 9.5 : 1.8 * bagnato) * (ricco ? 1 : .55); while (zolle > 1) { zolle--; const i = Math.random() * 4 | 0, r = A.ruote[i], d = Math.sign(r.z), z = r.z + d * .1, x = r.x + (o.fango > .1 ? .2 : -.35), f = d * (o.fango > .1 ? 1 + Math.random() * 5 : Math.random()), a = o.fango > .1 ? .45 + Math.random() * .4 : .35 + Math.random() * .3; P.fango(o.x + ca * x - sa * z, vb.y + .15, o.z + sa * x + ca * z, o.vx * a - sa * f, 1.2 + Math.random() * 3.6, o.vz * a + ca * f, .04 + Math.random() ** 3 * .20, l * 1.15); if (o.fango > .1 && Math.random() < .28) P.spruzzo(o.x + ca * x - sa * z, vb.y + .15, o.z + sa * x + ca * z, o.vx * a - sa * f * .7, 1 + Math.random() * 2, o.vz * a + ca * f * .7, .4 + Math.random() * .4, l) } }
     // nitro: mentre si carica scintillano le ruote dietro, quando spinge il fuoco esce da sotto la macchina e corre all'indietro
     nitro += ((o.turbo > 0 ? .72 + .28 * pieno : 0) - nitro) * m(o.turbo > 0 ? 16 : 6)
     const suolo = (x, z) => { const X = o.x + ca * x - sa * z, Z = o.z + sa * x + ca * z; return [X, o.aria ? vb.y : quota(X, Z), Z] }
@@ -173,14 +193,14 @@ function camera(dt, t, subito) {
 }
 
 function misura() { const w = innerWidth, h = innerHeight; R.setPixelRatio(densita); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (P) P.uH.value = h * densita / 2 / Math.tan(cam.fov * Math.PI / 360) }
-addEventListener('resize', misura)
-let lenti = 0, conta = 0
+addEventListener('resize', () => { misura(); if (fermo) R.render(S, cam) })
+let lenti = 0, conta = 0, ruggito = 1
 function giro(ora) {
-  requestAnimationFrame(giro); if (document.hidden) return; const vero = Math.min(.05, (ora - ultimo) / 1000 || 0), gr = ora - ultimo; ultimo = ora
+  requestAnimationFrame(giro); if (document.hidden || fermo) { ultimo = ora; return } const vero = Math.min(.05, (ora - ultimo) / 1000 || 0), gr = ora - ultimo; ultimo = ora
   if (gr < 200) { conta++; if (gr > 25) lenti++; if (conta >= 90) { if (lenti > 45 && densita > .75) { densita = Math.max(.75, densita * .84); cali++; misura() } else if (!lenti && densita < PIENA && cali < 4) { densita = Math.min(PIENA, densita * 1.12); misura() } conta = lenti = 0 } }     // se il telefono arranca si abbassa la risoluzione, e risale se era solo un momento
-  if (U.tempo.value > attimo) lento += (1 - lento) * Math.min(1, vero * 2.2); const dt = vero * lento; leggiComandi(); if (fase !== 'attesa') simula(dt); scena3d(dt); if (fase === 'corsa') cruscotto(); suono.carica(fase === 'corsa' ? o.carica : 0); suono.nitro(fase === 'corsa' ? nitro : 0); suono.ovatta(fase === 'corsa' ? lento : 1); if (suono.guida(o.v, o.acc + (o.turbo > 0 ? 4 : 0), o.fuori, o.deriva, fase === 'corsa' || fase === 'conto' || (fase === 'fine' && o.v > .5), dt, vb.bec, o.aria)) vb.vb -= .35; R.render(S, cam)
+  if (U.tempo.value > attimo) lento += (1 - lento) * Math.min(1, vero * 2.2); const dt = vero * lento; leggiComandi(); if (fase !== 'attesa') simula(dt); scena3d(dt); if (fase === 'corsa') cruscotto(); suono.carica(fase === 'corsa' ? o.carica : 0); ruggito += ((o.finale ? .55 : 1) - ruggito) * Math.min(1, dt * .8); suono.nitro(fase === 'corsa' ? nitro * ruggito : 0); suono.ovatta(fase === 'corsa' ? lento : 1); if (suono.guida(o.v, o.acc + (o.turbo > 0 ? 4 : 0), o.fuori, o.deriva, fase === 'corsa' || fase === 'conto' || (fase === 'fine' && o.v > .5), dt, vb.bec, o.aria)) vb.vb -= .35; R.render(S, cam)
 }
-document.addEventListener('visibilitychange', () => suono.pausa(document.hidden))
+document.addEventListener('visibilitychange', () => { pausa(true); suono.pausa(document.hidden || fermo) })
 
 // ---------- diploma ----------
 async function diploma() {
@@ -204,7 +224,7 @@ $('#gira').addEventListener('click', () => intero().then(() => screen.orientatio
 
 // ---------- avvio ----------
 suono.usaBrano('deserto_b')
-$('#via').addEventListener('click', parti); $('#ancora').addEventListener('click', parti); $('#diploma').addEventListener('click', diploma)
+$('#via').addEventListener('click', parti); $('#ferma').addEventListener('click', () => pausa(true)); $('#riprendi').addEventListener('click', () => { intero(); pausa(false) }); $('#daccapo').addEventListener('click', () => { pausa(false); fase = 'attesa'; parti() }); $('#ancora').addEventListener('click', parti); $('#diploma').addEventListener('click', diploma)
 $('#audio').addEventListener('click', e => { const b = e.currentTarget, m = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', m); b.setAttribute('aria-label', m ? 'Riattiva il suono' : 'Togli il suono'); suono.muto(m); b.blur() })
 const sfondo = cielo(), barra = $('#barra i'), parte = { m: 0, a: 0 }, segna = () => { barra.style.width = (parte.m * 60 + parte.a * 40) + '%' }
 try {

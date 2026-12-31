@@ -83,6 +83,14 @@ export function rampa(s, lato) {
   return 0
 }
 
+// ---- conche di fango: s del centro; il fango arriva a 'livello' sotto la strada, il fondo a 'fonda' ----
+export const CONCHE = [1330, 2100, 3820], CONCA = { lunga: 15, larga: 8.8, fonda: .55, livello: .20 }
+/** 1 al centro di una conca, 0 fuori; il bordo e' irregolare */
+export function conca(s, lato) {
+  for (const c of CONCHE) { const d = s - c; if (Math.abs(d) > CONCA.lunga * 1.3 || Math.abs(lato) > CONCA.larga * 1.3) continue; return 1 - liscio(.5, 1, Math.hypot(d / CONCA.lunga, lato / CONCA.larga) + (rumore(d / 4 + c, lato / 4 + 20) - .5) * .32) }
+  return 0
+}
+
 // ---- terreno ----
 const APERTI = [[-60, 20, 330], [235, 590, 250], [845, -420, 170], [860, 170, 150]]      // zone larghe, senza pareti alte
 export function carattere(x, z) { let a = 1; for (const [p, q, r] of APERTI) a = Math.min(a, liscio(r * .55, r * 1.25, Math.hypot(x - p, z - q))); return mescola(.10, 1, a) }
@@ -95,7 +103,7 @@ export function altopiano(x, z) {
 const R = {}
 export function quota(x, z, r) {
   const p = r || sullaPista(x, z, R); if (p.d > 85) return altopiano(x, z)
-  const fuori = Math.max(0, p.d - STRADA), dossi = (rumore(x / 9, z / 9) - .5) * .5 + (rumore(x / 27 + 4, z / 27) - .5) * 1.7, base = p.y + dossi * liscio(0, 12, fuori) + (rumore(x / 13 + 8, z / 13) - .5) * .16 + fuori * .015 + rampa(p.s, p.lato)
+  const fuori = Math.max(0, p.d - STRADA), dossi = (rumore(x / 9, z / 9) - .5) * .5 + (rumore(x / 27 + 4, z / 27) - .5) * 1.7, base = p.y + dossi * liscio(0, 12, fuori) + (rumore(x / 13 + 8, z / 13) - .5) * .16 + fuori * .015 + rampa(p.s, p.lato) - CONCA.fonda * conca(p.s, p.lato)
   // la parete: contrafforti che sporgono, gole che rientrano (mai verso la strada), e cenge a gradoni irregolari
   const A = carattere(x, z), w = p.w + (rumore(x / 19, z / 19 + 40) - .5) * 9 * liscio(0, 20, p.w - 12 + 6); if (p.d < w - 1) return base
   const gola = 1 - Math.abs(rumore(x / 12.5 + 60, z / 12.5) * 2 - 1), crepa = 1 - Math.abs(rumore(x / 5.2, z / 5.2 + 80) * 2 - 1), d = p.d - A * (gola ** 3 * 8.5 + crepa ** 3 * 2.6 - .6), largo = mescola(30, 10 + 7 * rumore(x / 33 + 3, z / 33), A)

@@ -1,6 +1,6 @@
 // Il canyon: terreno a blocchi, rocce, cielo, oggetti lungo la pista.
 import * as T from 'three'
-import { quota, altopiano, carattere, sullaPista, punto, rumore, LUNGHEZZA, RAMPE, RAMPA, lim, liscio, mescola } from './pista.js'
+import { quota, altopiano, carattere, sullaPista, punto, rumore, LUNGHEZZA, RAMPE, RAMPA, CONCHE, CONCA, conca, lim, liscio, mescola } from './pista.js'
 
 export const SOLE = new T.Vector3(-.62, .40, .52).normalize()
 export const FOSCHIA = new T.Color('#e2b48c')
@@ -163,6 +163,27 @@ function rampe(scena) {
     for (const l of [-w - .25, w + .25]) for (const d of [-L * .86, -L * .43, -.2]) { const p = su(d, l), m = new T.Mesh(new T.CylinderGeometry(.09, .1, 2.6, 8), semplice({ color: '#d3160c' })), t = new T.Mesh(new T.CylinderGeometry(.105, .105, .3, 8), semplice({ color: '#fff1dc' })); m.position.set(p[0], p[1] + .7, p[2]); t.position.set(p[0], p[1] + 1.7, p[2]); m.castShadow = true; scena.add(m, t) }
   }
 }
+/** le conche di fango: una pelle lucida che riempie l'avvallamento, con l'orlo di terra bagnata e onde attorno all'auto */
+export const UF = { auto: { value: new T.Vector4() } }
+function conche(scena, ricco) {
+  const m = new T.MeshStandardMaterial({ color: '#ffffff', roughness: .2, transparent: true, depthWrite: false, envMapIntensity: .5, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -12 })
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uSoleVista: U.soleVista, uTr: U.tramonto, uT: U.tempo, uAuto: UF.auto })
+    s.vertexShader = 'attribute vec4 aF; varying vec4 vF; varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vF = aF; vW = position;')
+    s.fragmentShader = `uniform vec3 uSoleVista; uniform float uTr, uT; uniform vec4 uAuto; varying vec4 vF; varying vec3 vW; float bagna_;
+      float ha(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 9358.5453); } float no(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(ha(i), ha(i+vec2(1,0)), f.x), mix(ha(i+vec2(0,1)), ha(i+vec2(1,1)), f.x), f.y); }
+      float alto(vec2 p){ float d = length(p - uAuto.xy), o = sin(d * 4.2 - uT * 13.) * exp(-d * .34) * uAuto.z; return no(p * .55) * .5 + no(p * 1.9 + 9.) * .34 + no(p * 5.5) * .10 + o * .16; }
+      ` + s.fragmentShader
+      .replace('#include <map_fragment>', `float a_ = smoothstep(-.02, .07, vF.x + (no(vW.xz * 2.2) - .5) * .10), orlo_ = smoothstep(.02, .42, vF.w + (no(vW.xz * 1.3 + 4.) - .5) * .30 * step(.001, vF.w)); bagna_ = a_;
+        float mac = no(vW.xz * .8 + 3.) * .6 + no(vW.xz * 3.1) * .4; diffuseColor.rgb = mix(vec3(.070, .036, .017), vec3(.150, .082, .040), mac); diffuseColor.a = max(a_ * .99, orlo_ * .72);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(.75, mix(.20, .55, smoothstep(.25, .65, no(vW.xz * 1.1 + 20.) * .7 + no(vW.xz * 3.7) * .3)), bagna_);')
+      .replace('#include <normal_fragment_maps>', '{ vec2 p = vW.xz; float e = .07, h0 = alto(p), hx = alto(p + vec2(e, 0.)), hz = alto(p + vec2(0., e)); normal = normalize((viewMatrix * vec4(normalize(vec3((h0 - hx) / e * .34 * bagna_, 1., (h0 - hz) / e * .34 * bagna_)), 0.)).xyz); }')
+      .replace('#include <lights_fragment_begin>', 'float ombra_ = mix(vF.y, vF.z, uTr);\n' + LUCI).replace('#include <fog_fragment>', NEBBIA) }
+  m.customProgramCacheKey = () => 'fango'
+  const nd = ricco ? 52 : 36, nl = ricco ? 34 : 24, R = 1.32
+  for (const c of CONCHE) { const P = [], F = [], N = [], I = []
+    for (let i = 0; i <= nd; i++) for (let j = 0; j <= nl; j++) { const s = c + (i / nd * 2 - 1) * CONCA.lunga * R, p = punto(s, (j / nl * 2 - 1) * CONCA.larga * R), q = quota(p.x, p.z), y = p.y - CONCA.livello; P.push(p.x, Math.max(y, q + .035), p.z); F.push(y - q, soleggiato(p.x, y + 1, p.z), soleggiato(p.x, y + 1, p.z, BASSO), conca(s, (j / nl * 2 - 1) * CONCA.larga * R)); N.push(0, 1, 0); if (i && j) { const k = i * (nl + 1) + j, w = nl + 1; I.push(k - w - 1, k - w, k - 1, k - w, k, k - 1) } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('aF', new T.Float32BufferAttribute(F, 4)); g.setIndex(I); const o = new T.Mesh(g, m); o.receiveShadow = true; o.renderOrder = 1; m.side = T.DoubleSide; scena.add(o) }
+}
 function mongolfiere(scena) {
   const G = [], pr = []; for (let i = 0; i <= 24; i++) { const t = i / 24; pr.push(new T.Vector2(t < .2 ? .9 + t * 8 : 6.4 * Math.sin(Math.PI * Math.min(1, .17 + (t - .2) * 1.04) ** .92) + .01, t * 15.5)) }
   for (const [x, z, y, a, b] of [[-190, -190, 66, '#c3180f', '#f3e3c8'], [430, 640, 82, '#e8a13a', '#7a2a1c'], [1010, -190, 104, '#f0e2ca', '#2f6d74'], [140, 330, 96, '#b8452a', '#f0c98f']]) {
@@ -199,6 +220,6 @@ export async function costruisci(scena, avanza, ricco) {
   for (let s = 0; s < LUNGHEZZA; s += 13) { const p0 = punto(s); if (Math.abs(p0.k) < 1 / 88) continue; const l = -Math.sign(p0.k) * 9.4, p = punto(s, l), y = quota(p.x, p.z); car[p0.k > 0 ? 0 : 1].push([p.x, y + 1.25, p.z, 0, -p.a - Math.PI / 2 - Math.sign(p0.k) * -.35, 0, 1, 1, 1]); pie.push([p.x + Math.cos(p.a) * .05, y + .5, p.z + Math.sin(p.a) * .05, 0, 0, 0, 1, 1, 1]) }
   istanzia(scena, new T.CylinderGeometry(.045, .055, 1.1, 6), semplice({ color: '#6b4a31' }), pal, true); istanzia(scena, new T.CylinderGeometry(.056, .056, .17, 6), semplice({ color: '#e2571b' }), fas, false); istanzia(scena, new T.BoxGeometry(.07, 1.5, .07), semplice({ color: '#3a3632' }), pie, true)
   car.forEach((c, i) => c.length && istanzia(scena, new T.PlaneGeometry(1.25, .8), semplice({ side: T.DoubleSide, map: tela(256, 164, (x, w, h) => { x.fillStyle = '#f1e6d2'; x.fillRect(0, 0, w, h); x.fillStyle = '#1b1713'; const d = i ? -1 : 1; for (const o of [-52, 40]) { x.beginPath(); const m = w / 2 + o * d - (d < 0 ? 0 : 0); x.moveTo(m - 26 * d, 16); x.lineTo(m + 12 * d, 16); x.lineTo(m + 52 * d, h / 2); x.lineTo(m + 12 * d, h - 16); x.lineTo(m - 26 * d, h - 16); x.lineTo(m + 14 * d, h / 2); x.fill() } }) }), c, true))
-  portale(scena); rampe(scena); arco(scena, roccia, 1010); arco(scena, roccia, 2010); const G = mongolfiere(scena); await avanza(.95); return { mongolfiere: G, sole: (x, y, z) => [soleggiato(x, y, z), .8, soleggiato(x, y, z, BASSO)] }
+  portale(scena); rampe(scena); conche(scena, ricco); arco(scena, roccia, 1010); arco(scena, roccia, 2010); const G = mongolfiere(scena); await avanza(.95); return { mongolfiere: G, sole: (x, y, z) => [soleggiato(x, y, z), .8, soleggiato(x, y, z, BASSO)] }
 }
 export const statico = (x, z) => { const y = quota(x, z) + .8, k = U.tramonto.value; return mescola(k < 1 ? soleggiato(x, y, z) : 0, k > 0 ? soleggiato(x, y, z, BASSO) : 0, k) }

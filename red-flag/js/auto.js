@@ -1,21 +1,22 @@
 // L'auto: legge dati/<nome>.bin.gz (vedi strumenti/esporta_auto.py) e la anima.
 import * as T from 'three'
 import { U, NEBBIA, LUCI } from './mondo.js'
-export const UA = { polvere: { value: .25 }, stop: { value: 0 }, tP: { value: null } }
+export const UA = { polvere: { value: .25 }, fango: { value: 0 }, stop: { value: 0 }, tP: { value: null } }
 
 const TESTA_V = 'attribute vec4 mat; attribute vec4 tinta; varying vec4 vMt, vTi; varying vec3 vL;\n'
 function innesta(m, vetro) {
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uSoleVista: U.soleVista, uTr: U.tramonto, uFari: U.fari, uOmbra: U.ombra, uPolvere: UA.polvere, uStop: UA.stop, tP: UA.tP })
+    Object.assign(s.uniforms, { uSoleVista: U.soleVista, uTr: U.tramonto, uFari: U.fari, uOmbra: U.ombra, uPolvere: UA.polvere, uFango: UA.fango, uStop: UA.stop, tP: UA.tP })
     s.vertexShader = TESTA_V + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMt = mat; vTi = tinta; vL = position;')
-    s.fragmentShader = 'varying vec4 vMt, vTi; varying vec3 vL; uniform vec3 uSoleVista; uniform float uTr, uFari, uOmbra, uPolvere, uStop; uniform sampler2D tP; float sp_, patina_;\n' + s.fragmentShader
+    s.fragmentShader = 'varying vec4 vMt, vTi; varying vec3 vL; uniform vec3 uSoleVista; uniform float uTr, uFari, uOmbra, uPolvere, uFango, uStop; uniform sampler2D tP; float sp_, patina_, fg_;\n' + s.fragmentShader
       .replace('#include <map_fragment>', `vec3 c_ = pow(vTi.rgb, vec3(2.2)); float pk = floor(vMt.z * 255. + .5); patina_ = floor(pk / 16.) / 15.;
         float gr = texture2D(tP, vL.xy * 1.4).b * .5 + texture2D(tP, vL.zy * 1.1 + .3).b * .5; sp_ = clamp(mod(pk, 16.) / 15. * uPolvere * (.35 + 1.25 * (1. - smoothstep(-.35, .55, vL.y))) * (.35 + 1.5 * gr), 0., .92);
         diffuseColor.rgb = ${vetro ? 'c_ * .35' : 'mix(c_, vec3(.40, .265, .16), sp_)'};
-        ${vetro ? 'float lu = dot(c_, vec3(.33)); diffuseColor.a = mix(.80, .14, smoothstep(.04, .5, lu)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.40,.265,.16), sp_ * .5); diffuseColor.a = max(diffuseColor.a, sp_ * .5); if (c_.r > c_.g * 3.) { diffuseColor.a = .42; }' : ''}`)
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${vetro ? '.04' : 'mix(vMt.x, .95, sp_)'};`)
-      .replace('#include <metalnessmap_fragment>', `float metalnessFactor = ${vetro ? '0.' : 'vMt.y * (1. - sp_)'};`)
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n #ifdef USE_CLEARCOAT\n material.clearcoat = patina_ * (1. - sp_);\n #endif')
+        { float g2 = texture2D(tP, vL.xy * 3.1 + .2).b * .5 + texture2D(tP, vL.zy * 2.7 + .6).b * .5, q = uFango * 1.35 * (1. - smoothstep(.02, .46, vL.y)) + (gr - .5) * .55 + (g2 - .5) * .9 - .42; fg_ = smoothstep(0., .10, q) * step(.01, uFango); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.125, .070, .036) * (.75 + .6 * g2), fg_); sp_ *= 1. - fg_; }
+        ${vetro ? 'float lu = dot(c_, vec3(.33)); diffuseColor.a = mix(.80, .14, smoothstep(.04, .5, lu)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.40,.265,.16), sp_ * .5); diffuseColor.a = max(diffuseColor.a, sp_ * .5); if (c_.r > c_.g * 3.) { diffuseColor.a = .42; } diffuseColor.a = max(diffuseColor.a, fg_ * .96);' : ''}`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${vetro ? '.04' : 'mix(mix(vMt.x, .95, sp_), .38, fg_)'};`)
+      .replace('#include <metalnessmap_fragment>', `float metalnessFactor = ${vetro ? '0.' : 'vMt.y * (1. - sp_) * (1. - fg_)'};`)
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n #ifdef USE_CLEARCOAT\n material.clearcoat = patina_ * (1. - sp_) * (1. - fg_);\n #endif')
       .replace('#include <emissivemap_fragment>', vetro ? '' : 'if (vMt.w > .75) totalEmissiveRadiance += vec3(1., .03, .015) * mix(mix(1.1, 2.6, uFari), 7.5, uStop); else if (vMt.w > .25) totalEmissiveRadiance += c_ * mix(1.8, 6., uFari);')
       .replace('#include <lights_fragment_begin>', 'float ombra_ = uOmbra;\n' + LUCI)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>

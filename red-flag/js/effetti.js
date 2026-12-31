@@ -35,19 +35,20 @@ export function bandieraAuto(i) {
 let nuvola_; const nuvola = () => nuvola_ ??= disegnaNuvola()
 function disegnaNuvola() { const n = 128, d = new Uint8Array(n * n * 4), G = [8, 16, 32].map(k => Float32Array.from({ length: k * k }, Math.random)); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let s = 0; [8, 16, 32].forEach((k, o) => { const u = x / n * k, v = y / n * k, i = u | 0, j = v | 0, a = (u - i) ** 2 * (3 - 2 * (u - i)), b = (v - j) ** 2 * (3 - 2 * (v - j)), q = (p, r) => G[o][(r % k) * k + p % k]; s += [.55, .3, .15][o] * ((q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b) }); d.fill(Math.max(0, Math.min(255, (s - .5) * 330 + 128)), (y * n + x) * 4, (y * n + x) * 4 + 4) } const t = new T.DataTexture(d, n, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t }
 
-// tipi: 0 polvere, 1 coriandolo, 2 sasso, 3 scintilla (somma luce), 4 fiamma
+// tipi: 0 polvere, 1 coriandolo, 2 sasso, 3 scintilla (somma luce), 4 fiamma, 5 fango
 export class Particelle {
   constructor(scena, n) {
     this.n = n; this.i = 0; for (const [k, m] of [['p', 3], ['v', 3], ['c', 4], ['d', 4], ['vita', 1], ['tot', 1], ['cresce', 1], ['a0', 1], ['peso', 1], ['terra', 1]]) this[k] = new Float32Array(n * m)
     const g = this.g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(this.p, 3)); g.setAttribute('colore', new T.BufferAttribute(this.c, 4)); g.setAttribute('dati', new T.BufferAttribute(this.d, 4)); this.uH = { value: 800 }
     this.m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { uH: this.uH, uS: U.soleVista, uTr: U.tramonto, tN: { value: nuvola() } },
-      vertexShader: 'attribute vec4 colore, dati; varying vec4 c; varying vec3 q; uniform float uH; void main(){ c = colore; q = dati.yzw; vec4 p = modelViewMatrix * vec4(position,1.); gl_Position = projectionMatrix * p; gl_PointSize = min(dati.x * uH / max(.5, -p.z), 420.); if (q.x > 2.5) { if (q.x > 3.5) c.r *= smoothstep(1.5, 5., -p.z); vec4 av = projectionMatrix * vec4(p.xy, min(-.3, p.z + dati.x * .8), 1.); gl_Position.z = av.z / av.w * gl_Position.w; } if (q.x < .5) { c.a *= smoothstep(.8, 4., -p.z); vec4 av = projectionMatrix * vec4(p.xy, min(-.3, p.z + dati.x * .9 + .5), 1.); gl_Position.z = av.z / av.w * gl_Position.w; } if (c.a < .003) gl_Position = vec4(2., 2., 2., 1.); }',
+      vertexShader: 'attribute vec4 colore, dati; varying vec4 c; varying vec3 q; uniform float uH; void main(){ c = colore; q = dati.yzw; vec4 p = modelViewMatrix * vec4(position,1.); gl_Position = projectionMatrix * p; gl_PointSize = min(dati.x * uH / max(.5, -p.z), 420.); if (q.x > 4.5) c.a *= smoothstep(1.2, 3.5, -p.z); else if (q.x > 2.5) { if (q.x > 3.5) c.r *= smoothstep(1.5, 5., -p.z); vec4 av = projectionMatrix * vec4(p.xy, min(-.3, p.z + dati.x * .8), 1.); gl_Position.z = av.z / av.w * gl_Position.w; } if (q.x < .5) { c.a *= smoothstep(.8, 4., -p.z); vec4 av = projectionMatrix * vec4(p.xy, min(-.3, p.z + dati.x * .9 + .5), 1.); gl_Position.z = av.z / av.w * gl_Position.w; } if (c.a < .003) gl_Position = vec4(2., 2., 2., 1.); }',
       fragmentShader: `varying vec4 c; varying vec3 q; uniform vec3 uS; uniform float uTr;
         uniform sampler2D tN;
-        void main(){ vec2 u = gl_PointCoord - .5, w = u; float a = 0., somma = 0.; vec3 k = c.rgb; if (q.x < .5 || q.x > 1.5 && q.x < 2.5) k *= mix(vec3(1.), vec3(.46, .30, .29), uTr); float s = sin(q.y), o = cos(q.y); u = mat2(o, s, -s, o) * u;
+        void main(){ vec2 u = gl_PointCoord - .5, w = u; float a = 0., somma = 0.; vec3 k = c.rgb; if (q.x < .5 || q.x > 1.5 && q.x < 2.5 || q.x > 4.5) k *= mix(vec3(1.), vec3(.46, .30, .29), uTr); float s = sin(q.y), o = cos(q.y); u = mat2(o, s, -s, o) * u;
           if (q.x < .5) { float r = length(w) * 2., f = texture2D(tN, u * .30 + q.z * vec2(7.3, 3.7)).r; a = (1. - smoothstep(.25, 1., r + (f - .5) * .95)) * (1. - smoothstep(.8, 1., r)); k *= .84 + .34 * f + .35 * dot(vec2(w.x, -w.y), uS.xy); }
           else if (q.x < 1.5) { a = step(abs(u.x), .34) * step(abs(u.y), .2 * abs(cos(q.y * 1.3)) + .03); }
           else if (q.x < 2.5) { a = step(abs(u.x) + abs(u.y) * .8, .36); k *= .7 + .6 * step(0., w.x - w.y); }
+          else if (q.x > 4.5) { float r = length(u * vec2(.95, 1.5 + q.z)) * 2., f = texture2D(tN, u * .28 + q.z * vec2(7.3, 3.7)).r; a = smoothstep(.0, .14, .74 - r + (f - .5) * .42); k *= .75 + .5 * f + 2.2 * smoothstep(.30, .0, length(w - uS.xy * vec2(.2, -.2))) * smoothstep(.45, .7, f); }
           else if (q.x > 3.5) { float r = length(w) * 2., f = texture2D(tN, u * .62 + q.z * vec2(7.3, 3.7)).r, e = c.a * .95 - r * .85 + (f - .5) * 1.7;
             a = smoothstep(0., .35, e) * (1. - smoothstep(.7, 1., r)) * min(1., c.a * 2.5) * c.r; k = mix(vec3(.62, .05, .01), vec3(1.5, .30, .02), smoothstep(.05, .5, e)); k = mix(k, vec3(2.2, 1.05, .16), smoothstep(.45, .95, e)); somma = .45; }
           else { float r = length(w) * 2.; a = pow(max(0., 1. - r), 2.2); somma = 1.; k *= 1. + 1.5 * (1. - smoothstep(0., .3, r)); }
@@ -61,7 +62,7 @@ export class Particelle {
     const { p, v, c, d } = this, a1 = Math.exp(-dt * 1.7), a2 = Math.exp(-dt * 1.3), a3 = Math.exp(-dt * .5)
     for (let i = 0; i < this.n; i++) { const q = i * 4; if (this.vita[i] <= 0) { c[q + 3] = 0; continue } this.vita[i] -= dt; const f = Math.max(0, this.vita[i] / this.tot[i]), k = i * 3, tipo = d[q + 1], at = tipo === 0 ? a1 : tipo === 1 ? a2 : a3
       v[k] *= at; v[k + 2] *= at; v[k + 1] = v[k + 1] * at - this.peso[i] * dt; p[k] += v[k] * dt; p[k + 1] += v[k + 1] * dt; p[k + 2] += v[k + 2] * dt; if (p[k + 1] < this.terra[i]) { p[k + 1] = this.terra[i]; v[k + 1] = Math.abs(v[k + 1]) * .38; v[k] *= .6; v[k + 2] *= .6 }
-      d[q] += this.cresce[i] * dt; d[q + 2] += dt * (tipo === 0 ? .35 : tipo === 1 ? 7 : 11) * (i % 2 ? 1 : -1); c[q + 3] = this.a0[i] * (tipo === 0 ? Math.min(1, (1 - f) * 9) * f * f : Math.min(1, f * 4)) }
+      d[q] += this.cresce[i] * dt; d[q + 2] += dt * (tipo === 0 ? .35 : tipo === 1 ? 7 : tipo === 5 ? 3 : 11) * (i % 2 ? 1 : -1); c[q + 3] = this.a0[i] * (tipo === 0 ? Math.min(1, (1 - f) * 9) * f * f : Math.min(1, f * 4)) }
     for (const a of ['position', 'colore', 'dati']) this.g.attributes[a].needsUpdate = true
   }
   scoppio(x, y, z, n, forza, vx = 0, vz = 0) { const C = [[.75, .02, .01], [.95, .08, .03], [1, .82, .62], [.9, .45, .08]]; for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, e = Math.random(), f = forza * (.4 + .6 * Math.random()), c = C[Math.random() * (Math.random() < .6 ? 2 : 4) | 0]; this.nasce(x, y, z, vx + Math.cos(a) * f * (1 - e * .4), f * (.5 + e), vz + Math.sin(a) * f * (1 - e * .4), ...c, 1, .16 + Math.random() * .12, 1.6 + Math.random() * 1.6, 0, 1, 7) } }
@@ -69,6 +70,10 @@ export class Particelle {
   sassi(x, y, z, vx, vz, n, l, su = 3.4) { for (let i = 0; i < n; i++) { const b = l * (.6 + Math.random() * .6); this.nasce(x, y + .1, z, vx + (Math.random() - .5) * 4, su * (.4 + Math.random()), vz + (Math.random() - .5) * 4, .34 * b, .21 * b, .13 * b, 1, .05 + Math.random() * .09, .7 + Math.random() * .7, 0, 2, 11, y + .03) } }
   /** sbuffo di fuoco del nitro, dal giallo al rosso mentre si spegne */
   fiamma(x, y, z, vx, vy, vz, dim, vita, forza = 1) { this.nasce(x, y, z, vx, vy, vz, forza, 0, 0, 1, dim, vita, dim * 1.6, 4, -1.6) }
+  /** nebbia di fango attorno agli schizzi */
+  spruzzo(x, y, z, vx, vy, vz, dim, l) { this.nasce(x, y, z, vx, vy, vz, .17 * l, .098 * l, .052 * l, .62, dim, .38 + Math.random() * .35, 2.6, 0, 6) }
+  /** grumi di fango che volano e ricadono */
+  fango(x, y, z, vx, vy, vz, dim, l) { const b = l * (.75 + Math.random() * .5); this.nasce(x, y, z, vx, vy, vz, .085 * b, .046 * b, .023 * b, 1, dim, .55 + Math.random() * .6, dim * .5, 5, 13, y - .35) }
   /** scintille della carica: gialle, poi rosse quando e' piena */
   brace(x, y, z, vx, vy, vz, piena, dim, vita) { this.nasce(x, y, z, vx, vy, vz, 1, piena > .8 ? .12 : .62 - piena * .3, piena > .8 ? .04 : .10, 1, dim, vita, 0, 3, 5, y - .4) }
   scintille(x, y, z, vx, vz, n) { for (let i = 0; i < n; i++) this.nasce(x, y, z, vx + (Math.random() - .5) * 9, 1 + Math.random() * 5, vz + (Math.random() - .5) * 9, 1, .45 + Math.random() * .35, .12, 1, .10 + Math.random() * .12, .3 + Math.random() * .5, 0, 3, 9, y - .5) }
