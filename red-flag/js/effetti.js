@@ -102,11 +102,11 @@ export function onda(scena) {
 
 const PREMOLT = { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor }
 /** i due getti di fuoco del nitro, che escono da sotto il paraurti dietro. Ognuno e' un nastro lungo il getto, sempre girato verso chi guarda */
-export function getti(auto) {
-  const u = { uK: { value: 0 }, uP: { value: 0 }, uT: U.tempo, tN: { value: nuvola() } }, g = new T.InstancedBufferGeometry(), q = new T.PlaneGeometry(1, 2, 14, 2).translate(.5, 0, 0); g.index = q.index; g.setAttribute('position', q.attributes.position); g.instanceCount = 4
-  g.setAttribute('ugello', new T.InstancedBufferAttribute(new Float32Array([-1.62, .29, .46, 1, -1.62, .29, -.46, 1, -1.35, .27, .80, .6, -1.35, .27, -.80, .6]), 4))
+export function getti(auto, lungo = 1, largo = 1, alto = 1) {
+  const u = { uS: { value: (lungo + largo) / 2 }, uK: { value: 0 }, uP: { value: 0 }, uT: U.tempo, tN: { value: nuvola() } }, g = new T.InstancedBufferGeometry(), q = new T.PlaneGeometry(1, 2, 14, 2).translate(.5, 0, 0); g.index = q.index; g.setAttribute('position', q.attributes.position); g.instanceCount = 4
+  g.setAttribute('ugello', new T.InstancedBufferAttribute(Float32Array.from([-1.62, .29, .46, 1, -1.62, .29, -.46, 1, -1.35, .27, .80, .6, -1.35, .27, -.80, .6], (v, i) => v * [lungo, alto, largo, 1][i % 4]), 4))
   const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, ...PREMOLT, uniforms: u,
-    vertexShader: 'attribute vec4 ugello; uniform float uK, uP, uT; varying vec2 v; varying float s; void main(){ v = position.xy; s = ugello.z * 3.7 + ugello.x; float L = (1.9 + 1.7 * uP) * uK * ugello.w * (1. + .10 * sin(uT * 47. + s * 9.)); vec3 d = normalize(vec3(-1., 0., ugello.z * .10)), p = ugello.xyz + d * v.x * L; vec4 q = modelViewMatrix * vec4(p, 1.); vec3 dv = normalize(mat3(modelViewMatrix) * d), lato = normalize(cross(dv, normalize(q.xyz))); q.xyz += lato * v.y * .44 * (.6 + .4 * ugello.w); gl_Position = projectionMatrix * q; }',
+    vertexShader: 'attribute vec4 ugello; uniform float uK, uP, uT, uS; varying vec2 v; varying float s; void main(){ v = position.xy; s = ugello.z * 3.7 + ugello.x; float L = uS * (1.9 + 1.7 * uP) * uK * ugello.w * (1. + .10 * sin(uT * 47. + s * 9.)); vec3 d = normalize(vec3(-1., 0., ugello.z * .10)), p = ugello.xyz + d * v.x * L; vec4 q = modelViewMatrix * vec4(p, 1.); vec3 dv = normalize(mat3(modelViewMatrix) * d), lato = normalize(cross(dv, normalize(q.xyz))); q.xyz += lato * v.y * uS * .44 * (.6 + .4 * ugello.w); gl_Position = projectionMatrix * q; }',
     fragmentShader: `varying vec2 v; varying float s; uniform float uK, uP, uT; uniform sampler2D tN;
       void main(){ float x = v.x, y = abs(v.y), n = texture2D(tN, vec2(x * .55 - uT * 2.3, v.y * .22 + s)).r, n2 = texture2D(tN, vec2(x * 1.3 - uT * 4.1, v.y * .5 + s * 1.7)).r, f = n * .6 + n2 * .4 - .5;
         float larga = mix(.34, .80, smoothstep(0., .45, x)) * (1. - .55 * x), e = 1. - y / larga + f * (.35 + 1.9 * x) - x * x * .75, a = smoothstep(0., .30, e) * smoothstep(0., .05, x) * (1. - smoothstep(.85, 1., x)) * min(1., uK * 1.6);
@@ -118,9 +118,9 @@ export function getti(auto) {
   return (k, p) => { m.visible = k > .03; u.uK.value = k; u.uP.value = p }
 }
 /** luce sul terreno sotto l'auto: gialla mentre il nitro si carica, di fuoco mentre spinge. Va appesa all'auto */
-export function bagliore(auto) {
+export function bagliore(auto, lungo = 1, largo = 1) {
   const u = { uK: { value: 0 }, uC: { value: new T.Color() }, uT: U.tempo, uTr: U.tramonto }, m = new T.Mesh(new T.PlaneGeometry(6.4, 4.4, 10, 6).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, ...PREMOLT, uniforms: u, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -40,
     vertexShader: 'varying vec2 v; void main(){ v = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'varying vec2 v; uniform float uK, uT, uTr; uniform vec3 uC; void main(){ vec2 q = v * vec2(1., 1.05); float r = length(q), a = pow(max(0., 1. - r), 1.6) * uK * (.86 + .14 * sin(uT * 61.) * sin(uT * 37.)); gl_FragColor = vec4(uC * a, a * mix(.75, .05, uTr)); }' })); m.position.set(-1.0, .10, 0); m.visible = false; m.renderOrder = 4; auto.add(m)
+    fragmentShader: 'varying vec2 v; uniform float uK, uT, uTr; uniform vec3 uC; void main(){ vec2 q = v * vec2(1., 1.05); float r = length(q), a = pow(max(0., 1. - r), 1.6) * uK * (.86 + .14 * sin(uT * 61.) * sin(uT * 37.)); gl_FragColor = vec4(uC * a, a * mix(.75, .05, uTr)); }' })); m.position.set(-1.0 * lungo, .10, 0); m.scale.set(lungo, 1, largo); m.visible = false; m.renderOrder = 4; auto.add(m)
   return (k, r, g, b) => { m.visible = k > .01; u.uK.value = k; u.uC.value.setRGB(r, g, b) }
 }

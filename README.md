@@ -162,6 +162,21 @@ traguardo. Presa l'ultima bandiera il nitro resta acceso fino all'arrivo.
   un altro veicolo, si usa `strumenti/esporta_auto.py` con Blender (istruzioni in
   testa al file) e poi si comprime il risultato con `gzip -9`.
 
+### Con la scelta del veicolo (`red-flag/garage/`)
+
+Stessa corsa, stesso codice, ma prima di partire si sceglie tra dieci veicoli della
+raccolta. L'indirizzo di prima resta com'era, sempre col KARST X4. Aggiungendo
+`#fendente`, `#onagro` e cosi' via si apre la pagina con quel veicolo gia' pronto;
+senza, torna l'ultimo usato. Si cambia anche dalla pausa e dal traguardo.
+
+- `js/veicoli.js`: elenco, testi e carattere di ognuno (velocita', presa, fuoristrada,
+  fango, ingombro, peso). Chi ha `peso` da 3 in su sbriciola i massi della frana.
+- `dati/<id>.bin.gz`: modelli da 1,1-1,5 MB, scaricati solo quando si scelgono. Si rifanno con
+  `strumenti/esporta_leggera.py`, che parte da `web/modello_tel.glb` del veicolo, piu' `gzip -9`.
+- `img/garage/<id>.webp`: profili tutti alla stessa scala.
+- `js/motore.js` viene dal visualizzatore dei Veicoli e `js/voce.worker.js` ne ricava i giri di
+  motore di V12, V8 e diesel. Le KARST, il Velite e il MAGLIO usano la voce a scoppi del gioco.
+
 Serve un server, anche locale (`python -m http.server`): aprendo il file a mano i
 moduli non partono. Prove con piloti automatici, compreso uno che schiva le
 bandiere: `node --test "red-flag/test/*.test.mjs"`.

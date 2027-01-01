@@ -81,3 +81,29 @@ h2 { font: italic 900 clamp(38px, 11.5vw, 82px)/.92 var(--stretto); letter-spaci
 #ferma svg { width: 28px; fill: var(--carta); filter: drop-shadow(0 1px 3px rgba(27,18,12,.6)); }
 #pausa { position: fixed; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 24px; background: rgba(27,18,12,.66); }
 #pausa .tasti { justify-content: center; }
+
+/* garage/, la pagina dove si sceglie il veicolo */
+.garage #inizio h1 { font-size: clamp(30px, 8.6vw, 44px); line-height: 1; }
+.garage #inizio h1 span { display: inline; }
+.garage #inizio { padding-top: 90px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+.garage #inizio .invito { margin: 4px 0 14px; font-size: 15px; opacity: .85; }
+.garage #gira { margin: 14px 0 0; font-size: 16px; }
+#scelta { width: 100%; }
+#nome { font-size: clamp(40px, 12vw, 76px); white-space: nowrap; }
+#inizio #tipo { margin: 6px 0 12px; min-height: 2.8em; max-width: 24em; }
+#pregi { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 420px; }
+#pregi span { display: block; font: 600 16px/1.3 var(--stretto); }
+#pregi i { display: block; height: 6px; margin-top: 4px; background: rgba(255,241,220,.22); }
+#pregi b { display: block; height: 100%; background: #ffb52e; transition: width .35s cubic-bezier(.2,.8,.3,1); }
+#fila { display: flex; align-items: flex-end; margin: 12px -28px 16px; }
+#fila > button { flex: none; width: 44px; height: 76px; padding: 0; background: none; }
+#fila svg { width: 24px; fill: none; stroke: var(--carta); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#parco { flex: 1; min-width: 0; position: relative; display: flex; align-items: flex-end; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x; scrollbar-width: none; }
+#parco::-webkit-scrollbar { display: none; }
+#parco button { flex: none; padding: 4px 8px 8px; background: none; border-bottom: 4px solid rgba(255,241,220,.2); opacity: .55; transition: opacity .2s, border-color .2s; touch-action: pan-x; }
+#parco button:hover { opacity: .85; }
+#parco button[aria-pressed=true] { opacity: 1; border-color: #ff3a26; }
+#parco button:focus-visible { outline-offset: -3px; }
+#parco img { display: block; zoom: .5; pointer-events: none; }
+@media (min-width: 760px) { .garage #inizio { padding-bottom: 40px; } .garage #scelta { max-width: 520px; } #fila { margin-left: -12px; margin-right: 0; } }
+@media (max-height: 480px) { .garage #inizio { padding-top: 10px; padding-bottom: 10px; } .garage #inizio h1 { font-size: 24px; } .garage #inizio .invito, .garage #gira { display: none; } #nome { font-size: 36px; } .garage #scelta { max-width: 440px; } #pregi { max-width: 320px; } #inizio #tipo { margin: 2px 0 6px; min-height: 0; font-size: 15px; } #fila { margin-top: 4px; margin-bottom: 8px; } .garage #inizio .grande { min-height: 48px; } .garage #barra { margin-top: 8px; } }

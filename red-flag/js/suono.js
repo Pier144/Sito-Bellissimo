@@ -3,7 +3,7 @@ import { nuovoCambio, cambia } from './cambio.js'
 import { lim } from './pista.js'
 import { creaMusica } from './musica.js'
 import { creaBrano, prendiBrano } from './brani.js'
-let C, U_, M, musica, sale, saleG, getto, cupo, ghiaia, vento, striscio, rumoreB, acceso = true, cambio = nuovoCambio(), ondeggia = 0
+let banco = null, intona = 1, forza = 1, fondo = 38.5, C, U_, M, musica, sale, saleG, getto, cupo, ghiaia, vento, striscio, rumoreB, acceso = true, cambio = nuovoCambio(), ondeggia = 0
 const nota = m => 440 * 2 ** ((m - 69) / 12)
 
 /** un giro di scoppi registrato a un certo regime: 8 cilindri un po' diversi tra loro, senza giunta */
@@ -17,6 +17,14 @@ function scoppi(regime, asprezza) {
   }
   let e = 0; for (let i = 0; i < n; i++) { d[i] = Math.tanh(d[i] * .62); e += d[i] * d[i] } const k = .26 / Math.sqrt(e / n); for (let i = 0; i < n; i++) d[i] *= k; return b
 }
+/** mette in moto uno strato: la registrazione del veicolo se c'e', altrimenti gli scoppi del KARST */
+function gira(q, i) { let b; if (banco) { const d = banco.strati[i]; b = C.createBuffer(1, d.length, banco.sr); b.copyToChannel(d, 0) } else b = q.b ??= scoppi(q.r, q.a); q.s?.stop(); q.s?.disconnect(); q.s = C.createBufferSource(); q.s.buffer = b; q.s.loop = true; q.s.connect(q.v); q.s.start() }
+let operaio, chiesta = 0
+/** voce del veicolo; max e' la velocita' col nitro, su cui si distendono le marce. Si puo' chiamare prima che l'audio parta */
+export function usaVoce({ nome, intona: k, volume = 1 }, max) {
+  const q = ++chiesta, metti = b => { if (q !== chiesta) return; const cambia = b !== banco; banco = b; intona = k; forza = volume; if (M && cambia) M.strati.forEach(gira) }; fondo = max; if (nome === 'karst') return metti(null)
+  try { operaio ??= new Worker(new URL('./voce.worker.js', import.meta.url), { type: 'module' }); operaio.onmessage = e => { if (e.data.n === chiesta) metti(e.data) }; operaio.onerror = () => {}; operaio.postMessage({ n: q, nome, regimi: [[1100, .45], [2700, .8], [5000, 1]] }) } catch { metti(null) }
+}
 /** costruisce il banco di suoni nel contesto dato (quello vero o uno di prova) */
 export function monta(ctx) {
   C = ctx; cambio = nuovoCambio(); U_ = C.createGain(); U_.gain.value = acceso ? .8 : 0; const k = C.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; U_.connect(k); k.connect(C.destination)
@@ -26,7 +34,7 @@ export function monta(ctx) {
   // tre registrazioni, dal minimo al fondo scala, che si passano il testimone
   const somma = C.createGain(), sat = C.createWaveShaper(), lp = C.createBiquadFilter(), petto = C.createBiquadFilter(), g = C.createGain(), curva = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = i / 512 - 1; curva[i] = Math.tanh(x * 2.1) / Math.tanh(2.1) } sat.curve = curva
   lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = .8; petto.type = 'peaking'; petto.frequency.value = 105; petto.Q.value = .8; petto.gain.value = 5; g.gain.value = 0; somma.connect(sat); sat.connect(lp); lp.connect(petto); const hp = C.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38; petto.connect(hp); hp.connect(g); g.connect(U_)
-  const strati = [[1100, .45], [2700, .8], [5000, 1.15]].map(([r, a]) => { const s = C.createBufferSource(), v = C.createGain(); s.buffer = scoppi(r, a); s.loop = true; v.gain.value = 0; s.connect(v); v.connect(somma); s.start(); return { s, v, r } })
+  const strati = [[1100, .45], [2700, .8], [5000, 1.15]].map(([r, a], i) => { const v = C.createGain(); v.gain.value = 0; v.connect(somma); const q = { v, r, a }; gira(q, i); return q })
   const sib = C.createOscillator(), sg = C.createGain(); sib.type = 'sine'; sg.gain.value = 0; sib.connect(sg); sg.connect(U_); sib.start(); M = { somma, lp, g, strati, sib, sg }
   sale = C.createOscillator(); saleG = C.createGain(); sale.type = 'triangle'; sale.frequency.value = 200; saleG.gain.value = 0; sale.connect(saleG); saleG.connect(U_); sale.start(); monta_musica()
 }
@@ -39,10 +47,10 @@ export function avvia() { if (C) { C.resume(); cambio = nuovoCambio(); return } 
 
 /** a ogni fotogramma; restituisce +1/-1 quando cambia marcia */
 export function guida(v, acc, fuori, deriva, attivo, dt = 1 / 60, salita = 0, aria = false) {
-  if (!C) return 0; const t = C.currentTime, k = v / 28, p = (a, x, c = .05) => a.setTargetAtTime(x, t, c), scivola = aria ? 0 : Math.max(0, Math.abs(deriva) - 1), e = attivo && dt > 0 ? cambia(cambio, v, acc + lim(salita * 32, -1.4, 2.2), Math.min(1.6, scivola * .5 + fuori * .5 + (aria ? 1.3 : 0)), dt) : 0
+  if (!C) return 0; const t = C.currentTime, k = v / 28, p = (a, x, c = .05) => a.setTargetAtTime(x, t, c), scivola = aria ? 0 : Math.max(0, Math.abs(deriva) - 1), e = attivo && dt > 0 ? cambia(cambio, v * 38.5 / fondo, acc + lim(salita * 32, -1.4, 2.2), Math.min(1.6, scivola * .5 + fuori * .5 + (aria ? 1.3 : 0)), dt) : 0
   ondeggia += dt; const giri = cambio.giri * (1 + salita * .35 + .012 * Math.sin(ondeggia * 2.3) + .008 * Math.sin(ondeggia * 5.9) + fuori * k * .02 * Math.sin(ondeggia * 19)), car = cambio.carico, x = Math.log2(giri)
-  M.strati.forEach((s, i) => { const giu = i ? Math.log2(M.strati[i - 1].r) : -9, su = i < 2 ? Math.log2(M.strati[i + 1].r) : 99, q = Math.log2(s.r), w = x < q ? (x - giu) / (q - giu) : (su - x) / (su - q); p(s.s.playbackRate, giri / s.r, .02); p(s.v.gain, Math.sin(Math.min(1, Math.max(0, w)) * 1.5708), .04) })
-  p(M.lp.frequency, 380 + giri * .22 + car * car * 3000, .04); p(M.somma.gain, .7 + car * 1.3, .04); p(M.g.gain, attivo ? (.13 + .13 * car + giri / 6000 * .07) : 0, attivo ? .04 : .3); p(M.sib.frequency, 180 + cambio.giri * .27, .03); p(M.sg.gain, attivo ? .007 * car * car : 0)
+  M.strati.forEach((s, i) => { const giu = i ? Math.log2(M.strati[i - 1].r) : -9, su = i < 2 ? Math.log2(M.strati[i + 1].r) : 99, q = Math.log2(s.r), w = x < q ? (x - giu) / (q - giu) : (su - x) / (su - q); p(s.s.playbackRate, giri / s.r * intona, .02); p(s.v.gain, Math.sin(Math.min(1, Math.max(0, w)) * 1.5708), .04) })
+  p(M.lp.frequency, 380 + giri * .22 + car * car * 3000, .04); p(M.somma.gain, .7 + car * 1.3, .04); p(M.g.gain, attivo ? (.13 + .13 * car + giri / 6000 * .07) * forza : 0, attivo ? .04 : .3); p(M.sib.frequency, 180 + cambio.giri * .27, .03); p(M.sg.gain, attivo ? .007 * car * car : 0)
   p(ghiaia.r.frequency, 260 + 520 * k + 260 * fuori); p(ghiaia.g.gain, attivo && !aria ? Math.min(.4, k * (.10 + .22 * fuori)) : 0, .08); p(striscio.g.gain, attivo ? Math.min(.30, scivola * .085) : 0, .06); p(striscio.r.frequency, 900 + scivola * 160); p(vento.g.gain, attivo ? k * k * .035 : 0, .1)
   if (attivo && fuori * k > .15 && Math.random() < dt * 16 * fuori) sasso(); if (e) { schiocco(e > 0 ? .20 : .13, 0); if (e < 0) for (let i = 0; i < 3; i++) schiocco(.07 + Math.random() * .09, .06 + i * .07 + Math.random() * .05) } return e
 }

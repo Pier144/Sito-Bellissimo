@@ -23,7 +23,8 @@ function muovi(m, dt, f) {
 }
 /** un masso non ferma l'auto: la fa rimbalzare di lato e le toglie un po' di slancio */
 function urta(m, o, f, dt) {
-  if (!m.stato || m.r < .25 || m.y > o.y + 2.4 + m.r) return; const dx = o.x - m.x, dz = o.z - m.z, d = Math.hypot(dx, dz), R = m.r * .85 + 1.05; if (d >= R || d < 1e-3) return
+  if (!m.stato || m.r < .25 || m.y > o.y + 2.4 + m.r) return; const M = o.c, ca = Math.cos(o.a), sa = Math.sin(o.a), q = M.semi ? lim((m.x - o.x) * ca + (m.z - o.z) * sa, -M.semi, M.semi) : 0, dx = o.x + ca * q - m.x, dz = o.z + sa * q - m.z, d = Math.hypot(dx, dz), R = m.r * .85 + M.corpo; if (d >= R || d < 1e-3) return
+  if (M.peso >= 3) { f.eventi.push({ tipo: 'schiaccia', x: m.x, y: m.y, z: m.z, r: m.r }); m.r = .2; m.stato = 3; o.vx *= .97; o.vz *= .97; o.v *= .97; return }     // i mezzi pesanti ci passano sopra
   m.preme = (m.preme || 0) + dt; if (m.preme > .45) { m.r *= Math.exp(-dt * 3.2); if (Math.random() < dt * 14) f.eventi.push({ tipo: 'posa', x: m.x, y: m.y, z: m.z, r: m.r }) }     // chi ci resta contro lo sbriciola: nessuno rimane incastrato
   const c = Math.cos(o.a), s = Math.sin(o.a), l = Math.abs(-dx * s + dz * c) < .15 ? (o.lato > 0 ? -1 : 1) : Math.sign(-dx * s + dz * c), nx = mescola(dx / d, -s * l, .55), nz = mescola(dz / d, c * l, .55), n = Math.hypot(nx, nz) || 1, e = -(o.vx * nx + o.vz * nz) / n
   o.x += nx / n * (R - d) * 1.02; o.z += nz / n * (R - d) * 1.02; if (e > 0) { o.vx += nx / n * e * 1.12; o.vz += nz / n * e * 1.12; o.vx *= .93; o.vz *= .93; if (e > 1.5) f.eventi.push({ tipo: 'urto', x: (o.x + m.x) / 2, y: o.y + .8, z: (o.z + m.z) / 2, r: e }) } o.v = Math.max(0, o.vx * c + o.vz * s)
