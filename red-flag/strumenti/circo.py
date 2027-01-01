@@ -75,11 +75,10 @@ for k, (n, r, g) in enumerate(((17, 1.55, .62), (14, 1.25, .58))):
     for i in range(n): a = 2 * pi * i / n + k * .2; sfera('Criniera', c + v3(-.35 - .45 * (1 - k), r * sin(a), r * cos(a)), g, P, 7, 10)
 sfera('Sabbia', c, (1.15, 1.2, 1.15), P, 14, 20); sfera('Crema', c + v3(1.0, -.4, 0), (.5, .42, .62), P, 10, 16); sfera('Nero', c + v3(1.45, -.12, 0), (.16, .17, .26), P, 7, 10); tubo('Sabbia', [v3(-2.3, 1.0, 0), v3(-3.6, .9, .6), v3(-4.0, 2.1, .9)], [.2, .17, .15], 8, P); sfera('Criniera', v3(-4.05, 2.4, .95), .45, P, 8, 10)
 for s in (-1, 1): sfera('Bianco', c + v3(.95, .35, s * .42), .2, P, 8, 12); sfera('Nero', c + v3(1.1, .35, s * .42), .12, P, 7, 9)
-# ---------- sgabello (pezzo della torre, alto 6,8 e centrato), palla a spicchi di raggio 1, birillo ----------
+# ---------- sgabello (pezzo della torre, alto 6,8 e centrato) e palla a spicchi di raggio 1 ----------
 sgabello(v3(0, -3.4, 0), 3.5, 2.7, 6.75, 'sgabello')
 for i in range(6): a0, a1 = 2 * pi * i / 6, 2 * pi * (i + 1) / 6; metti(('Rosso', 'Bianco', 'Blu', 'Giallo', 'Verde', 'Bianco')[i], *griglia(lambda u, v: v3(sin(pi * v) * cos(a0 + (a1 - a0) * u), cos(pi * v), sin(pi * v) * sin(a0 + (a1 - a0) * u)), 5, 15), 'palla', 70)
 [tornio('Bianco', v3(0, 0, 0), (0, s, 0), [(.985, .2), (1.03, .16), (1.035, .01)], 16, 'palla') for s in (-1, 1)]
-tornio('Bianco', v3(0, -1.2, 0), (0, 1, 0), [(0, .01), (0, .26), (.35, .42), (.8, .50), (1.25, .38), (1.6, .2), (1.85, .18), (2.15, .27), (2.35, .2), (2.42, .01)], 20, 'birillo'); [tornio('Rosso', v3(0, -1.2, 0), (0, 1, 0), p, 20, 'birillo') for p in ([(.62, .487), (.98, .487)], [(1.62, .212), (1.84, .195)])]
 
 # ---------- giostra: tutto gira attorno all'asse; i cavalli sono un pezzo a parte e vanno su e giu' ----------
 P = 'giostra'; R = 15; tornio('Rosso', v3(0, 0, 0), (0, 1, 0), [(0, R * 1.05), (1.3, R * 1.05), (1.35, .01)], 60, P); tornio('Oro', v3(0, 0, 0), (0, 1, 0), [(1.0, R * 1.07), (1.45, R * 1.07), (1.46, R)], 60, P); tornio('Crema', v3(0, 0, 0), (0, 1, 0), [(1.3, 4.2), (13, 3.4)], 24, P)
@@ -125,11 +124,11 @@ for s in (-1, 1):
     c = v3(13.5, -.8, s * 11.6); anello('Blu', c, (0, 0, 1), 9.2, 1.0, P, 56, 12); tornio('Oro', c - v3(0, 0, s * 1.2), (0, 0, s), [(0, 1.9), (2.6, 1.7), (3.1, .9), (3.15, .01)], 24, P); [tubo('Giallo', [c, c + v3(8.8 * cos(a), 8.8 * sin(a), 0)], [.75, .5], 10, P) for a in np.arange(10) * pi / 5]; stella('Rosso', c + v3(0, 0, s * .8), (0, 0, s), 3.6, 1.5, .8, P)
 [tubo('Oro', [v3(13.5, -.8, s * 7.4), v3(13.5, -.8, s * 11)], 1.1, 16, P) for s in (-1, 1)]
 
-H = {}; scena = esporta(H, OUT, {'': 2.5, 'faccione': 7., 'cannonissimo': 5., 'palla': 1., 'birillo': .6, 'proiettile': .8, 'cavallo': 1., 'cabina': 1.5, 'panoramica': 2., 'giostra': 4., 'sgabello': 2.}, 64000)
+H = {}; scena = esporta(H, OUT, {'': 2.5, 'faccione': 7., 'cannonissimo': 5., 'palla': 1., 'proiettile': .8, 'cavallo': 1., 'cabina': 1.5, 'panoramica': 2., 'giostra': 4., 'sgabello': 2.}, 64000)
 # ---------- anteprima: un foglio con tutti i pezzi ----------
 from mathutils import Matrix
 S = bpy.context.scene; [bpy.data.objects.remove(o) for o in list(S.collection.all_objects)]; K = {}; Z = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1))); R_ = lambda a: Matrix.Rotation(a, 4, 'Y')
-DOVE = {'faccione': [(0, 0, 0, pi)], 'giocoliere': [(-12, 0, 42, 0)], 'braccioS': [(-12, 10.6, 39.6, 0)], 'braccioD': [(-12, 10.6, 44.4, 0)], 'elefante': [(0, 0, 62, .5)], 'foca': [(0, 0, 76, .5)], 'leone': [(0, 0, 86, .5)], 'sgabello': [(0, 3.4, 97, 0)], 'palla': [(6, 1, 104, 0)], 'birillo': [(6, 1.2, 108, 0)], 'giostra': [(-20, 0, 128, 0)], 'cavallo': [(-20 + 11 * cos(a), 5, 128 + 11 * sin(a), -a - pi / 2) for a in np.arange(8) * pi / 4], 'panoramica': [(-30, 30, 180, pi / 2)], 'cabina': [(-30, 30 + 26 * sin(a), 180 + 26 * cos(a), 0) for a in np.arange(12) * pi / 6], 'trapezio': [(0, 40, 112, .6)], 'cannone': [(6, 0, 52, .9)], 'cannonissimo': [(-20, 62, 112, .8)], 'proiettile': [(0, 20, 96, .7)]}
+DOVE = {'faccione': [(0, 0, 0, pi)], 'giocoliere': [(-12, 0, 42, 0)], 'braccioS': [(-12, 10.6, 39.6, 0)], 'braccioD': [(-12, 10.6, 44.4, 0)], 'elefante': [(0, 0, 62, .5)], 'foca': [(0, 0, 76, .5)], 'leone': [(0, 0, 86, .5)], 'sgabello': [(0, 3.4, 97, 0)], 'palla': [(6, 1, 104, 0)], 'giostra': [(-20, 0, 128, 0)], 'cavallo': [(-20 + 11 * cos(a), 5, 128 + 11 * sin(a), -a - pi / 2) for a in np.arange(8) * pi / 4], 'panoramica': [(-30, 30, 180, pi / 2)], 'cabina': [(-30, 30 + 26 * sin(a), 180 + 26 * cos(a), 0) for a in np.arange(12) * pi / 6], 'trapezio': [(0, 40, 112, .6)], 'cannone': [(6, 0, 52, .9)], 'cannonissimo': [(-20, 62, 112, .8)], 'proiettile': [(0, 20, 96, .7)]}
 for parte, mat, me in scena:
     if mat not in K: K[mat] = m = bpy.data.materials.new(mat); m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF'].inputs; d = MAT[mat]; p['Base Color'].default_value = (*[(x / 255) ** 2.2 for x in hexa(d[0])], 1); p['Roughness'].default_value = d[1]; p['Metallic'].default_value = d[2]
     me.materials.clear(); me.materials.append(K[mat])

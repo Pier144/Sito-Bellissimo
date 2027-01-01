@@ -3,7 +3,7 @@ import './circo.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 const { LUNGHEZZA, TRATTO: T, STRADA, RAMPE, RAMPA, CONCHE, CONCA, GOBBE, ZONA_FRANA, punto, quota, quotaA, sullaPista, conca, lim } = await import('../js/pista.js')
-const { nuoveScene, passoScene, SCENE, CANNONE, ELEFANTE, BUIO, quotaTiro } = await import('../js/scene.js'), { nuovaFrana, passoFrana } = await import('../js/frana.js'), { nuovaAuto, passo, nuoveBandiere, tocca, BANDIERE, FINALE } = await import('../js/guida.js'), { VEICOLI } = await import('../js/veicoli.js')
+const { nuoveScene, passoScene, CANNONE, BUIO, quotaTiro } = await import('../js/scene.js'), { nuovaFrana, passoFrana } = await import('../js/frana.js'), { nuovaAuto, passo, nuoveBandiere, tocca, BANDIERE, FINALE } = await import('../js/guida.js'), { VEICOLI } = await import('../js/veicoli.js')
 const DT = 1 / 60, verso = (o, l) => { const p = punto(o.s + 9 + o.v * .55, l), a = Math.atan2(p.z - o.z, p.x - o.x) - o.a; return lim(Math.atan2(Math.sin(a), Math.cos(a)) * 3.2, -1, 1) }
 const giri = s => Math.min(...RAMPE.map(r => Math.abs(r - s)))
 function giro(c, pilota) {
@@ -26,12 +26,12 @@ const caso = g => { let x = g * 9973, s = 0; const c = () => (x = Math.imul(x, 4
 for (const v of VEICOLI) test('nel circo ' + v.nome, t => {
   for (const [n, p] of Object.entries({ bene: o => verso(o, 0), nulla: () => 0, bordo: o => verso(o, 8), ...Object.fromEntries([1, 2, 3].map(g => ['caso' + g, caso(g)])) })) {
     const r = giro(v.c, p); if (n[0] !== 'c') t.diagnostic(`${n} ${r.t.toFixed(0)} s, punta ${(r.max * 3.6).toFixed(0)}, voli ${r.voli.map(q => q.t.toFixed(1) + 's/' + (q.m | 0) + 'm/' + q.d?.toFixed(0)).join(' ')}, urti ${r.urti}, palle ${r.massi}`)
-    for (const e of ['cannone carica', 'cannone botto', 'cannone arrivo', 'elefante inizio', 'elefante salto', 'buio spento', 'buio acceso']) assert.equal(r.ev[e], 1, n + ' ' + e); assert.equal(r.ev['cannone conta'], 3); assert.ok(r.ev['elefante birillo'] >= 5, 'birilli ' + r.ev['elefante birillo']); assert.ok(r.arriva, n + ' non arriva'); assert.equal(r.prese, 4, n); assert.ok(r.fermo < 3, n + ' fermo'); assert.ok(r.oltre < 1, `${n} oltre ${r.oltre}`); assert.ok(r.salto < 6, `${n} cambia piano, ${r.salto}`); if (n === 'bene') { assert.equal(r.voli.length, RAMPE.length); assert.ok(r.t > 100 && r.t < 185); for (const q of r.voli) assert.ok(q.t > .6 && q.t < 2.6 && q.d < q.w - 3, JSON.stringify(q)) }
+    for (const e of ['cannone carica', 'cannone botto', 'cannone arrivo', 'buio spento', 'buio acceso']) assert.equal(r.ev[e], 1, n + ' ' + e); assert.equal(r.ev['cannone conta'], 3); assert.ok(r.arriva, n + ' non arriva'); assert.equal(r.prese, 4, n); assert.ok(r.fermo < 3, n + ' fermo'); assert.ok(r.oltre < 1, `${n} oltre ${r.oltre}`); assert.ok(r.salto < 6, `${n} cambia piano, ${r.salto}`); if (n === 'bene') { assert.equal(r.voli.length, RAMPE.length); assert.ok(r.t > 100 && r.t < 185); for (const q of r.voli) assert.ok(q.t > .6 && q.t < 2.6 && q.d < q.w - 3, JSON.stringify(q)) }
   }
 })
 test('le scene hanno posto: cielo libero sopra, niente rampe, torte o bandiere in mezzo', t => {
   const sopra = (s, l, y) => { let m = 999; const p = punto(s, l); for (let i = 0; i < T.N; i++) if (T.Y[i] > y + 1 && Math.abs(i * T.h - s) > 60 && Math.hypot(T.X[i] - p.x, T.Z[i] - p.z) < T.W[i] + 6) m = Math.min(m, T.Y[i] - y); return m }
-  for (let s = CANNONE.canna; s < CANNONE.arrivo; s += 4) assert.ok(sopra(s, 0, quotaTiro(s)) > 9, `cannone a ${s}`); for (let s = ELEFANTE.da - 40; s < ELEFANTE.via + 20; s += 5) assert.ok(sopra(s, 0, punto(s).y) > 20, `elefante a ${s}`)
-  for (const [a, b] of [[CANNONE.da, CANNONE.arrivo + 30], [ELEFANTE.da, ELEFANTE.via], [BUIO.da, BUIO.a]]) { for (const r of RAMPE) assert.ok(r < a - 15 || r > b + 15, `rampa ${r} in ${a}`); BANDIERE.forEach(q => assert.ok(q.s < a || q.s > b, `bandiera a ${q.s}`)) }
-  t.diagnostic(`cima del volo a ${Math.max(...Array.from({ length: 40 }, (_, i) => quotaTiro(CANNONE.bocca + i * 3))).toFixed(0)} m, volo di ${CANNONE.arrivo - CANNONE.bocca} m`); assert.equal(SCENE.size, 3)
+  for (let s = CANNONE.canna; s < CANNONE.arrivo; s += 4) assert.ok(sopra(s, 0, quotaTiro(s)) > 9, `cannone a ${s}`)
+  for (const [a, b] of [[CANNONE.da, CANNONE.arrivo + 30], [BUIO.da, BUIO.a]]) { for (const r of RAMPE) assert.ok(r < a - 15 || r > b + 15, `rampa ${r} in ${a}`); BANDIERE.forEach(q => assert.ok(q.s < a || q.s > b, `bandiera a ${q.s}`)) }
+  t.diagnostic(`cima del volo a ${Math.max(...Array.from({ length: 40 }, (_, i) => quotaTiro(CANNONE.bocca + i * 3))).toFixed(0)} m, volo di ${CANNONE.arrivo - CANNONE.bocca} m`)
 })

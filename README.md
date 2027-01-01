@@ -194,11 +194,8 @@ del garage: cambia solo la mappa dei moduli, che mette `js/circo/` al posto di `
   `js/circo/crollo.js`: le palle giganti dei giocolieri.
 - `dati/circo.bin.gz` nasce da `strumenti/circo.py` (faccione, giocolieri, animali, giostra, ruota panoramica).
   `strumenti/forme.py` ha le forme in comune con `clown.py`.
-- Tre scene speciali, ognuna in un suo tratto: il cannone che spara l'auto, l'elefante sulla palla che la insegue e
-  il buio in sala. `js/circo/scene.js` ha la logica (si prova con node), `js/circo/teatro.js` camere, luci e suoni.
-  `?scena=cannone,buio` sceglie quali montare, senza niente ci sono tutte. Con `?scena=cannone&prova=1` si parte poco
-  prima e ci si ferma poco dopo. `circo/prova/` e' la pagina per provarle e votarle; i voti restano nel telefono e si
-  mandano in chat. Nel canyon `js/scene.js` e' un segnaposto vuoto.
+- Due scene speciali, il cannone che spara l'auto e il buio in sala. `js/circo/scene.js` ha la logica (si prova
+  con node), `js/circo/teatro.js` camere, luci e suoni. Nel canyon `js/scene.js` e' un segnaposto vuoto.
 - La musica e' `gran_circo`. Divisa in strati suonava male, quindi `strumenti/prepara_intero.py` la tiene intera,
   la equalizza e a ogni bandiera aggiunge percussioni; la chiusura la ricava `prepara_finale.py`.
 - `MAPPA` in ogni `pista.js` dice al gioco brano, scritte e suoni; `LUCE` e `TINTA` in ogni `mondo.js` luci e colori.

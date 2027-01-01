@@ -9,7 +9,7 @@ import { MAPPA, TRATTO, LUNGHEZZA, punto, quota, lim, liscio, mescola } from './
 import { nuovaFrana, passoFrana, FRANA } from './frana.js'
 import { crollo, nuvolone } from './crollo.js'
 import * as suono from './suono.js'
-import { nuoveScene, passoScene, creaTeatro, TRATTI } from './scene.js'
+import { nuoveScene, passoScene, creaTeatro } from './scene.js'
 
 const $ = s => document.querySelector(s), corpo = document.body, tocco = matchMedia('(pointer: coarse)').matches, ricco = !tocco, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches
 const R = new T.WebGLRenderer({ canvas: $('#tela'), antialias: true, powerPreference: 'high-performance' }); R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.06; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap
@@ -66,14 +66,14 @@ function cruscotto() { const k = o.finale ? 1 : o.turbo > 0 ? Math.min(1, o.turb
 // ---------- svolgimento ----------
 function azzera() {
   o = nuovaAuto(-16, mio.c); bandiere = nuoveBandiere(); frana = nuovaFrana(); atti = nuoveScene(); teatro?.daccapo(); spettacolo(0); prese = 0; tempo = 0; lento = 1; spinta = 0; regia = 0; nitro = 0; bagnato = 0; infangata = UA.fango.value = 0; immerso = false; vb.y = o.y; UA.polvere.value = .25; comando.via = false
-  document.querySelectorAll('#prese li').forEach(l => l.classList.remove('presa')); tetto.forEach(t => t.visible = false); piste.forEach(p => { p.g.visible = p.col.visible = p.an.visible = true; p.volo = 0; p.su.scale.setScalar(1); p.su.rotation.set(0, 0, 0) }); consiglio = 0; detto(''); if (PROVA && A) preparaProva()
+  document.querySelectorAll('#prese li').forEach(l => l.classList.remove('presa')); tetto.forEach(t => t.visible = false); piste.forEach(p => { p.g.visible = p.col.visible = p.an.visible = true; p.volo = 0; p.su.scale.setScalar(1); p.su.rotation.set(0, 0, 0) }); consiglio = 0; detto('');
 }
 const detto = t => { const d = $('#detto'); if (d.textContent !== t) d.textContent = t; d.classList.toggle('su', !!t) }
 const dorme = ms => new Promise(f => setTimeout(f, ms))
 async function parti() {
   if (fase === 'conto' || fase === 'corsa' || $('#via').disabled) return; intero(); suono.avvia(); suono.fermaMusica(); azzera(); fase = 'conto'; $('#ferma').disabled = true; $('#fine').hidden = true; $('#inizio').classList.add('via'); corpo.classList.add('corsa'); scena3d(0, true)
   for (const t of ['3', '2', '1']) { $('#conto').innerHTML = `<span>${t}</span>`; suono.conto(false); await dorme(800) }
-  $('#conto').innerHTML = '<span>Via!</span>'; suono.conto(true); fase = 'corsa'; $('#ferma').disabled = false; comando.via = true; if (PROVA) { o.v = 20; o.vx = Math.cos(o.a) * 20; o.vz = Math.sin(o.a) * 20 } suono.suonaMusica(); setTimeout(() => $('#conto').textContent = '', 900)
+  $('#conto').innerHTML = '<span>Via!</span>'; suono.conto(true); fase = 'corsa'; $('#ferma').disabled = false; comando.via = true; suono.suonaMusica(); setTimeout(() => $('#conto').textContent = '', 900)
 }
 function prendi(i) {
   const b = bandiere[i]; prese++; piste[i].volo = U.tempo.value; piste[i].col.visible = piste[i].an.visible = false; suono.strumenti(prese); $('#prese').children[prese - 1].classList.add('presa')
@@ -91,14 +91,6 @@ function arrivo() {
   dopo(ultimo_, () => { ola(1.2, 4); $('#fine').hidden = false; $('#diploma').focus({ preventScroll: true }); P.scoppio(o.x, o.y + 3.5, o.z, 150, 8, o.vx * .6, o.vz * .6); cs.trema = .4 })     // tutto insieme sull'ultimo colpo della band
   dopo(ultimo_ + 4600, () => suono.festa())
 }
-
-// ---------- prova di una scena sola: ?scena=cannone&prova=1 parte poco prima e si ferma poco dopo ----------
-const PROVA = (() => { const q = new URLSearchParams(location.search), s = (q.get('scena') ?? '').split(',')[0]; return q.get('prova') && TRATTI[s] ? s : null })()
-function preparaProva() {
-  o = nuovaAuto(TRATTI[PROVA][0], mio.c); vb.y = o.y; cs.a = o.a; let n = 0
-  bandiere.forEach((b, i) => { if (b.s > o.prog) return; b.presa = true; piste[i].g.visible = false; if (tetto[i]) { tetto[i].visible = true; tetto[i].userData.nata = -9 } $('#prese').children[n++].classList.add('presa') }); prese = n
-}
-function finita() { fermo = true; suono.fermaMusica(); suono.pausa(true); corpo.classList.remove('corsa'); $('#ferma').disabled = true; $('#provata').hidden = false; $('#rivedi').focus({ preventScroll: true }) }
 
 // ---------- frana, o giocolieri nel circo ----------
 let inScena = 0
@@ -230,7 +222,7 @@ let lenti = 0, conta = 0, ruggito = 1
 function giro(ora) {
   requestAnimationFrame(giro); if (document.hidden || fermo) { ultimo = ora; return } const vero = Math.min(.05, (ora - ultimo) / 1000 || 0), gr = ora - ultimo; ultimo = ora
   if (gr < 200) { conta++; if (gr > 25) lenti++; if (conta >= 90) { if (lenti > 45 && densita > .75) { densita = Math.max(.75, densita * .84); cali++; misura() } else if (!lenti && densita < PIENA && cali < 4) { densita = Math.min(PIENA, densita * 1.12); misura() } conta = lenti = 0 } }     // se il telefono arranca si abbassa la risoluzione, e risale se era solo un momento
-  if (U.tempo.value > attimo) lento += (1 - lento) * Math.min(1, vero * 2.2); const dt = vero * lento; leggiComandi(); if (fase !== 'attesa') simula(dt); scena3d(dt); if (fase === 'corsa') cruscotto(); suono.carica(fase === 'corsa' ? o.carica : 0); ruggito += ((o.finale ? .55 : 1) - ruggito) * Math.min(1, dt * .8); suono.nitro(fase === 'corsa' ? nitro * ruggito : 0); suono.ovatta(fase === 'corsa' ? Math.min(lento, teatro?.ovatta ?? 1) : 1); if (suono.guida(o.v, o.acc + (o.turbo > 0 ? 4 : 0), o.fuori, o.deriva, fase === 'corsa' || fase === 'conto' || (fase === 'fine' && o.v > .5), dt, vb.bec, o.aria)) vb.vb -= .35; R.render(S, cam); if (fase === 'corsa') teatro?.specchio(R, S, atti, o, vb.y, U.tempo.value, mio.vista); if (PROVA && fase === 'corsa' && o.prog > TRATTI[PROVA][1]) finita()
+  if (U.tempo.value > attimo) lento += (1 - lento) * Math.min(1, vero * 2.2); const dt = vero * lento; leggiComandi(); if (fase !== 'attesa') simula(dt); scena3d(dt); if (fase === 'corsa') cruscotto(); suono.carica(fase === 'corsa' ? o.carica : 0); ruggito += ((o.finale ? .55 : 1) - ruggito) * Math.min(1, dt * .8); suono.nitro(fase === 'corsa' ? nitro * ruggito : 0); suono.ovatta(fase === 'corsa' ? Math.min(lento, teatro?.ovatta ?? 1) : 1); if (suono.guida(o.v, o.acc + (o.turbo > 0 ? 4 : 0), o.fuori, o.deriva, fase === 'corsa' || fase === 'conto' || (fase === 'fine' && o.v > .5), dt, vb.bec, o.aria)) vb.vb -= .35; R.render(S, cam);
 }
 document.addEventListener('visibilitychange', () => { pausa(true); suono.pausa(document.hidden || fermo) })
 
@@ -288,17 +280,17 @@ if (GARAGE) {
 
 // ---------- avvio ----------
 suono.usaBrano(MAPPA.brano)
-$('#via').addEventListener('click', parti); $('#ferma').addEventListener('click', () => pausa(true)); $('#rivedi')?.addEventListener('click', () => { $('#provata').hidden = true; fermo = false; suono.pausa(false); fase = 'attesa'; parti() }); $('#riprendi').addEventListener('click', () => { intero(); pausa(false) }); $('#daccapo').addEventListener('click', () => { pausa(false); fase = 'attesa'; parti() }); $('#ancora').addEventListener('click', parti); $('#diploma').addEventListener('click', diploma)
+$('#via').addEventListener('click', parti); $('#ferma').addEventListener('click', () => pausa(true)); $('#riprendi').addEventListener('click', () => { intero(); pausa(false) }); $('#daccapo').addEventListener('click', () => { pausa(false); fase = 'attesa'; parti() }); $('#ancora').addEventListener('click', parti); $('#diploma').addEventListener('click', diploma)
 $('#audio').addEventListener('click', e => { const b = e.currentTarget, m = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', m); b.setAttribute('aria-label', m ? 'Riattiva il suono' : 'Togli il suono'); suono.muto(m); b.blur() })
 const sfondo = cielo(), barra = $('#barra i'), parte = { m: 0, a: 0 }, segna = () => { barra.style.width = (parte.m * 60 + parte.a * 40) + '%' }
 try {
   misura(); const ES = new T.Scene(), c2 = cielo(); c2.material.toneMapped = false; ES.add(c2); const suolo = new T.Mesh(new T.CircleGeometry(9, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: LUCE.suolo[0] })); suolo.position.y = -.6; ES.add(suolo); const pm = new T.PMREMGenerator(R), G0 = new T.Color(LUCE.suolo[0]), G1 = new T.Color(LUCE.suolo[1]); for (const k of [0, .25, .5, .75, 1]) { tramonta(k); suolo.material.color.lerpColors(G0, G1, k); ambienti.push(pm.fromScene(ES, .015, .1, 50, { size: 128 }).texture) } ora(0); S.add(sfondo)
   const auto = prepara(mio, v => { parte.a = v; segna() })
   mondo = await costruisci(S, async v => { parte.m = v; segna(); await new Promise(f => setTimeout(f)) }, ricco); inPista(mio, await auto); parte.a = 1
-  piste = bandiere.map((_, i) => { const p = bandieraPista(i); S.add(p.g); return p }); P = new Particelle(S, ricco ? 1500 : 700); aria = granelli(S, ricco ? 520 : 260); urtoOnda = onda(S); massi = crollo(S, mondo.sole, ricco, mondo); teatro = creaTeatro({ S, mondo, P, suono, ricco, calmo, detto, ola, spettacolo, conto: t => $('#conto').innerHTML = t ? `<span>${t}</span>` : '', regia: d => regia = U.tempo.value + d, lento: (v, d) => { lento = v; attimo = U.tempo.value + d }, trema: v => cs.trema = Math.max(cs.trema, v), vibra: m => navigator.vibrate?.(m) })
+  piste = bandiere.map((_, i) => { const p = bandieraPista(i); S.add(p.g); return p }); P = new Particelle(S, ricco ? 1500 : 700); aria = granelli(S, ricco ? 520 : 260); urtoOnda = onda(S); massi = crollo(S, mondo.sole, ricco, mondo); teatro = creaTeatro({ S, mondo, P, suono, ricco, calmo, detto, ola, spettacolo, conto: t => $('#conto').innerHTML = t ? `<span>${t}</span>` : '', lento: (v, d) => { lento = v; attimo = U.tempo.value + d }, trema: v => cs.trema = Math.max(cs.trema, v), vibra: m => navigator.vibrate?.(m) })
   vortici = MAPPA.vortici.map(([s, l]) => { const p = punto(s, l); return mulinello(S, p.x, p.z, P.uH, ricco ? 260 : 140) })
   misura(); scena3d(0, true); tetto.forEach(t => t.visible = true); R.compile(S, cam); R.render(S, cam); tetto.forEach(t => t.visible = false)
-  corpo.classList.remove('attesa'); corpo.classList.add('pronto'); parte.m = 1; segna(); via('Parti', true); if (GARAGE) scheda(mio); if (PROVA) { azzera(); scena3d(0, true) } requestAnimationFrame(giro)
+  corpo.classList.remove('attesa'); corpo.classList.add('pronto'); parte.m = 1; segna(); via('Parti', true); if (GARAGE) scheda(mio); requestAnimationFrame(giro)
 } catch (e) { $('#via').textContent = MAPPA.chiuso; $('#aiuto').textContent = 'Prova a ricaricare la pagina, magari da un browser più recente.'; $('#barra').hidden = true; window.rallyErrore = e }
 
 // appiglio per le prove: fa avanzare il gioco senza aspettare lo schermo
