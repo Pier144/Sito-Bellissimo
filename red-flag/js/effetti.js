@@ -1,6 +1,6 @@
 // Bandiere, polvere e coriandoli.
 import * as T from 'three'
-import { U, NEBBIA } from './mondo.js'
+import { U, NEBBIA, TINTA } from './mondo.js'
 import { quota } from './pista.js'
 
 const ROSSO = '#d3160c'
@@ -66,14 +66,14 @@ export class Particelle {
     for (const a of ['position', 'colore', 'dati']) this.g.attributes[a].needsUpdate = true
   }
   scoppio(x, y, z, n, forza, vx = 0, vz = 0, C = [[.75, .02, .01], [.95, .08, .03], [1, .82, .62], [.9, .45, .08]]) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, e = Math.random(), f = forza * (.4 + .6 * Math.random()), c = C[Math.random() * (Math.random() < .6 ? 2 : 4) | 0]; this.nasce(x, y, z, vx + Math.cos(a) * f * (1 - e * .4), f * (.5 + e), vz + Math.sin(a) * f * (1 - e * .4), ...c, 1, .16 + Math.random() * .12, 1.6 + Math.random() * 1.6, 0, 1, 7) } }
-  polvere(x, y, z, vx, vz, l, a, dim) { this.nasce(x + (Math.random() - .5) * .5, y + .15, z + (Math.random() - .5) * .5, vx + (Math.random() - .5) * 2.4, .6 + Math.random() * 1.5, vz + (Math.random() - .5) * 2.4, .84 * l, .62 * l, .43 * l, a, dim, 1.0 + Math.random() * 1.3, 3.1) }
-  sassi(x, y, z, vx, vz, n, l, su = 3.4) { for (let i = 0; i < n; i++) { const b = l * (.6 + Math.random() * .6); this.nasce(x, y + .1, z, vx + (Math.random() - .5) * 4, su * (.4 + Math.random()), vz + (Math.random() - .5) * 4, .34 * b, .21 * b, .13 * b, 1, .05 + Math.random() * .09, .7 + Math.random() * .7, 0, 2, 11, y + .03) } }
+  polvere(x, y, z, vx, vz, l, a, dim) { this.nasce(x + (Math.random() - .5) * .5, y + .15, z + (Math.random() - .5) * .5, vx + (Math.random() - .5) * 2.4, .6 + Math.random() * 1.5, vz + (Math.random() - .5) * 2.4, TINTA.polvere[0] * l, TINTA.polvere[1] * l, TINTA.polvere[2] * l, a, dim, 1.0 + Math.random() * 1.3, 3.1) }
+  sassi(x, y, z, vx, vz, n, l, su = 3.4) { for (let i = 0; i < n; i++) { const b = l * (.6 + Math.random() * .6); this.nasce(x, y + .1, z, vx + (Math.random() - .5) * 4, su * (.4 + Math.random()), vz + (Math.random() - .5) * 4, TINTA.sassi[0] * b, TINTA.sassi[1] * b, TINTA.sassi[2] * b, 1, .05 + Math.random() * .09, .7 + Math.random() * .7, 0, 2, 11, y + .03) } }
   /** sbuffo di fuoco del nitro, dal giallo al rosso mentre si spegne */
   fiamma(x, y, z, vx, vy, vz, dim, vita, forza = 1) { this.nasce(x, y, z, vx, vy, vz, forza, 0, 0, 1, dim, vita, dim * 1.6, 4, -1.6) }
   /** nebbia di fango attorno agli schizzi */
-  spruzzo(x, y, z, vx, vy, vz, dim, l) { this.nasce(x, y, z, vx, vy, vz, .17 * l, .098 * l, .052 * l, .62, dim, .38 + Math.random() * .35, 2.6, 0, 6) }
+  spruzzo(x, y, z, vx, vy, vz, dim, l) { this.nasce(x, y, z, vx, vy, vz, TINTA.spruzzo[0] * l, TINTA.spruzzo[1] * l, TINTA.spruzzo[2] * l, .62, dim, .38 + Math.random() * .35, 2.6, 0, 6) }
   /** grumi di fango che volano e ricadono */
-  fango(x, y, z, vx, vy, vz, dim, l) { const b = l * (.75 + Math.random() * .5); this.nasce(x, y, z, vx, vy, vz, .085 * b, .046 * b, .023 * b, 1, dim, .55 + Math.random() * .6, dim * .5, 5, 13, y - .35) }
+  fango(x, y, z, vx, vy, vz, dim, l) { const b = l * (.75 + Math.random() * .5); this.nasce(x, y, z, vx, vy, vz, TINTA.fango[0] * b, TINTA.fango[1] * b, TINTA.fango[2] * b, 1, dim, .55 + Math.random() * .6, dim * .5, 5, 13, y - .35) }
   /** scintille della carica: gialle, poi rosse quando e' piena */
   brace(x, y, z, vx, vy, vz, piena, dim, vita) { this.nasce(x, y, z, vx, vy, vz, 1, piena > .8 ? .12 : .62 - piena * .3, piena > .8 ? .04 : .10, 1, dim, vita, 0, 3, 5, y - .4) }
   scintille(x, y, z, vx, vz, n) { for (let i = 0; i < n; i++) this.nasce(x, y, z, vx + (Math.random() - .5) * 9, 1 + Math.random() * 5, vz + (Math.random() - .5) * 9, 1, .45 + Math.random() * .35, .12, 1, .10 + Math.random() * .12, .3 + Math.random() * .5, 0, 3, 9, y - .5) }

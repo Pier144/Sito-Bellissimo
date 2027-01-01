@@ -25,10 +25,12 @@ cb = np.stack([media(chroma, a, a + beat, fc) for a in tb]); cb /= np.linalg.nor
 uno = int(np.argmax([cambio[k::4].mean() / (cambio.mean() + 1e-9) + .5 * kb[k::4].mean() / (kb.mean() + 1e-9) for k in range(4)]))
 # --- giro migliore: 16, 24 o 32 battute, il cui seguito somiglia all'inizio
 mel = np.stack([A[a:b].mean(0) for a, b in zip([1, 3, 6, 11, 20, 36, 64, 110, 180, 280], [3, 6, 11, 20, 36, 64, 110, 180, 280, 420])]); fb = np.stack([np.r_[media(mel, a, a + beat / 2, fps), media(mel, a + beat / 2, a + beat, fps)] for a in tb]); fb = (fb - fb.mean(0)) / (fb.std(0) + 1e-9); best = None; barre = (B - uno) // 4
+vb = np.array([np.sqrt((mono[int(t_ * SR):int((t_ + beat) * SR)] ** 2).mean()) for t_ in tb])
 for lun in (16, 24, 32):
     for s in range(2, barre - lun - 1):
         a, b = uno + 4 * s, uno + 4 * (s + lun)
         if b + 4 > B: continue
+        if vb[a:b + 1].min() < .22 * np.median(vb): continue          # niente pause della band dentro il giro
         q = np.mean([(cb[a + k] * cb[b + k]).sum() - .12 * np.abs(fb[a + k] - fb[b + k]).mean() for k in range(-4, 4)]); e = np.sqrt((mono[int(tb[a] * SR):int(tb[b] * SR)] ** 2).reshape(-1)[:(int((tb[b] - tb[a]) * SR) // SR) * SR].reshape(-1, SR).mean(1)); q += {16: 0, 24: .02, 32: .05}[lun] - .35 * e.std() / e.mean()
         if best is None or q > best[0]: best = (q, s, lun)
 q, s, lun = best; ini, dur = tb[uno + 4 * s] - .004, lun * 4 * beat; i0, n0 = int(ini * SR), int(round(dur * SR))

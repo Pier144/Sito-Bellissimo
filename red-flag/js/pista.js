@@ -112,3 +112,8 @@ export function quota(x, z, r) {
   t = mescola(liscio(0, 1, t), cengia, .86 * A); return mescola(base, altopiano(x, z) + A * (crepa - .5) * 2.4 * liscio(0, .4, t), Math.min(1, t))
 }
 export const TRATTO = T
+/** quota della strada in un punto detto lungo la pista */
+export const quotaA = (s, lato = 0) => { const p = punto(s, lato); return quota(p.x, p.z) }
+/** quello che distingue questa mappa nel gioco */
+export const MAPPA = { id: 'canyon', frana: 'Frana!', chiuso: 'Il canyon non si è aperto', brano: 'deserto_b', vortici: [[190, -64], [2960, 72], [4130, -66]] }
+export const ZONA_FRANA = { da: 2340, a: 2690, pilastro: 2655 }

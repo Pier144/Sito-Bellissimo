@@ -1,7 +1,7 @@
 // La frana tra le montagne: massi che cadono dalle pareti, un pilastro che crolla sopra la strada. Pura, si prova con node.
 // Tutto e' legato al tempo che manca all'auto per arrivare, cosi' si passa sempre per un soffio.
-import { punto, quota, rumore, LUNGHEZZA, lim, liscio, mescola } from './pista.js'
-export const FRANA = { da: 2340, a: 2690, pilastro: 2655 }, SCHEGGE = 26, PEZZI = 5, ALTO = 34
+import { punto, quota, quotaA, ZONA_FRANA, lim, liscio, mescola } from './pista.js'
+export const FRANA = ZONA_FRANA, SCHEGGE = 26, PEZZI = 5, ALTO = 34
 let seme; const caso = () => (seme = Math.imul(seme, 48271) & 0x7fffffff) / 0x7fffffff, tra = (a, b) => a + (b - a) * caso()
 
 // i massi che restano sulla strada: distanza dall'inizio, lato di arrivo, raggio
@@ -24,7 +24,7 @@ function muovi(m, dt, f) {
 /** un masso non ferma l'auto: la fa rimbalzare di lato e le toglie un po' di slancio */
 function urta(m, o, f, dt) {
   if (!m.stato || m.r < .25 || m.y > o.y + 2.4 + m.r) return; const M = o.c, ca = Math.cos(o.a), sa = Math.sin(o.a), q = M.semi ? lim((m.x - o.x) * ca + (m.z - o.z) * sa, -M.semi, M.semi) : 0, dx = o.x + ca * q - m.x, dz = o.z + sa * q - m.z, d = Math.hypot(dx, dz), R = m.r * .85 + M.corpo; if (d >= R || d < 1e-3) return
-  if (M.peso >= 3) { f.eventi.push({ tipo: 'schiaccia', x: m.x, y: m.y, z: m.z, r: m.r }); m.r = .2; m.stato = 3; o.vx *= .97; o.vz *= .97; o.v *= .97; return }     // i mezzi pesanti ci passano sopra
+  if (M.peso >= 3 || m.preme > FRANA.scoppia) { f.eventi.push({ tipo: 'schiaccia', x: m.x, y: m.y, z: m.z, r: m.r }); m.r = .2; m.stato = 3; o.vx *= .97; o.vz *= .97; o.v *= .97; return }     // i mezzi pesanti ci passano sopra; nel circo le palle scoppiano anche a chi ci resta contro
   m.preme = (m.preme || 0) + dt; if (m.preme > .45) { m.r *= Math.exp(-dt * 3.2); if (Math.random() < dt * 14) f.eventi.push({ tipo: 'posa', x: m.x, y: m.y, z: m.z, r: m.r }) }     // chi ci resta contro lo sbriciola: nessuno rimane incastrato
   const c = Math.cos(o.a), s = Math.sin(o.a), l = Math.abs(-dx * s + dz * c) < .15 ? (o.lato > 0 ? -1 : 1) : Math.sign(-dx * s + dz * c), nx = mescola(dx / d, -s * l, .55), nz = mescola(dz / d, c * l, .55), n = Math.hypot(nx, nz) || 1, e = -(o.vx * nx + o.vz * nz) / n
   o.x += nx / n * (R - d) * 1.02; o.z += nz / n * (R - d) * 1.02; if (e > 0) { o.vx += nx / n * e * 1.12; o.vz += nz / n * e * 1.12; o.vx *= .93; o.vz *= .93; if (e > 1.5) f.eventi.push({ tipo: 'urto', x: (o.x + m.x) / 2, y: o.y + .8, z: (o.z + m.z) / 2, r: e }) } o.v = Math.max(0, o.vx * c + o.vz * s)
@@ -49,4 +49,4 @@ export function passoFrana(f, o, dt) {
   if (o.prog > FRANA.a + 60) { f.attiva = false; f.finita = true; f.eventi.push({ tipo: 'fine' }) } return f
 }
 // il pilastro sta sul bordo sinistro e la punta arriva sulla parete destra
-export const PIEDE = (() => { const p = punto(FRANA.pilastro), l = -(p.w - 1.2), q = punto(FRANA.pilastro, l); return { x: q.x, z: q.z, y: quota(q.x, q.z) - 1, a: p.a, lato: l } })(), ARRIVO = Math.asin(Math.min(.96, (Math.abs(PIEDE.lato) * 2 - 1.5) / ALTO))
+export const PIEDE = (() => { const p = punto(FRANA.pilastro), l = -(p.w - 1.2), q = punto(FRANA.pilastro, l); return { x: q.x, z: q.z, y: quotaA(FRANA.pilastro, l) - 1, a: p.a, lato: l } })(), ARRIVO = Math.asin(Math.min(.96, (Math.abs(PIEDE.lato) * 2 - 1.5) / ALTO))

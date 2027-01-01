@@ -107,3 +107,12 @@ h2 { font: italic 900 clamp(38px, 11.5vw, 82px)/.92 var(--stretto); letter-spaci
 #parco img { display: block; zoom: .5; pointer-events: none; }
 @media (min-width: 760px) { .garage #inizio { padding-bottom: 40px; } .garage #scelta { max-width: 520px; } #fila { margin-left: -12px; margin-right: 0; } }
 @media (max-height: 480px) { .garage #inizio { padding-top: 10px; padding-bottom: 10px; } .garage #inizio h1 { font-size: 24px; } .garage #inizio .invito, .garage #gira { display: none; } #nome { font-size: 36px; } .garage #scelta { max-width: 440px; } #pregi { max-width: 320px; } #inizio #tipo { margin: 2px 0 6px; min-height: 0; font-size: 15px; } #fila { margin-top: 4px; margin-bottom: 8px; } .garage #inizio .grande { min-height: 48px; } .garage #barra { margin-top: 8px; } }
+#mappe { display: flex; gap: 22px; margin: 10px 0 4px; }
+#mappe a { padding: 9px 0 6px; color: inherit; font: 700 20px/1 var(--stretto); text-decoration: none; opacity: .7; border-bottom: 4px solid transparent; }
+#mappe a:hover { opacity: 1; }
+#mappe a[aria-current] { opacity: 1; border-color: #ff3a26; }
+@media (max-height: 480px) { #mappe { margin: 2px 0 0; } #mappe a { font-size: 17px; padding: 4px 0; } }
+.circo, .circo #tela { background: #6b2a2a; }
+.circo #schizzi i { background: radial-gradient(circle at 38% 32%, #fffaf2, #ffe3dc 50%, #f4b9c0 88%); }
+.circo h1 span { color: #ffcf45; }
+@media (max-width: 759px) { .circo #inizio { background: linear-gradient(transparent, rgba(40,10,14,.72) 26%, rgba(27,10,14,.92)); } }

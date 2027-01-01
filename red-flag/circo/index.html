@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>🎪 Red Flag Rally, il gran circo</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#7d2b2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Red Flag Rally">
+<link rel="stylesheet" href="stile.css?v=4">
+<!-- v va alzato a ogni pubblicazione, qui e nell'altra pagina: cosi' il browser non mescola file vecchi e nuovi -->
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js",
+  "./js/auto.js": "./js/auto.js?v=4", "./js/brani.js": "./js/brani.js?v=4", "./js/cambio.js": "./js/cambio.js?v=4", "./js/crollo.js": "./js/circo/crollo.js?v=4", "./js/circo/crollo.js": "./js/circo/crollo.js?v=4",
+  "./js/effetti.js": "./js/effetti.js?v=4", "./js/frana.js": "./js/frana.js?v=4", "./js/guida.js": "./js/guida.js?v=4", "./js/mondo.js": "./js/circo/mondo.js?v=4", "./js/circo/mondo.js": "./js/circo/mondo.js?v=4",
+  "./js/musica.js": "./js/musica.js?v=4", "./js/pista.js": "./js/circo/pista.js?v=4", "./js/circo/pista.js": "./js/circo/pista.js?v=4", "./js/suono.js": "./js/suono.js?v=4", "./js/veicoli.js": "./js/veicoli.js?v=4" } }</script>
+</head>
+<body class="attesa garage circo">
+<canvas id="tela" aria-label="Il gioco"></canvas>
+
+<div id="schizzi" aria-hidden="true"></div>
+<div id="cruscotto" aria-hidden="true">
+  <ul id="prese"></ul>
+  <svg id="mappa" viewBox="0 0 100 100"></svg>
+  <div id="carica"><i></i></div>
+  <p id="velocita"><b>0</b> km/h</p>
+  <div id="pollice"><i></i></div>
+</div>
+<p id="conto" aria-live="assertive"></p>
+<p id="detto" aria-live="polite"></p>
+<button id="audio" type="button" aria-pressed="false" aria-label="Togli il suono"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4.5v-15L8 9z"/><path class="onde" d="M16 8.5c1.8 1.9 1.8 5.1 0 7M18.6 6c3.2 3.300 3.200 8.700 0 12"/><path class="croce" d="M16.500 9.500l5 5m0-5l-5 5"/></svg></button>
+
+<button id="ferma" type="button" disabled aria-label="Metti in pausa"><svg viewBox="0 0 24 24"><path d="M6 4.500h4v15H6zM14 4.500h4v15h-4z"/></svg></button>
+<section id="pausa" role="dialog" aria-label="In pausa" hidden>
+  <h2>In pausa</h2>
+  <div class="tasti"><button id="riprendi" type="button" class="grande">Riprendi</button><button id="daccapo" type="button">Ricomincia</button><button class="cambia" type="button">Cambia veicolo</button></div>
+</section>
+
+<main id="inizio">
+  <h1><span>Red Flag</span> Rally</h1>
+  <nav id="mappe" aria-label="Mappa"><a href="garage/">Canyon</a><a href="circo/" aria-current="page">Gran circo</a></nav>
+  <p class="invito">Scegli un veicolo, sali fino in cima al tendone e recupera le 4 bandiere.</p>
+  <div id="scelta">
+    <div id="scheda" aria-live="polite"><h2 id="nome"></h2><p id="tipo"></p></div>
+    <ul id="pregi"></ul>
+    <div id="fila"><button id="prima" type="button" aria-label="Veicolo precedente"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><div id="parco" role="group" aria-label="Veicoli"></div><button id="dopo" type="button" aria-label="Veicolo successivo"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div>
+  </div>
+  <button id="via" type="button" class="grande" disabled>Monto il tendone</button>
+  <button id="gira" type="button"><svg viewBox="0 0 44 32" aria-hidden="true"><g class="telefono"><rect x="14" y="4" width="16" height="26" rx="3"/><path d="M20 26.500h4"/></g></svg><span>Gira il telefono, si gioca meglio</span></button>
+  <div id="barra"><i></i></div>
+  <p class="aiuto" id="aiuto"></p>
+</main>
+
+<section id="fine" hidden>
+  <h2>Complimenti, <br>le hai prese tutte</h2>
+  <p id="esito"></p>
+  <div class="tasti"><button id="diploma" type="button" class="grande">Salva il diploma</button><button id="ancora" type="button">Rifai il giro</button><button class="cambia" type="button">Cambia veicolo</button></div>
+  <a href="../">Torna agli altri mini-siti</a>
+</section>
+<script type="module" src="js/gioco.js?v=4"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // Guida arcade: l'auto accelera e frena da sola, chi gioca sterza. Pura, si prova con node.
 import { KARST } from './veicoli.js'
-import { punto, sullaPista, quota, conca, LUNGHEZZA, STRADA, RAMPE, RAMPA, lim, liscio } from './pista.js'
+import { punto, sullaPista, quota, quotaA, conca, LUNGHEZZA, STRADA, RAMPE, RAMPA, lim, liscio } from './pista.js'
 export const VMAX = 28.5, PESO = 13, SOGLIA = .4, PASSO_AUTO = 3.02
 // ---- bandiere: stanno ferme; passandoci accanto, a qualunque distanza, sono loro a volare sull'auto ----
 export const BANDIERE = [{ s: .155 * LUNGHEZZA, lato: 4.4 }, { s: RAMPE[1] + 17, lato: 0 }, { s: .64 * LUNGHEZZA, lato: 4.2 }, { s: .885 * LUNGHEZZA, lato: -4.4 }]
@@ -10,7 +10,7 @@ const giro = a => Math.atan2(Math.sin(a), Math.cos(a))
 
 /** c = carattere del veicolo, vedi veicoli.js */
 export function nuovaAuto(s = -16, c = KARST.c) {
-  const p = punto(s); return { c, x: p.x, z: p.z, a: p.a, y: quota(p.x, p.z), vx: 0, vz: 0, v: 0, deriva: 0, sterzo: 0, volta: 0, acc: 0, fuori: 0, urto: 0, frena: false, vy: 0, aria: false, stacco: false, atterra: 0, traverso: 0, carica: 0, turbo: 0, extra: 0, finale: 0, fango: 0, scatto: 0, prog: s, s: s < 0 ? s + LUNGHEZZA : s, lato: 0, d: 0, w: 40, q: {} }
+  const p = punto(s), q = { s: s < 0 ? s + LUNGHEZZA : s }; sullaPista(p.x, p.z, q); return { c, x: p.x, z: p.z, a: p.a, y: quotaA(s), vx: 0, vz: 0, v: 0, deriva: 0, sterzo: 0, volta: 0, acc: 0, fuori: 0, urto: 0, frena: false, vy: 0, aria: false, stacco: false, atterra: 0, traverso: 0, carica: 0, turbo: 0, extra: 0, finale: 0, fango: 0, scatto: 0, prog: s, s: s < 0 ? s + LUNGHEZZA : s, lato: 0, d: 0, w: 40, q }
 }
 /** velocita' giusta per le curve in arrivo */
 export function velocitaCurva(s, max = VMAX, presa = 7.6) {
@@ -52,6 +52,6 @@ export function passo(o, c, dt) {
 }
 
 
-export const nuoveBandiere = () => BANDIERE.map(b => { const p = punto(b.s, b.lato); return { ...b, x: p.x, z: p.z, y: quota(p.x, p.z), presa: false } })
+export const nuoveBandiere = () => BANDIERE.map(b => { const p = punto(b.s, b.lato); return { ...b, x: p.x, z: p.z, y: quotaA(b.s, b.lato), presa: false } })
 /** true nel momento in cui viene presa */
 export function tocca(b, o) { if (b.presa || (Math.hypot(o.x - b.x, o.z - b.z) > 2.9 && o.prog < b.s - .3)) return false; b.presa = true; return true }

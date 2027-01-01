@@ -7,6 +7,9 @@ export const FOSCHIA = new T.Color('#e2b48c')
 export const U = { tramonto: { value: 0 }, fari: { value: 0 }, tempo: { value: 0 }, soleVista: { value: new T.Vector3() }, ombra: { value: 1 } }
 // il sole scende sempre dalla stessa parte: due ombre cotte (alto e basso) bastano a tutto il giro
 const orizzonte = Math.hypot(SOLE.x, SOLE.z) / SOLE.y, BASSO = .115, AZ = [SOLE.x / Math.hypot(SOLE.x, SOLE.z), SOLE.z / Math.hypot(SOLE.x, SOLE.z)], F0 = FOSCHIA.clone(), F1 = new T.Color('#dd7a4c')
+/** luci e colori che gioco.js ed effetti.js prendono dalla mappa; coppie pomeriggio, tramonto */
+export const LUCE = { sole: ['#ffd3a0', '#ff7a38'], cielo: ['#b9d3e6', '#8584b4'], terra: ['#c08a62', '#a4583e'], forzaSole: [4.3, 3.7], forzaCielo: [1.15, .85], nebbia: [.00098, .0012], ambiente: [.95, .78], esposizione: [1.06, 1.14], suolo: ['#8f6443', '#6a3a2a'] }
+export const TINTA = { polvere: [.84, .62, .43], sassi: [.34, .21, .13], sporco: [.125, .070, .036], fango: [.085, .046, .023], spruzzo: [.17, .098, .052] }
 /** k da 0 (pomeriggio) a 1 (sole sull'orizzonte) */
 export function tramonta(k) { U.tramonto.value = k; const p = mescola(1 / orizzonte, BASSO, 1 - (1 - k) ** 1.35); SOLE.set(AZ[0], p, AZ[1]).normalize(); FOSCHIA.lerpColors(F0, F1, k); U.fari.value = liscio(.45, .8, k) }
 /** l'ombra dei monti tocca solo la luce del sole, non quella dei fari */

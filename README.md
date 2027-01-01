@@ -181,6 +181,23 @@ senza, torna l'ultimo usato. Si cambia anche dalla pausa e dal traguardo.
 - `js/motore.js` viene dal visualizzatore dei Veicoli e `js/voce.worker.js` ne ricava i giri di
   motore di V12, V8 e diesel. Le KARST, il Velite e il MAGLIO usano la voce a scoppi del gioco.
 
+### Il gran circo (`red-flag/circo/`)
+
+La seconda mappa, un tendone largo 690 metri con la strada che sale a spirale fino a 61 metri
+passando sopra se stessa. Si sceglie dal garage con "Canyon" e "Gran circo". La pagina e' quella
+del garage: cambia solo la mappa dei moduli, che mette `js/circo/` al posto di `pista.js`, `mondo.js` e `crollo.js`.
+
+- `js/circo/pista.js`: tracciato, rampe (`RAMPE`, le quattro in quota hanno sotto una rete), torte alla panna
+  (`CONCHE`), gobbe e zona dei giocolieri (`ZONA_FRANA`, con la logica di `js/frana.js`). La strada piu' vicina si
+  cerca attorno a dove si e' gia', altrimenti si finirebbe sul piano sbagliato.
+- `js/circo/mondo.js`: tendone, pubblico disegnato nello shader, strade, luci e scenografie in movimento.
+  `js/circo/crollo.js`: palle giganti e torre di sgabelli.
+- `dati/circo.bin.gz` nasce da `strumenti/circo.py` (faccione, giocolieri, animali, giostra, ruota panoramica).
+  `strumenti/forme.py` ha le forme in comune con `clown.py`.
+- La musica e' `gran_circo`, generata come quella del canyon. `prepara_musica.py` scarta i giri in cui la band si
+  ferma e `prepara_finale.py`, se il brano finisce in levare, ricava la chiusura dalle ultime battute del giro.
+- `MAPPA` in ogni `pista.js` dice al gioco brano, scritte e suoni; `LUCE` e `TINTA` in ogni `mondo.js` luci e colori.
+
 Serve un server, anche locale (`python -m http.server`): aprendo il file a mano i
 moduli non partono. Prove con piloti automatici, compreso uno che schiva le
 bandiere: `node --test "red-flag/test/*.test.mjs"`.

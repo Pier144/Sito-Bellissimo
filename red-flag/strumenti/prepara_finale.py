@@ -1,5 +1,6 @@
 """Ricava la chiusura del brano per il traguardo: le ultime battute vere, fino allo stop della band, con l'ultimo colpo che risuona.
 python prepara_finale.py brano.flac nome CARTELLA_musica [battute]     (dopo prepara_musica.py, di cui usa il tempo e il volume)
+Se la band si ferma fuori tempo, la chiusura si ricava dalle ultime battute del giro.
 Aggiunge a musica/elenco.json la voce "fine", i movimenti prima dell'ultimo colpo."""
 import sys, os, json, subprocess, numpy as np
 from scipy.signal import stft, fftconvolve, butter, sosfiltfilt
@@ -16,10 +17,12 @@ def voto(f): t = f + np.arange(int(58 / beat)) * beat; return np.interp(t * fps,
 fasi = fine - 60 + np.arange(0, beat, .003); fase = fasi[int(np.argmax([voto(f) for f in fasi]))]; ult = fase + round((pic[-1] / fps - fase) / beat) * beat
 # dove cade il giro del gioco nel brano: serve per sapere dov'e' l'uno e quanto e' stato alzato il volume
 somma = sum(leggi(os.path.join(OUT, f'{NOME}_{k}.mp3')) for k in range(4)).mean(1); r = 8; a, b = mono[::r], somma[int(1 * SR):int(21 * SR)][::r]; c = fftconvolve(a, b[::-1], 'valid'); k = int(np.argmax(c)); ini = k * r / SR - 1 + .12; guad = float((a[k:k + len(b)] * b).sum() / (a[k:k + len(b)] ** 2).sum()); sfasa = ((ult - ini) / beat) % 4
-print(f'ultimo colpo a {ult:.3f} s (il suono si tronca a {fine:.3f}), il giro parte a {ini:.3f} s, volume x{guad:.2f}, distanza dal battere {min(sfasa, 4 - sfasa):.2f} movimenti'); assert min(sfasa, 4 - sfasa) < .15
+print(f'ultimo colpo a {ult:.3f} s (il suono si tronca a {fine:.3f}), il giro parte a {ini:.3f} s, volume x{guad:.2f}, distanza dal battere {min(sfasa, 4 - sfasa):.2f} movimenti')
+if min(sfasa, 4 - sfasa) >= .15:        # la band finisce in levare: si chiude col giro, sul battere che lo farebbe ricominciare
+    ult = ini + J[NOME]['dura']; fine = ult + .42; print(f'finale in levare, si chiude sul battere a {ult:.3f} s')
 da = int((ult - .004 - 4 * NB * beat - .12) * SR); a = int((fine - .06) * SR); y = x[da:a] * guad
 # l'accordo troncato continua a suonare: spettro congelato con fasi a caso, gli acuti si spengono prima
-n = 4096; pezzo = x[a - int(.45 * SR):a] * guad; w = np.hanning(n); L = int(4.2 * SR); coda = np.zeros((L + 2 * n, 2)); f = np.fft.rfftfreq(n, 1 / SR); caso = np.random.default_rng(5)
+n = 4096; pezzo = x[max(a - int(.45 * SR), int((ult + .015) * SR)):a] * guad; w = np.hanning(n); L = int(4.2 * SR); coda = np.zeros((L + 2 * n, 2)); f = np.fft.rfftfreq(n, 1 / SR); caso = np.random.default_rng(5)
 for c in (0, 1):
     M = np.sqrt(np.mean([np.abs(np.fft.rfft(pezzo[i:i + n, c] * w)) ** 2 for i in range(0, len(pezzo) - n, 1024)], axis=0))
     for i in range(0, L + n, n // 4): t = i / SR; coda[i:i + n, c] += np.fft.irfft(M * np.exp(1j * caso.uniform(0, 6.283, len(M))) * np.exp(-t * (.62 + f / 3800)), n) * w * 1.05
