@@ -51,8 +51,15 @@ export function sullaPista(x, z, r = {}) {
   r.lato = (z - T.Z[b]) * ex - (x - T.X[b]) * ez >= 0 ? r.d : -r.d; r.y = tra(T.Y, b, j, bt); r.w = tra(T.W, b, j, bt); r.b = tra(T.B, b, j, bt); return r
 }
 
+// ---- le tre scene da confrontare: cannone, elefante, buio. Stanno in punti diversi, quindi possono esserci tutte ----
+// Si scelgono dall'indirizzo, ?scena=cannone oppure ?scena=elefante,buio; senza niente ci sono tutte. Con &prova=1 si parte poco prima.
+const chieste = (globalThis.location ? new URLSearchParams(location.search).get('scena') : globalThis.SCENE_PROVA) ?? 'cannone,elefante,buio'
+export const SCENE = new Set(chieste.split(',').filter(s => ['cannone', 'elefante', 'buio'].includes(s)))
+/** tratto di pista di ogni scena: da dove si parte e dove finisce la prova */
+export const TRATTI = { cannone: [1574, 1866], elefante: [1890, 2262], buio: [2262, 2700] }
+
 // ---- rampe, torte, gobbe ----
-export const RAMPE = [88, 690, 1738, 2190, 2890, 3496], RAMPA = { lunga: 16, alta: 1.8, dopo: 6, larga: 5.6 }
+export const RAMPE = [88, 690, ...(SCENE.has('cannone') ? [] : [1738]), 2190, 2890, 3496], RAMPA = { lunga: 16, alta: 1.8, dopo: 6, larga: 5.6 }
 export function rampa(s, lato) {
   const a = Math.abs(lato); if (a > 8.4) return 0
   for (const r of RAMPE) { const d = s - r; if (d > -RAMPA.lunga && d < RAMPA.dopo) return RAMPA.alta * (d <= 0 ? ((d + RAMPA.lunga) / RAMPA.lunga) ** 2 : 1 - liscio(0, RAMPA.dopo, d)) * (1 - liscio(RAMPA.larga, 8.4, a)) }
@@ -66,7 +73,7 @@ const gobba = s => { for (const [a, b] of GOBBE) if (s > a && s < b) return .30 
 /** quello che distingue questa mappa nel gioco */
 export const MAPPA = { id: 'circo', frana: 'Giocolieri!', chiuso: 'Il tendone non si è montato', brano: 'gran_circo', palle: true, polvere: .38, pubblico: true, vortici: [] }
 /** dove i giocolieri lanciano le palle e crolla la torre di sgabelli */
-export const ZONA_FRANA = { da: 900, a: 1250, pilastro: 1215, scoppia: .3 }
+export const ZONA_FRANA = { da: 900, a: 1250, pilastro: 1215, scoppia: .3, torre: false }
 
 /** quota della strada in un punto detto lungo la pista */
 export const quotaA = (s, lato = 0) => { const p = punto(s); return p.y - p.b * lim(lato, -p.w, p.w) + rampa(s, lato) + gobba(s) - CONCA.fonda * conca(s, lato) }

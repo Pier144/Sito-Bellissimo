@@ -116,4 +116,4 @@ export const TRATTO = T
 export const quotaA = (s, lato = 0) => { const p = punto(s, lato); return quota(p.x, p.z) }
 /** quello che distingue questa mappa nel gioco */
 export const MAPPA = { id: 'canyon', frana: 'Frana!', chiuso: 'Il canyon non si è aperto', brano: 'deserto_b', vortici: [[190, -64], [2960, 72], [4130, -66]] }
-export const ZONA_FRANA = { da: 2340, a: 2690, pilastro: 2655 }
+export const ZONA_FRANA = { da: 2340, a: 2690, pilastro: 2655, torre: true }

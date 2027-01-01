@@ -188,14 +188,19 @@ passando sopra se stessa. Si sceglie dal garage con "Canyon" e "Gran circo". La 
 del garage: cambia solo la mappa dei moduli, che mette `js/circo/` al posto di `pista.js`, `mondo.js` e `crollo.js`.
 
 - `js/circo/pista.js`: tracciato, rampe (`RAMPE`, le quattro in quota hanno sotto una rete), torte alla panna
-  (`CONCHE`), gobbe e zona dei giocolieri (`ZONA_FRANA`, con la logica di `js/frana.js`). La strada piu' vicina si
+  (`CONCHE`), gobbe e zona dei giocolieri (`ZONA_FRANA`, con la logica di `js/frana.js` senza la torre). La strada piu' vicina si
   cerca attorno a dove si e' gia', altrimenti si finirebbe sul piano sbagliato.
 - `js/circo/mondo.js`: tendone, pubblico disegnato nello shader, strade, luci e scenografie in movimento.
-  `js/circo/crollo.js`: palle giganti e torre di sgabelli.
+  `js/circo/crollo.js`: le palle giganti dei giocolieri.
 - `dati/circo.bin.gz` nasce da `strumenti/circo.py` (faccione, giocolieri, animali, giostra, ruota panoramica).
   `strumenti/forme.py` ha le forme in comune con `clown.py`.
-- La musica e' `gran_circo`, generata come quella del canyon. `prepara_musica.py` scarta i giri in cui la band si
-  ferma e `prepara_finale.py`, se il brano finisce in levare, ricava la chiusura dalle ultime battute del giro.
+- Tre scene speciali, ognuna in un suo tratto: il cannone che spara l'auto, l'elefante sulla palla che la insegue e
+  il buio in sala. `js/circo/scene.js` ha la logica (si prova con node), `js/circo/teatro.js` camere, luci e suoni.
+  `?scena=cannone,buio` sceglie quali montare, senza niente ci sono tutte. Con `?scena=cannone&prova=1` si parte poco
+  prima e ci si ferma poco dopo. `circo/prova/` e' la pagina per provarle e votarle; i voti restano nel telefono e si
+  mandano in chat. Nel canyon `js/scene.js` e' un segnaposto vuoto.
+- La musica e' `gran_circo`. Divisa in strati suonava male, quindi `strumenti/prepara_intero.py` la tiene intera,
+  la equalizza e a ogni bandiera aggiunge percussioni; la chiusura la ricava `prepara_finale.py`.
 - `MAPPA` in ogni `pista.js` dice al gioco brano, scritte e suoni; `LUCE` e `TINTA` in ogni `mondo.js` luci e colori.
 
 Serve un server, anche locale (`python -m http.server`): aprendo il file a mano i

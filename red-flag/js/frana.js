@@ -43,7 +43,7 @@ export function passoFrana(f, o, dt) {
   }
   for (const m of f.schegge) { muovi(m, dt, f); if (m.stato === 2) urta(m, o, f, dt) }
   // il pilastro si inclina mentre l'auto arriva, tocca la parete opposta quando e' appena passata, poi si spezza
-  const p = f.pilastro, manca = (FRANA.pilastro - o.prog) / v; if (!p.stato && manca < 3.1) { p.stato = 1; f.eventi.push({ tipo: 'pilastro' }) }
+  const p = f.pilastro, manca = (FRANA.pilastro - o.prog) / v; if (FRANA.torre && !p.stato && manca < 3.1) { p.stato = 1; f.eventi.push({ tipo: 'pilastro' }) }
   if (p.stato === 1) { p.t += dt; const meta = lim((3.1 - manca) / 3.32, 0, 1); p.angolo = Math.max(p.angolo, ARRIVO * meta ** 2.1); if (!p.rallenta && manca < .42) { p.rallenta = true; f.eventi.push({ tipo: 'rallenta' }) } if (p.angolo >= ARRIVO * .995) { p.stato = 2; p.t = 0; f.eventi.push({ tipo: 'schianto' }) } }
   else if (p.stato === 2) { p.t += dt; for (const z of p.pezzi) { if (z.giu || p.t < .10 + z.i * .07) continue; z.v += 15 * dt; z.y -= z.v * dt; z.a += dt * (z.i % 2 ? 1.1 : -.9); const h = (z.i + .5) * ALTO / PEZZI * Math.cos(ARRIVO); if (z.y < -h + 1.4) { z.y = -h + 1.4; z.giu = true; f.eventi.push({ tipo: 'pezzo', i: z.i }) } } }
   if (o.prog > FRANA.a + 60) { f.attiva = false; f.finita = true; f.eventi.push({ tipo: 'fine' }) } return f
