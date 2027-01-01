@@ -64,7 +64,7 @@ export function conca(s, lato) { for (const c of CONCHE) { const d = s - c; if (
 export const GOBBE = [[470, 540], [2590, 2670]]
 const gobba = s => { for (const [a, b] of GOBBE) if (s > a && s < b) return .30 * (1 - Math.cos((s - a) / (b - a) * 10 * Math.PI)) / 2 * 1.5; return 0 }
 /** quello che distingue questa mappa nel gioco */
-export const MAPPA = { id: 'circo', frana: 'Giocolieri!', chiuso: 'Il tendone non si è montato', brano: 'gran_circo', palle: true, polvere: .38, pubblico: true, vortici: [] }
+export const MAPPA = { id: 'circo', frana: 'Giocolieri!', chiuso: 'Il tendone non si è montato', brano: 'gran_circo', esito: 'Quattro red flag su quattro, certamente un’impresa degna della più spettacolare dei clown.', palle: true, polvere: .38, pubblico: true, vortici: [] }
 /** dove i giocolieri lanciano le palle e crolla la torre di sgabelli */
 export const ZONA_FRANA = { da: 900, a: 1250, pilastro: 1215, scoppia: .3, torre: false }
 

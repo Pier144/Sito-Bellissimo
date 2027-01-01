@@ -133,7 +133,7 @@ con il KARST X4 (dalla raccolta Veicoli) per prendere 4 bandiere rosse. L'auto
 accelera e frena da sola, si sterza trascinando il pollice o con le frecce.
 Le bandiere stanno ferme ma non si possono mancare: passandoci accanto, a
 qualunque distanza, volano da sole sul portapacchi e ci restano. Al traguardo
-arrivano i complimenti, con un diploma da salvare o condividere come immagine.
+arrivano i complimenti (nel circo con la frase `esito` di `MAPPA`).
 Ci sono quattro rampe (la seconda bandiera si prende in volo), un nitro che si
 carica tenendo stretta la curva e parte raddrizzando, con le fiamme da sotto
 l'auto, il sole che tramonta

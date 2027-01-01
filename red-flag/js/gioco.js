@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { costruisci, cielo, statico, tramonta, SOLE, FOSCHIA, U, UF, CARATTERE, LUCE, TINTA } from './mondo.js'
+import { costruisci, cielo, statico, tramonta, SOLE, FOSCHIA, U, UF, LUCE, TINTA } from './mondo.js'
 import * as mappa from './mondo.js'
 import { caricaAuto, UA } from './auto.js'
 import { bandieraPista, bandieraAuto, sventola, Particelle, granelli, mulinello, onda, bagliore, getti } from './effetti.js'
@@ -86,9 +86,9 @@ const coriandoli = (n, f = 5) => P.scoppio(o.x, vb.y + 1.6, o.z, ricco ? n : n *
 const durata = s => { const m = Math.floor(s / 60), r = Math.round(s % 60); return `${m} ${m === 1 ? 'minuto' : 'minuti'}${r ? ` e ${r} ${r === 1 ? 'secondo' : 'secondi'}` : ''}` }
 function arrivo() {
   fase = 'fine'; $('#ferma').disabled = true; inizioFine = U.tempo.value; comando.via = false; corpo.classList.remove('corsa'); const questa = inizioFine, ultimo_ = suono.finale() * 1000, dopo = (ms, f) => setTimeout(() => fase === 'fine' && inizioFine === questa && f(), ms); suono.scoppietti(); suono.carica(0); detto(''); dita.clear(); pollice.classList.remove('su')
-  $('#esito').textContent = `Quattro red flag su quattro in ${durata(tempo)}${GARAGE ? ` con ${mio.art} ${mio.nome}` : ''}. Non te ne sfugge una, si vede che hai esperienza.`
+  $('#esito').textContent = MAPPA.esito ?? `Quattro red flag su quattro in ${durata(tempo)}${GARAGE ? ` con ${mio.art} ${mio.nome}` : ''}. Non te ne sfugge una, si vede che hai esperienza.`
   for (const l of [-8, 8]) { const p = punto(0, l); P.scoppio(p.x, p.y + 5, p.z, 130, 9) } 
-  dopo(ultimo_, () => { ola(1.2, 4); $('#fine').hidden = false; $('#diploma').focus({ preventScroll: true }); P.scoppio(o.x, o.y + 3.5, o.z, 150, 8, o.vx * .6, o.vz * .6); cs.trema = .4 })     // tutto insieme sull'ultimo colpo della band
+  dopo(ultimo_, () => { ola(1.2, 4); $('#fine').hidden = false; $('#ancora').focus({ preventScroll: true }); P.scoppio(o.x, o.y + 3.5, o.z, 150, 8, o.vx * .6, o.vz * .6); cs.trema = .4 })     // tutto insieme sull'ultimo colpo della band
   dopo(ultimo_ + 4600, () => suono.festa())
 }
 
@@ -226,19 +226,6 @@ function giro(ora) {
 }
 document.addEventListener('visibilitychange', () => { pausa(true); suono.pausa(document.hidden || fermo) })
 
-// ---------- diploma ----------
-async function diploma() {
-  const L = 1080, H = 1350, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = L; c.height = H
-  // una foto apposta, dell'auto con le quattro bandiere
-  const g = o.a + 2.12, k = new T.PerspectiveCamera(38, L / 860, .15, 3200); k.position.set(o.x + Math.cos(g) * 9.4 * mio.vista, vb.y + 2.3 * mio.vista, o.z + Math.sin(g) * 9.4 * mio.vista); k.position.y = Math.max(k.position.y, quota(k.position.x, k.position.z) + .8); k.lookAt(o.x, vb.y + 1.35 * mio.vista, o.z); k.updateMatrixWorld(); U.soleVista.value.copy(SOLE).transformDirection(k.matrixWorldInverse)
-  P.m.visible = false; R.setPixelRatio(1); R.setSize(L, 860, false); R.render(S, k); x.drawImage(R.domElement, 0, 0); P.m.visible = true; misura(); R.render(S, cam)
-  x.fillStyle = '#fff1dc'; x.fillRect(0, 860, L, H - 860); x.fillStyle = '#d3160c'; x.fillRect(0, 846, L, 14); const q = 30; for (let i = 0; i < L / q; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? '#1b120c' : '#fff1dc'; x.fillRect(i * q, H - 60 + j * q, q, q) }
-  x.textBaseline = 'alphabetic'; x.fillStyle = '#d3160c'; x.font = `italic 900 60px ${CARATTERE}`; x.fillText('RED FLAG RALLY', 64, 952); x.fillStyle = '#1b120c'; x.font = `italic 900 104px ${CARATTERE}`; const riga = (t, y, max) => { let s = 104; while (x.measureText(t).width > max) x.font = `italic 900 ${--s}px ${CARATTERE}`; x.fillText(t, 62, y) }; riga('Le ha prese tutte', 1068, L - 124)
-  x.font = '400 38px "Avenir Next","Segoe UI",system-ui,sans-serif'; x.fillText(`Quattro red flag su quattro in ${durata(tempo)}${GARAGE ? ` con ${mio.art} ${mio.nome}` : ''}.`, 64, 1146, L - 128); x.fillText('Un talento raro, confermato anche questa volta.', 64, 1200, L - 128)
-  const b = await new Promise(f => c.toBlob(f, 'image/jpeg', .92)), f = new File([b], 'red-flag-rally.jpg', { type: 'image/jpeg' })
-  if (tocco && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }) } catch { /* condivisione annullata */ } return b } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return b
-}
-
 // ---------- schermo intero sul telefono: il browser lo concede solo dopo un tocco, quindi al primo e poi a ogni partenza ----------
 let chiede = null
 const intero = () => { const h = document.documentElement, f = h.requestFullscreen ?? h.webkitRequestFullscreen; if (!tocco || !f || document.fullscreenElement) return Promise.resolve(); return chiede ??= Promise.resolve(f.call(h, { navigationUI: 'hide' })).catch(() => {}).finally(() => chiede = null) }
@@ -280,7 +267,7 @@ if (GARAGE) {
 
 // ---------- avvio ----------
 suono.usaBrano(MAPPA.brano)
-$('#via').addEventListener('click', parti); $('#ferma').addEventListener('click', () => pausa(true)); $('#riprendi').addEventListener('click', () => { intero(); pausa(false) }); $('#daccapo').addEventListener('click', () => { pausa(false); fase = 'attesa'; parti() }); $('#ancora').addEventListener('click', parti); $('#diploma').addEventListener('click', diploma)
+$('#via').addEventListener('click', parti); $('#ferma').addEventListener('click', () => pausa(true)); $('#riprendi').addEventListener('click', () => { intero(); pausa(false) }); $('#daccapo').addEventListener('click', () => { pausa(false); fase = 'attesa'; parti() }); $('#ancora').addEventListener('click', parti)
 $('#audio').addEventListener('click', e => { const b = e.currentTarget, m = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', m); b.setAttribute('aria-label', m ? 'Riattiva il suono' : 'Togli il suono'); suono.muto(m); b.blur() })
 const sfondo = cielo(), barra = $('#barra i'), parte = { m: 0, a: 0 }, segna = () => { barra.style.width = (parte.m * 60 + parte.a * 40) + '%' }
 try {
@@ -294,4 +281,4 @@ try {
 } catch (e) { $('#via').textContent = MAPPA.chiuso; $('#aiuto').textContent = 'Prova a ricaricare la pagina, magari da un browser più recente.'; $('#barra').hidden = true; window.rallyErrore = e }
 
 // appiglio per le prove: fa avanzare il gioco senza aspettare lo schermo
-window.rally = { scegli, giro, get teatro() { return teatro }, get atti() { return atti }, get mio() { return mio }, get A() { return A }, get o() { return o }, get frana() { return frana }, get fase() { return fase }, get bandiere() { return bandiere }, get tempo() { return tempo }, S, R, cam, cs, U, punto, diploma, azzera, forza(f) { fase = f; comando.via = f === 'corsa' }, ora, avanza(s, pilota) { for (let t = 0; t < s && (fase === 'corsa' || !pilota); t += 1 / 60) { if (pilota) comando.sterzo = pilota(o, bandiere); simula(1 / 60); scena3d(1 / 60) } R.render(S, cam) }, vai(s) { o = nuovaAuto(s, mio.c); if (s < FRANA.da) frana = nuovaFrana(); o.v = 24; o.vx = Math.cos(o.a) * 24; o.vz = Math.sin(o.a) * 24; vb.y = o.y; cs.a = o.a; scena3d(0, true); R.render(S, cam) } }
+window.rally = { scegli, giro, get teatro() { return teatro }, get atti() { return atti }, get mio() { return mio }, get A() { return A }, get o() { return o }, get frana() { return frana }, get fase() { return fase }, get bandiere() { return bandiere }, get tempo() { return tempo }, S, R, cam, cs, U, punto, azzera, forza(f) { fase = f; comando.via = f === 'corsa' }, ora, avanza(s, pilota) { for (let t = 0; t < s && (fase === 'corsa' || !pilota); t += 1 / 60) { if (pilota) comando.sterzo = pilota(o, bandiere); simula(1 / 60); scena3d(1 / 60) } R.render(S, cam) }, vai(s) { o = nuovaAuto(s, mio.c); if (s < FRANA.da) frana = nuovaFrana(); o.v = 24; o.vx = Math.cos(o.a) * 24; o.vz = Math.sin(o.a) * 24; vb.y = o.y; cs.a = o.a; scena3d(0, true); R.render(S, cam) } }
