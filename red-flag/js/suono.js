@@ -23,7 +23,7 @@ let operaio, chiesta = 0
 /** voce del veicolo; max e' la velocita' col nitro, su cui si distendono le marce. Si puo' chiamare prima che l'audio parta */
 export function usaVoce({ nome, intona: k, volume = 1 }, max) {
   const q = ++chiesta, metti = b => { if (q !== chiesta) return; const cambia = b !== banco; banco = b; intona = k; forza = volume; if (M && cambia) M.strati.forEach(gira) }; fondo = max; if (nome === 'karst') return metti(null)
-  try { operaio ??= new Worker(new URL('./voce.worker.js', import.meta.url), { type: 'module' }); operaio.onmessage = e => { if (e.data.n === chiesta) metti(e.data) }; operaio.onerror = () => {}; operaio.postMessage({ n: q, nome, regimi: [[1100, .45], [2700, .8], [5000, 1]] }) } catch { metti(null) }
+  try { operaio ??= new Worker(new URL('./voce.worker.js' + new URL(import.meta.url).search, import.meta.url), { type: 'module' }); operaio.onmessage = e => { if (e.data.n === chiesta) metti(e.data) }; operaio.onerror = () => {}; operaio.postMessage({ n: q, nome, regimi: [[1100, .45], [2700, .8], [5000, 1]] }) } catch { metti(null) }
 }
 /** costruisce il banco di suoni nel contesto dato (quello vero o uno di prova) */
 export function monta(ctx) {

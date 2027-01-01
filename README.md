@@ -174,6 +174,8 @@ senza, torna l'ultimo usato. Si cambia anche dalla pausa e dal traguardo.
 - `dati/<id>.bin.gz`: modelli da 1,1-1,5 MB, scaricati solo quando si scelgono. Si rifanno con
   `strumenti/esporta_leggera.py`, che parte da `web/modello_tel.glb` del veicolo, piu' `gzip -9`.
 - `img/garage/<id>.webp`: profili tutti alla stessa scala.
+- A ogni pubblicazione si alza `?v=` in `red-flag/index.html` e `red-flag/garage/index.html`, altrimenti
+  per dieci minuti il browser puo' mescolare file vecchi e nuovi. Una prova controlla che siano uguali.
 - `js/motore.js` viene dal visualizzatore dei Veicoli e `js/voce.worker.js` ne ricava i giri di
   motore di V12, V8 e diesel. Le KARST, il Velite e il MAGLIO usano la voce a scoppi del gioco.
 

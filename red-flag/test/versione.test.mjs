@@ -1,0 +1,10 @@
+// Le due pagine devono chiedere tutti i file con la stessa versione, altrimenti il browser mescola copie vecchie e nuove.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+const leggi = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8')
+test('le pagine e i moduli hanno la stessa versione', () => {
+  const P = ['index.html', 'garage/index.html'].map(leggi), v = P[0].match(/gioco\.js\?v=(\w+)/)[1], usati = new Set()
+  for (const f of readdirSync(new URL('../js/', import.meta.url))) if (f.endsWith('.js') && f !== 'voce.worker.js') for (const m of leggi('js/' + f).matchAll(/from '\.\/(\w+)\.js'/g)) usati.add(m[1])
+  for (const s of P) { assert.ok(s.includes(`stile.css?v=${v}"`) && s.includes(`js/gioco.js?v=${v}"`)); const M = JSON.parse(s.match(/importmap">([^<]+)</)[1]).imports; for (const m of usati) assert.equal(M[`./js/${m}.js`], `./js/${m}.js?v=${v}`, m) }
+})
