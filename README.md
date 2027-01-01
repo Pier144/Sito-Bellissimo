@@ -165,7 +165,7 @@ traguardo. Presa l'ultima bandiera il nitro resta acceso fino all'arrivo.
 ### Con la scelta del veicolo (`red-flag/garage/`)
 
 Stessa corsa, stesso codice, ma prima di partire si sceglie tra dieci veicoli della
-raccolta. L'indirizzo di prima resta com'era, sempre col KARST X4. Aggiungendo
+raccolta e una macchina da clown. L'indirizzo di prima resta com'era, sempre col KARST X4. Aggiungendo
 `#fendente`, `#onagro` e cosi' via si apre la pagina con quel veicolo gia' pronto;
 senza, torna l'ultimo usato. Si cambia anche dalla pausa e dal traguardo.
 
@@ -173,6 +173,8 @@ senza, torna l'ultimo usato. Si cambia anche dalla pausa e dal traguardo.
   fango, ingombro, peso). Chi ha `peso` da 3 in su sbriciola i massi della frana.
 - `dati/<id>.bin.gz`: modelli da 1,1-1,5 MB, scaricati solo quando si scelgono. Si rifanno con
   `strumenti/esporta_leggera.py`, che parte da `web/modello_tel.glb` del veicolo, piu' `gzip -9`.
+- La CIRCO Pernacchia (`#clown`) nasce tutta da `strumenti/clown.py`, che scrive modello e profilo. `clown: true`
+  le da' trombetta, pernacchia del nitro, coriandoli e molleggio; chiavetta e palloncini sono i `mobili` del file.
 - `img/garage/<id>.webp`: profili tutti alla stessa scala.
 - A ogni pubblicazione si alza `?v=` in `red-flag/index.html` e `red-flag/garage/index.html`, altrimenti
   per dieci minuti il browser puo' mescolare file vecchi e nuovi. Una prova controlla che siano uguali.

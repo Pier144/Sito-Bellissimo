@@ -75,8 +75,11 @@ async function parti() {
 }
 function prendi(i) {
   const b = bandiere[i]; prese++; piste[i].volo = U.tempo.value; piste[i].col.visible = piste[i].an.visible = false; suono.strumenti(prese); $('#prese').children[prese - 1].classList.add('presa')
+  if (mio.c.clown) setTimeout(() => suono.trombetta(3, 1.15), 350)
   P.scoppio(b.x, b.y + 2.6, b.z, 90, 6.5, o.vx * .75, o.vz * .75); P.scintille(b.x, b.y + 2, b.z, o.vx * .8, o.vz * .8, 34); urtoOnda.via(b.x, b.y, b.z); suono.presa(prese); lento = .3; navigator.vibrate?.(60)
 }
+/** la macchina da clown festeggia tutto */
+const coriandoli = (n, f = 5) => P.scoppio(o.x, vb.y + 1.6, o.z, ricco ? n : n * .6 | 0, f, o.vx * 1.06, o.vz * 1.06, [[1, .62, .02], [.02, .22, .95], [.03, .55, .12], [.85, .05, .03]])
 const durata = s => { const m = Math.floor(s / 60), r = Math.round(s % 60); return `${m} ${m === 1 ? 'minuto' : 'minuti'}${r ? ` e ${r} ${r === 1 ? 'secondo' : 'secondi'}` : ''}` }
 function arrivo() {
   fase = 'fine'; $('#ferma').disabled = true; inizioFine = U.tempo.value; comando.via = false; corpo.classList.remove('corsa'); const questa = inizioFine, colpo = suono.finale() * 1000, dopo = (ms, f) => setTimeout(() => fase === 'fine' && inizioFine === questa && f(), ms); suono.scoppietti(); suono.carica(0); detto(''); dita.clear(); pollice.classList.remove('su')
@@ -108,9 +111,11 @@ function simula(dt) {
   if (fase === 'corsa') { tempo += dt } const n = Math.max(1, Math.ceil(dt * 90)), h = dt / n
   for (let k = 0; k < n; k++) {
     if (fase === 'fine' || U.tempo.value < regia) { const p = punto(o.s + 14), a = Math.atan2(p.z - o.z, p.x - o.x) - o.a; comando.sterzo = lim(Math.atan2(Math.sin(a), Math.cos(a)) * 3, -1, 1) }
-    passo(o, comando, h); if (fase === 'corsa') { passoFrana(frana, o, h); for (const e of frana.eventi) succede(e) } if (o.urto > 2.5 && U.tempo.value - saltata > .35) { saltata = U.tempo.value; suono.botta(o.urto); cs.trema = Math.min(1, o.urto / 6); const l = Math.sign(o.lato) * (mio.c.corpo + .05), x = o.x - Math.sin(o.a) * l + Math.cos(o.a) * 1.6, z = o.z + Math.cos(o.a) * l + Math.sin(o.a) * 1.6, y = quota(x, z), f = Math.min(1, o.urto / 6); P.scintille(x, y + .6, z, o.vx * .6, o.vz * .6, 10 + 26 * f | 0); P.sassi(x, y, z, o.vx * .5, o.vz * .5, 10 + 14 * f | 0, .9, 5); for (let i = 0; i < 9; i++) P.polvere(x, y, z, o.vx * .4, o.vz * .4, mescola(.42, .95, ombra), .4, .7) }
-    if (o.stacco) { lento = .36; suono.stacco(); navigator.vibrate?.(30); if (tasti.size + dita.size) detto('') }
+    passo(o, comando, h); if (fase === 'corsa') { passoFrana(frana, o, h); for (const e of frana.eventi) succede(e) } if (o.urto > 2.5 && U.tempo.value - saltata > .35) { saltata = U.tempo.value; suono.botta(o.urto); cs.trema = Math.min(1, o.urto / 6); if (mio.c.clown) suono.trombetta(1, .9); const l = Math.sign(o.lato) * (mio.c.corpo + .05), x = o.x - Math.sin(o.a) * l + Math.cos(o.a) * 1.6, z = o.z + Math.cos(o.a) * l + Math.sin(o.a) * 1.6, y = quota(x, z), f = Math.min(1, o.urto / 6); P.scintille(x, y + .6, z, o.vx * .6, o.vz * .6, 10 + 26 * f | 0); P.sassi(x, y, z, o.vx * .5, o.vz * .5, 10 + 14 * f | 0, .9, 5); for (let i = 0; i < 9; i++) P.polvere(x, y, z, o.vx * .4, o.vz * .4, mescola(.42, .95, ombra), .4, .7) }
+    if (o.stacco) { if (mio.c.clown) suono.trombetta(1, 1.3); lento = .36; suono.stacco(); navigator.vibrate?.(30); if (tasti.size + dita.size) detto('') }
+    if (o.atterra && mio.c.clown) { suono.trombetta(2, .85); coriandoli(60) }
     if (o.atterra) { const f = o.atterra, l = mescola(.42, .95, ombra); suono.atterra(f); vb.vm -= f * .17; cs.trema = Math.min(1, f / 7); navigator.vibrate?.(50); for (let i = 0; i < (ricco ? 46 : 26); i++) { const a = Math.random() * 6.28, c = Math.cos(a), s = Math.sin(a), k = 3 + Math.random() * 6; P.nasce(o.x + c * 1.5, o.y + .2, o.z + s * 1.5, o.vx * .7 + c * k, .5 + Math.random() * 2.2, o.vz * .7 + s * k, .84 * l, .62 * l, .43 * l, .42, .9, .9 + Math.random() * .8, 4) } P.sassi(o.x, o.y, o.z, o.vx * .6, o.vz * .6, 22, l, 5) }
+    if (o.scatto && mio.c.clown) { suono.pernacchia(.6 + .5 * o.scatto); coriandoli(30, 3.4) }
     if (o.scatto) { suono.scatto(o.scatto); pieno = o.scatto; vampata(); cs.trema = .45; vb.vb += .8; navigator.vibrate?.(40); consiglio = 2; detto(''); if (o.finale) { detto('Nitro fino al traguardo!'); setTimeout(() => $('#detto').textContent.startsWith('Nitro') && detto(''), 2200) } }
     if (o.fango > .25 && !immerso) { immerso = true; tuffo() } else if (o.fango < .05) immerso = false
     if (fase === 'corsa') { bandiere.forEach((b, i) => { if (tocca(b, o)) prendi(i) }); if (o.prog >= LUNGHEZZA) arrivo() }
@@ -142,6 +147,8 @@ function scena3d(dt, subito) {
   const mr = lim(o.v * o.volta * .0052, -.075, .075), mb = lim(o.acc * .0052, -.05, .04), q = o.v / VMAX * (.25 + o.fuori), scossa = calmo ? 0 : (Math.sin(t * 31) + Math.sin(t * 47)) * .0035 * q
   vb.vr += ((mr - vb.rollio) * 90 - vb.vr * 9) * dt; vb.rollio += vb.vr * dt; vb.vb += ((mb - vb.becch) * 90 - vb.vb * 10) * dt; vb.becch += vb.vb * dt
   A.tutto.position.set(o.x, vb.y, o.z); A.tutto.rotation.set(vb.rol, -o.a, vb.bec, 'YZX'); A.cassa.position.y = A.raggio + vb.molla + volo * .05; A.cassa.rotation.set(-vb.rollio + scossa, 0, vb.becch + scossa * .6)
+  if (mio.c.clown && !calmo) { const k = Math.min(1, o.v / 9) * (1 - volo), q = strada[0] * .62 + (fase === 'attesa' ? t * 2.2 : 0), j = fase === 'attesa' ? .45 : k; A.cassa.position.y += Math.abs(Math.sin(q)) * .075 * j; A.cassa.rotation.x += Math.sin(q) * .045 * j }      // trotterella da una parte all'altra
+  for (const p of A.mobili) if (p.gira) p.g.rotation.x = t * 2.4 + strada[0] * .35; else { p.g.rotation.z = Math.min(.5, o.v * .016) + Math.sin(t * 2.1 + p.g.position.z * 3) * .07; p.g.rotation.x = lim(vb.rollio * 2.2, -.3, .3) + Math.sin(t * 1.6 + p.g.position.z * 2) * .06 }
   strada[0] += o.v * dt; const st = Math.atan(o.sterzo * Math.min(4.2, A.passo) / (13 + o.v * o.v * .062)) * 1.6 + lim(-o.deriva * .03, -.2, .2)
   for (const r of A.tutte) { r.r.rotation.z = -(A.piste ? strada[r.z < 0 ? 1 : 2] : strada[0]) / r.raggio; r.s.rotation.y = -st * r.sterza; if (A.molle) { const piano = vb.y + Math.sin(vb.bec) * r.x - Math.sin(vb.rol) * r.z; r.s.position.y = r.y0 + mescola(lim(terra(r) - piano, -A.molle, A.molle), -A.molle * 1.15, volo) } }
   if (A.piste) { const d = o.volta * A.carreggiata / 2; strada[1] += (o.v + d) * dt; strada[2] += (o.v - d) * dt; if (dt) A.piste.muovi(strada[1], strada[2]) }

@@ -80,6 +80,18 @@ export const suonaMusica = () => { stato_ = { suona: true, livello: 0, volume: .
 export function festa() { if (!musica) return; stato_ = { suona: true, livello: 1, volume: .26 }; musica.via(0); musica.livello(1, true); musica.volume(.26, 1.2) }
 export const conto = ultimo => C && suona(ultimo ? 81 : 69, 0, ultimo ? .6 : .22, .22, 'square')
 export function presa(n) { if (!C) return; const b = 67 + n * 2; [0, 4, 7, 12, 16].forEach((d, i) => { suona(b + d, i * .07, .5, .2); suona(b + d + 12, i * .07 + .02, .35, .06, 'sine') }); suona(b - 24, 0, .5, .3, 'sine', -7); soffio('highpass', 2600, .5, 0, .5, .10) }
+/** la trombetta a pera: uno o piu' colpi, ognuno con il suo soffio */
+export function trombetta(colpi = 2, tono = 1) {
+  if (!C) return; for (let i = 0; i < colpi; i++) {
+    const t = C.currentTime + i * .19, d = i === colpi - 1 ? .26 : .13, o = C.createOscillator(), o2 = C.createOscillator(), a = C.createBiquadFilter(), g = C.createGain(), f = 330 * tono * (i % 2 ? .8 : 1); a.type = 'bandpass'; a.frequency.value = 1150 * tono; a.Q.value = 1.3; o.type = 'sawtooth'; o2.type = 'square'
+    for (const [x, k] of [[o, 1], [o2, 1.012]]) { x.frequency.setValueAtTime(f * k * .8, t); x.frequency.linearRampToValueAtTime(f * k * 1.06, t + .035); x.frequency.linearRampToValueAtTime(f * k * .86, t + d); x.connect(a); x.start(t); x.stop(t + d + .05) }
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.42, t + .015); g.gain.setValueAtTime(.36, t + d * .7); g.gain.exponentialRampToValueAtTime(.001, t + d + .04); a.connect(g); g.connect(U_) }
+}
+/** la pernacchia del nitro: un ronzio basso che si sgonfia a scatti */
+export function pernacchia(dura = .9) {
+  if (!C) return; const t = C.currentTime, o = C.createOscillator(), a = C.createBiquadFilter(), g = C.createGain(), v = C.createOscillator(), q = C.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(125, t); o.frequency.linearRampToValueAtTime(150, t + dura * .2); o.frequency.exponentialRampToValueAtTime(58, t + dura); a.type = 'lowpass'; a.frequency.setValueAtTime(1500, t); a.frequency.exponentialRampToValueAtTime(420, t + dura); a.Q.value = 3
+  v.type = 'square'; v.frequency.setValueAtTime(31, t); v.frequency.linearRampToValueAtTime(17, t + dura); q.gain.value = .11; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.24, t + .03); g.gain.setValueAtTime(.22, t + dura * .75); g.gain.linearRampToValueAtTime(0, t + dura); v.connect(q); q.connect(g.gain); const fine = C.createGain(); fine.gain.setValueAtTime(1, t + dura - .05); fine.gain.linearRampToValueAtTime(0, t + dura); o.connect(a); a.connect(g); g.connect(fine); fine.connect(U_); o.start(t); v.start(t); o.stop(t + dura + .02); v.stop(t + dura + .02)
+}
 export const botta = f => { if (C) { suona(34, 0, .25, Math.min(.35, f * .06), 'sine', -9); soffio('lowpass', 1400, .8, 0, .22, Math.min(.4, f * .07)) } }
 export function fanfara() { if (!C) return; [[60, 0, .18], [60, .2, .1], [60, .32, .1], [65, .44, .3], [69, .76, .3], [72, 1.08, .3], [69, 1.4, .16], [72, 1.58, 1.4]].forEach(([m, t, d]) => { for (const [k, v, y] of [[0, .13, 'sawtooth'], [-12, .1, 'sawtooth'], [7, .035, 'triangle'], [4, .05, 'triangle']]) suona(m + k, t, d + .22, v, y) }) }
 export function muto(m) { acceso = !m; if (C) U_.gain.setTargetAtTime(m ? 0 : .8, C.currentTime, .05) }
