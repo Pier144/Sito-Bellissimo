@@ -13,7 +13,7 @@ TIPI = {5126: '<f4', 5125: '<u4', 5123: '<u2', 5121: 'u1'}; COMP = {'SCALAR': 1,
 def leggi(i):
     c = J['accessors'][i]; b = J['bufferViews'][c['bufferView']]; k = COMP[c['type']]; return np.frombuffer(BIN, TIPI[c['componentType']], c['count'] * k, b.get('byteOffset', 0) + c.get('byteOffset', 0)).reshape(-1, k)
 # dove si piantano le quattro bandiere prese: avanti, di lato. L'altezza si misura sul modello
-BANDIERE = {'KARST_X2_COUPE': (.25, .52, -.95, .52), 'MAGLIO_T8': (1.2, .95, -.15, .95), 'STRALE_FENDENTE': (.05, .42, -.75, .42), 'VALLO_CORVO': (1.2, 1.3, -2.6, 1.3), 'VALLO_FALARICA': (1.5, .72, .75, .72), 'VALLO_MULO': (4.0, .95, 2.85, .95), 'VALLO_ONAGRO': (-.5, .75, -2.5, .75), 'VALLO_SCUTO': (1.1, .85, -2.7, .85), 'VALLO_VELITE': (.45, .55, -.7, .55)}[NOME]
+BANDIERE = {'AURIGA_R6': (-.30, .51, -1.50, .50), 'KARST_X2_COUPE': (.25, .52, -.95, .52), 'MAGLIO_T8': (1.2, .95, -.15, .95), 'STRALE_FENDENTE': (.05, .42, -.75, .42), 'VALLO_CORVO': (1.2, 1.3, -2.6, 1.3), 'VALLO_FALARICA': (1.5, .72, .75, .72), 'VALLO_MULO': (4.0, .95, 2.85, .95), 'VALLO_ONAGRO': (-.5, .75, -2.5, .75), 'VALLO_SCUTO': (1.1, .85, -2.7, .85), 'VALLO_VELITE': (.45, .55, -.7, .55)}[NOME]
 DENTRO = {'interni', 'Vano truppe'}
 vetro = lambda m: MAT[m].get('tipo') == 'vetro'
 srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)

@@ -164,7 +164,7 @@ traguardo. Presa l'ultima bandiera il nitro resta acceso fino all'arrivo.
 
 ### Con la scelta del veicolo (`red-flag/garage/`)
 
-Stessa corsa, stesso codice, ma prima di partire si sceglie tra dieci veicoli della
+Stessa corsa, stesso codice, ma prima di partire si sceglie tra undici veicoli della
 raccolta e una macchina da clown. L'indirizzo di prima resta com'era, sempre col KARST X4. Aggiungendo
 `#fendente`, `#onagro` e cosi' via si apre la pagina con quel veicolo gia' pronto;
 senza, torna l'ultimo usato. Si cambia anche dalla pausa e dal traguardo.
