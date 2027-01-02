@@ -13,7 +13,7 @@ TIPI = {5126: '<f4', 5125: '<u4', 5123: '<u2', 5121: 'u1'}; COMP = {'SCALAR': 1,
 def leggi(i):
     c = J['accessors'][i]; b = J['bufferViews'][c['bufferView']]; k = COMP[c['type']]; return np.frombuffer(BIN, TIPI[c['componentType']], c['count'] * k, b.get('byteOffset', 0) + c.get('byteOffset', 0)).reshape(-1, k)
 # dove si piantano le quattro bandiere prese: avanti, di lato. L'altezza si misura sul modello
-BANDIERE = {'AURIGA_R6': (-.30, .51, -1.50, .50), 'KARST_X2_COUPE': (.25, .52, -.95, .52), 'MAGLIO_T8': (1.2, .95, -.15, .95), 'STRALE_FENDENTE': (.05, .42, -.75, .42), 'VALLO_CORVO': (1.2, 1.3, -2.6, 1.3), 'VALLO_FALARICA': (1.5, .72, .75, .72), 'VALLO_MULO': (4.0, .95, 2.85, .95), 'VALLO_ONAGRO': (-.5, .75, -2.5, .75), 'VALLO_SCUTO': (1.1, .85, -2.7, .85), 'VALLO_VELITE': (.45, .55, -.7, .55)}[NOME]
+BANDIERE = {'AURIGA_R6': (-.30, .51, -1.50, .50), 'KARST_X4': (-.14, .63, -1.76, .63), 'KARST_X2_COUPE': (.25, .52, -.95, .52), 'MAGLIO_T8': (1.2, .95, -.15, .95), 'STRALE_FENDENTE': (.05, .42, -.75, .42), 'VALLO_CORVO': (1.2, 1.3, -2.6, 1.3), 'VALLO_FALARICA': (1.5, .72, .75, .72), 'VALLO_MULO': (4.0, .95, 2.85, .95), 'VALLO_ONAGRO': (-.5, .75, -2.5, .75), 'VALLO_SCUTO': (1.1, .85, -2.7, .85), 'VALLO_VELITE': (.45, .55, -.7, .55)}[NOME]
 DENTRO = {'interni', 'Vano truppe'}
 vetro = lambda m: MAT[m].get('tipo') == 'vetro'
 srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)
@@ -35,6 +35,7 @@ for nd in J['nodes']:
         T = I[L == e]; e = int(e); parte = 'corpo'
         if 0 < e <= 2 * NR:
             k = (e - 1) // 2; parte = f'ruota{k}' if e % 2 else 'coda' if 'snodo' in G and RU[k].get('dietro', RU[k]['centro'][0] < G['snodo']['punto'][0]) else 'corpo'
+        elif 160 <= e < 200 and G.get('aero'): parte = f'mobile{e - 160}'
         elif 200 <= e < 240: parte = f'folle{e - 200}'
         elif e == 240: parte = 'maglia'
         elif e == 241: continue
@@ -59,7 +60,9 @@ def visibili(chiavi, ostacoli):
                 if visto >= serve: ok[i] = True; break
         via += (~ok).sum(); pezzi[k] = (P[ok], A[ok])
     return via
-fuori = [k for k in pezzi if k[0] in ('corpo', 'coda')]; prima = sum(len(pezzi[k][0]) for k in fuori); print(NOME, 'triangoli', prima, 'nascosti', visibili(fuori, [k for k in pezzi if k[0] != 'maglia']), flush=True)
+ESTERNO = lambda q: q in ('corpo', 'coda') or q.startswith('mobile')      # le parti mobili si alleggeriscono insieme alla carrozzeria
+# quello che le parti mobili coprono da ferme si vede quando si aprono: lo sguardo le attraversa, e loro non si nascondono a vicenda
+fuori = [k for k in pezzi if ESTERNO(k[0])]; prima = sum(len(pezzi[k][0]) for k in fuori); print(NOME, 'triangoli', prima, 'nascosti', visibili(fuori, [k for k in pezzi if k[0] != 'maglia' and not k[0].startswith('mobile')]), flush=True)
 
 # ---------- ruote: un modello per tipo, quelle di destra sono le stesse girate ----------
 def tipo_di(nomi, centri, raggi, chiave):
@@ -119,11 +122,12 @@ class Pezzo:
     def chiudi(s):
         P, N, C, M = (np.concatenate([x[i] for x in s.L]) for i in range(4)); _, i, inv = np.unique(np.concatenate([np.round(P * 1e4), np.round(N * 60), np.round(C / [1, 1, 1, 4]), M], 1).astype('i4'), axis=0, return_index=True, return_inverse=True); I = inv.ravel().reshape(-1, 3); I = I[(I[:, 0] != I[:, 1]) & (I[:, 1] != I[:, 2]) & (I[:, 0] != I[:, 2])]
         _, pr = np.unique(I.ravel(), return_index=True); ordine = I.ravel()[np.sort(pr)]; nuovo = np.empty(len(i), 'i8'); nuovo[ordine] = np.arange(len(ordine)); i = i[ordine]; return P[i], N[i], C[i], M[i], nuovo[I]
-fuori = [k for k in pezzi if k[0] in ('corpo', 'coda') and len(pezzi[k][0])]; Q = quote(fuori, TETTO, lambda k: .32 if k[1] in DENTRO else .45 if k[1] == 'meccanica' else 1); parti = {}
+fuori = [k for k in pezzi if ESTERNO(k[0]) and len(pezzi[k][0])]; Q = quote(fuori, TETTO, lambda k: .32 if k[1] in DENTRO else .45 if k[1] == 'meccanica' else 1); parti = {}
 for k in fuori:
     r = semplifica(*pezzi[k], Q[k])
     if r is None: continue
-    if vetro(k[2]): nome = 'vetri' if k[0] == 'corpo' else 'vetri_coda'
+    if k[0].startswith('mobile'): nome = k[0] + ('_vetro' if vetro(k[2]) else '')
+    elif vetro(k[2]): nome = 'vetri' if k[0] == 'corpo' else 'vetri_coda'
     else: nome = next(f'{k[0]}{i}' for i in range(20) if len(parti.get(f'{k[0]}{i}', ())) < 105000)
     parti.setdefault(nome, Pezzo()).metti(r, k[2])
 peso_r = sum(r * q for _, _, r, q in modelli)
@@ -139,9 +143,11 @@ if 'cingoli' in G:
         if s is not None: parti.setdefault('maglia', Pezzo()).metti(s, k[2])
     c = G['cingoli']; H['cingoli'] = {'via': np.round(np.array(c['via'])[::4], 4).tolist(), 'maglie': c['maglie'], 'mezzeria': c['mezzeria']}
 if 'snodo' in G: H['snodo'] = G['snodo']['punto']
+if G['dati'].get('assetto'): H['assetto'] = G['dati']['assetto']
+if G.get('aero'): H['aero'] = G['aero']      # perni e corse, li muove js/aerodinamica.js
 
 # ---------- le bandiere sul tetto ----------
-F = np.concatenate([pezzi[k][0] for k in fuori if k[1] not in DENTRO]); b = BVHTree.FromPolygons(F.reshape(-1, 3).tolist(), np.arange(len(F) * 3).reshape(-1, 3).tolist()); x0, z0, x1, z1 = BANDIERE; H['tetto'] = []
+F = np.concatenate([pezzi[k][0] for k in fuori if k[1] not in DENTRO and not k[0].startswith('mobile')]); b = BVHTree.FromPolygons(F.reshape(-1, 3).tolist(), np.arange(len(F) * 3).reshape(-1, 3).tolist()); x0, z0, x1, z1 = BANDIERE; H['tetto'] = []
 for x, z in ((x0, z0), (x1, z1), (x0, -z0), (x1, -z1)):       # nello stesso ordine del KARST X4
     y = [q[0].y for d in (-.06, 0, .06) for e in (-.06, 0, .06) for q in [b.ray_cast((x + d, 9, z + e), (0, -1, 0))] if q[0] is not None]; H['tetto'].append([x, round(float(np.median(y)), 3), z])
 print('bandiere', H['tetto'])

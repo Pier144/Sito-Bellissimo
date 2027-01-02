@@ -61,6 +61,13 @@ function suona(m, quando, dura, vol, tipo = 'triangle', scivola = 0) { const o =
 /** il turbo che si carica: un tono che sale, zitto quando la carica e' a zero */
 export function carica(k) { if (!C) return; const t = C.currentTime; sale.frequency.setTargetAtTime(170 * 2 ** (k * 2), t, .04); saleG.gain.setTargetAtTime(k > .05 ? .018 + .035 * k : 0, t, .05) }
 export function scatto(k) { if (!C) return; const s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(), t = C.currentTime; s.buffer = rumoreB; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(3600, t + .28); f.frequency.exponentialRampToValueAtTime(700, t + 1.1); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.30 + .2 * k, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + 1.15); s.connect(f); f.connect(g); g.connect(U_); s.start(t, 0, 1.2); suona(41, 0, .45, .3, 'sine', -12); schiocco(.25, .02) }
+/** le parti mobili: k quanto lavorano i martinetti, e quanto girano le eliche del drone, da 0 a 1 */
+let serv = null
+export function servo(k, e = 0) {
+  if (!C || (!serv && k < .02 && e < .02)) return; const t = C.currentTime
+  if (!serv) { const g = C.createGain(), f = C.createBiquadFilter(), h = C.createGain(), l = C.createBiquadFilter(); g.gain.value = h.gain.value = 0; f.type = 'bandpass'; f.frequency.value = 620; f.Q.value = .8; l.type = 'lowpass'; l.frequency.value = 1900; const o = [1, 2.98].map((m, i) => { const x = C.createOscillator(), v = C.createGain(); x.type = i ? 'triangle' : 'sawtooth'; v.gain.value = i ? .22 : .6; x.connect(v).connect(f); x.start(); return [x.frequency, m] }), p = [0, 21, -27, 45].map(d => { const x = C.createOscillator(); x.type = 'sawtooth'; x.detune.value = d; x.connect(l); x.start(); return x.frequency }); f.connect(g).connect(U_); l.connect(h).connect(U_); serv = { g: g.gain, h: h.gain, o, p } }
+  serv.g.setTargetAtTime(.085 * k, t, .03); serv.o.forEach(([f, m]) => f.setTargetAtTime((185 + 120 * k) * m, t, .07)); serv.h.setTargetAtTime(.022 * e, t, .15); serv.p.forEach((f, i) => f.setTargetAtTime((120 + 95 * e) * (1 + .012 * Math.sin(t * (1.3 + i * .4) + i)), t, .12))
+}
 /** il getto del nitro finche' spinge: k da 0 a 1 */
 export function nitro(k) { if (!C) return; const t = C.currentTime; getto.r.frequency.setTargetAtTime(500 + 1100 * k + Math.random() * 160 * k, t, .05); getto.g.gain.setTargetAtTime(.20 * k, t, .05); cupo.g.gain.setTargetAtTime(k * (.42 + Math.random() * .16), t, .04) }
 /** tuffo nel fango, piu' forte se si arriva veloci */

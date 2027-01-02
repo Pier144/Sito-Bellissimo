@@ -159,8 +159,8 @@ traguardo. Presa l'ultima bandiera il nitro resta acceso fino all'arrivo.
   permette, li' serve aggiungere la pagina alla schermata Home.
 - `lib/` contiene three.js r183 (licenza MIT), servito da qui. Unico mini-sito con una libreria.
 - `dati/karst.bin.gz` e' la versione leggera dell'auto (1,5 MB). Per rifarla, o per
-  un altro veicolo, si usa `strumenti/esporta_auto.py` con Blender (istruzioni in
-  testa al file) e poi si comprime il risultato con `gzip -9`.
+  un altro veicolo, si usa `strumenti/esporta_leggera.py` con Blender (istruzioni in
+  testa al file) e poi si comprime il risultato con `gzip -9`. Il vecchio `esporta_auto.py` non porta le parti mobili.
 
 ### Con la scelta del veicolo (`red-flag/garage/`)
 
@@ -175,8 +175,11 @@ senza, torna l'ultimo usato. Si cambia anche dalla pausa e dal traguardo.
   `strumenti/esporta_leggera.py`, che parte da `web/modello_tel.glb` del veicolo, piu' `gzip -9`.
 - La CIRCO Pernacchia (`#clown`) nasce tutta da `strumenti/clown.py`, che scrive modello e profilo. `clown: true`
   le da' trombetta, pernacchia del nitro, coriandoli e molleggio; chiavetta e palloncini sono i `mobili` del file.
+- `js/aerodinamica.js` muove le parti mobili (ala della Fendente, snorkel della KARST X4, scudi dello Scuto, drone del Velite
+  e cosi' via) secondo velocita', freno, nitro, terreno, buio e soste. `servo()` in `js/suono.js` ne fa il ronzio. E' una copia di
+  quello in `Veicoli/visualizzatore/pagina/guida/`, i due vanno tenuti uguali. Le parti sono la voce `aero` del file del modello.
 - `img/garage/<id>.webp`: profili tutti alla stessa scala.
-- A ogni pubblicazione si alza `?v=` in `red-flag/index.html` e `red-flag/garage/index.html`, altrimenti
+- A ogni pubblicazione si alza `?v=` in `index.html`, `garage/index.html` e `circo/index.html` di `red-flag/`, altrimenti
   per dieci minuti il browser puo' mescolare file vecchi e nuovi. Una prova controlla che siano uguali.
 - `js/motore.js` viene dal visualizzatore dei Veicoli e `js/voce.worker.js` ne ricava i giri di
   motore di V12, V8 e diesel. Le KARST, il Velite e il MAGLIO usano la voce a scoppi del gioco.

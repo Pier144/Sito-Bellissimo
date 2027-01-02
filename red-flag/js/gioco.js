@@ -160,6 +160,9 @@ function scena3d(dt, subito) {
   strada[0] += o.v * dt; const st = Math.atan(o.sterzo * Math.min(4.2, A.passo) / (13 + o.v * o.v * .062)) * 1.6 + lim(-o.deriva * .03, -.2, .2)
   for (const r of A.tutte) { r.r.rotation.z = -(A.piste ? strada[r.z < 0 ? 1 : 2] : strada[0]) / r.raggio; r.s.rotation.y = -st * r.sterza; if (A.molle) { const piano = vb.y + Math.sin(vb.bec) * r.x - Math.sin(vb.rol) * r.z; r.s.position.y = r.y0 + mescola(lim(terra(r) - piano, -A.molle, A.molle), -A.molle * 1.15, volo) } }
   if (A.piste) { const d = o.volta * A.carreggiata / 2; strada[1] += (o.v + d) * dt; strada[2] += (o.v - d) * dt; if (dt) A.piste.muovi(strada[1], strada[2]) }
+  A.aria(dt, o.v, fase === 'corsa' || fase === 'fine' ? (o.frena ? 1 : 0) : 0, nitro, { sterrato: o.fuori, fango: o.fango, notte: U.fari.value, gas: Math.max(0, o.acc) / 5, salita: Math.sin(vb.bec), sterzo: -st / .30, mira: -st / .30 })
+  if (A.assetto) A.cassa.position.y += A.assetto * A.aero.c.sterrato
+  suono.servo(A.aero ? A.aero.lavoro : 0, A.aero?.usa.has('elica') ? A.aero.valore('uscita') : 0)
   for (const g of A.code) g.rotation.y += (lim(st * 1.3, -.5, .5) - g.rotation.y) * m(4)
   ombra += (statico(o.x, o.z, vb.y) - ombra) * m(7); U.ombra.value = mescola(.06, 1, ombra); UA.stop.value += ((o.frena || fase !== 'corsa' ? 1 : 0) - UA.stop.value) * m(14); const giroFatto = fase === 'attesa' ? 0 : lim(o.prog / LUNGHEZZA, 0, 1); UA.polvere.value = mescola(.25, .85, giroFatto); if (dt || subito) ora(liscio(.28, .95, giroFatto)); fari.position.set(o.x + ca * A.muso, vb.y + 1.15, o.z + sa * A.muso); fari.target.position.set(o.x + ca * 22, vb.y + .1 + Math.sin(vb.bec) * 18, o.z + sa * 22)
 

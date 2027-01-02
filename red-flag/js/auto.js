@@ -1,6 +1,7 @@
 // L'auto: legge dati/<nome>.bin.gz (vedi strumenti/esporta_auto.py ed esporta_leggera.py) e la anima.
 import * as T from 'three'
 import { U, NEBBIA, LUCI, TINTA } from './mondo.js'
+import { Aerodinamica } from './aerodinamica.js'
 export const UA = { polvere: { value: .25 }, fango: { value: 0 }, stop: { value: 0 }, tP: { value: null }, scala: { value: 1 } }
 
 const TESTA_V = 'uniform float uScala; attribute vec4 mat; attribute vec4 tinta; varying vec4 vMt, vTi; varying vec3 vL;\n'
@@ -69,6 +70,10 @@ export async function caricaAuto(nome, avanza) {
   if (H.scorta) { const sc = pezzo(G.ruota, opaco, dentro); sc.matrixAutoUpdate = false; sc.matrix.fromArray(H.scorta).scale(new T.Vector3(k, k, k)) }
   // pezzi che si muovono da soli: la chiavetta gira, i palloncini ondeggiano
   const mobili = (H.mobili ?? []).map(q => { const g = new T.Group(); g.position.fromArray(q.pos); pezzo(G[q.nome], opaco, g); dentro.add(g); return { g, gira: q.gira } })
+  // parti mobili: seguono velocita', terreno, buio e soste. Nel gioco si va piano, quindi 160 km/h valgono i 240 del veicolo vero
+  const aero = H.aero && new Aerodinamica(H.aero, {}, 1.5), ali = (H.aero ?? []).map((q, i) => { const g = new T.Group(); g.matrixAutoUpdate = false; if (G['mobile' + i]) pezzo(G['mobile' + i], opaco, g); if (G[`mobile${i}_vetro`]) pezzo(G[`mobile${i}_vetro`], vetro, g).renderOrder = 3; (q.dietro ? dietro : dentro).add(g); return g })
+  if (H.assetto) aero?.usa.add('sterrato')
+  const aria = (dt, v, freno, nitro, attorno) => { if (!aero) return; aero.passo(dt, v, freno, nitro, attorno); ali.forEach((g, i) => { g.matrix.fromArray(aero.M[i]); g.matrixWorldNeedsUpdate = true }) }; aria(0, 0, 0, 0)
   const ruote = tutte.filter(r => !r.folle && !r.interna), est = x => [-1, 1].map(s => ruote.find(r => r.x === x && r.z * s > 0)), piste = H.cingoli && cingoli(G, opaco, H, k); if (piste) { tutto.add(piste.I); piste.muovi(0, 0) }
-  return { tutto, cassa, dentro, mobili, tutte, ruote, raggio, code, piste, angoli: [...est(x0), ...est(x1)], passo: x0 - x1, carreggiata: Math.abs(est(x0)[1].z - est(x0)[0].z), molle: piste ? 0 : .13 * Math.min(1.5, raggio / .44), scala: k / 3.2, muso: max[0], lungo: min[0] / -2.67, largo: max[2] / 1.09, tetto: H.tetto ?? [[-.14, 1.99, .63], [-1.76, 1.99, .63], [-.14, 1.99, -.63], [-1.76, 1.99, -.63]] }
+  return { tutto, cassa, dentro, mobili, aero, aria, assetto: H.assetto ?? 0, tutte, ruote, raggio, code, piste, angoli: [...est(x0), ...est(x1)], passo: x0 - x1, carreggiata: Math.abs(est(x0)[1].z - est(x0)[0].z), molle: piste ? 0 : .13 * Math.min(1.5, raggio / .44), scala: k / 3.2, muso: max[0], lungo: min[0] / -2.67, largo: max[2] / 1.09, tetto: H.tetto ?? [[-.14, 1.99, .63], [-1.76, 1.99, .63], [-.14, 1.99, -.63], [-1.76, 1.99, -.63]] }
 }
