@@ -162,10 +162,10 @@ traguardo. Presa l'ultima bandiera il nitro resta acceso fino all'arrivo.
   un altro veicolo, si usa `strumenti/esporta_leggera.py` con Blender (istruzioni in
   testa al file) e poi si comprime il risultato con `gzip -9`. Il vecchio `esporta_auto.py` non porta le parti mobili.
 
-### Con la scelta del veicolo (`red-flag/garage/`)
+### La scelta del veicolo
 
-Stessa corsa, stesso codice, ma prima di partire si sceglie tra undici veicoli della
-raccolta e una macchina da clown. L'indirizzo di prima resta com'era, sempre col KARST X4. Aggiungendo
+La pagina principale e' il garage: prima di partire si sceglie tra undici veicoli della
+raccolta e una macchina da clown. Il vecchio indirizzo `red-flag/garage/` rimanda qui e si porta dietro il veicolo. Aggiungendo
 `#fendente`, `#onagro` e cosi' via si apre la pagina con quel veicolo gia' pronto;
 senza, torna l'ultimo usato. Si cambia anche dalla pausa e dal traguardo.
 
@@ -179,7 +179,7 @@ senza, torna l'ultimo usato. Si cambia anche dalla pausa e dal traguardo.
   e cosi' via) secondo velocita', freno, nitro, terreno, buio e soste. `servo()` in `js/suono.js` ne fa il ronzio. E' una copia di
   quello in `Veicoli/visualizzatore/pagina/guida/`, i due vanno tenuti uguali. Le parti sono la voce `aero` del file del modello.
 - `img/garage/<id>.webp`: profili tutti alla stessa scala.
-- A ogni pubblicazione si alza `?v=` in `index.html`, `garage/index.html` e `circo/index.html` di `red-flag/`, altrimenti
+- A ogni pubblicazione si alza `?v=` in `index.html` e `circo/index.html` di `red-flag/`, altrimenti
   per dieci minuti il browser puo' mescolare file vecchi e nuovi. Una prova controlla che siano uguali.
 - `js/motore.js` viene dal visualizzatore dei Veicoli e `js/voce.worker.js` ne ricava i giri di
   motore di V12, V8 e diesel. Le KARST, il Velite e il MAGLIO usano la voce a scoppi del gioco.

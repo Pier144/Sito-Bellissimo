@@ -4,7 +4,7 @@ import * as mappa from './mondo.js'
 import { caricaAuto, UA } from './auto.js'
 import { bandieraPista, bandieraAuto, sventola, Particelle, granelli, mulinello, onda, bagliore, getti } from './effetti.js'
 import { nuovaAuto, passo, nuoveBandiere, tocca, SOGLIA } from './guida.js'
-import { VEICOLI, KARST, pregi } from './veicoli.js'
+import { VEICOLI, KARST, pregi, CARTELLE } from './veicoli.js'
 import { MAPPA, TRATTO, LUNGHEZZA, punto, quota, lim, liscio, mescola } from './pista.js'
 import { nuovaFrana, passoFrana, FRANA } from './frana.js'
 import { crollo, nuvolone } from './crollo.js'
@@ -24,7 +24,7 @@ function ora(k) {
   if (ambienti.length) S.environment = ambienti[Math.round(k * (ambienti.length - 1))]
 }
 
-// ---------- veicolo: nella pagina di garage/ si sceglie, altrove e' sempre il KARST X4 ----------
+// ---------- veicolo: nella pagina principale e nel circo si sceglie ----------
 const GARAGE = !!$('#scelta'), cerca = id => VEICOLI.find(v => v.id === id), ricorda = id => { try { if (id) localStorage.setItem('rally-veicolo', id); return localStorage.getItem('rally-veicolo') } catch { return null } }
 let mio = (GARAGE && (cerca(location.hash.slice(1)) ?? cerca(ricorda()))) || KARST, VMAX = mio.c.vmax
 
@@ -249,6 +249,7 @@ function inPista(v, a) { if (A) S.remove(A.tutto); A = a; tetto = a.tetto; UA.sc
 let voluto = mio.id
 const via = (t, si) => { $('#via').textContent = t; $('#via').disabled = !si }
 function scheda(v) {
+  const m = $('#modello'); if (m) { m.hidden = !CARTELLE[v.id]; m.href = 'modelli/#' + (CARTELLE[v.id] ?? '') }
   $('#nome').textContent = v.nome; $('#tipo').textContent = `${v.tipo}. ${v.detto}`; $('#pregi').innerHTML = pregi(v).map(([n, k]) => `<li><span>${n}</span><i role="img" aria-label="${Math.round(k * 10)} su 10"><b style="width:${(k * 100).toFixed(0)}%"></b></i></li>`).join('')
   for (const b of $('#parco').children) { const si = b.dataset.id === v.id; b.setAttribute('aria-pressed', si); if (si) { const p = $('#parco'); p.scrollTo({ left: b.offsetLeft - (p.clientWidth - b.offsetWidth) / 2, behavior: calmo ? 'auto' : 'smooth' }) } }
 }

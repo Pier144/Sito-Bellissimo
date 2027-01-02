@@ -82,7 +82,10 @@ h2 { font: italic 900 clamp(38px, 11.5vw, 82px)/.92 var(--stretto); letter-spaci
 #pausa { position: fixed; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 24px; background: rgba(27,18,12,.66); }
 #pausa .tasti { justify-content: center; }
 
-/* garage/, la pagina dove si sceglie il veicolo */
+#modello { display: block; width: fit-content; margin: 10px 0 0; padding: 8px 0; color: inherit; font: 600 18px/1.2 var(--stretto); text-underline-offset: 4px; }
+#modello[hidden] { display: none; }
+@media (max-height: 480px) { #modello { margin: 2px 0 0; padding: 4px 0; font-size: 16px; } }
+/* la scelta del veicolo */
 .garage #inizio h1 { font-size: clamp(30px, 8.6vw, 44px); line-height: 1; }
 .garage #inizio h1 span { display: inline; }
 .garage #inizio { padding-top: 90px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }

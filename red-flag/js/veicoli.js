@@ -1,4 +1,4 @@
-// I veicoli che si possono scegliere in garage/. Solo dati: li leggono il gioco, la pagina e le prove.
+// I veicoli che si possono scegliere nella pagina principale. Solo dati: li leggono il gioco, la pagina e le prove.
 // vmax m/s, turbo m/s in piu', spinta e presa rispetto al KARST X4, fuori = m/s fuori strada, fango = m/s persi nel fango,
 // clown = trombetta, coriandoli e molleggio. corpo = mezza larghezza, semi = quanto il muso sporge dal centro oltre a quella, peso da 3 in su sbriciola i massi, vista = distanza della camera.
 const V = (id, nome, tipo, detto, c, voce, vista) => ({ id, art: ['coupe', 'fendente', 'clown', 'auriga'].includes(id) ? 'la' : 'il', nome, tipo, detto, voce, vista, c: { vmax: 28.5, turbo: 10, spinta: 1, presa: 1, fuori: 20, fango: 4, corpo: 1.05, semi: 0, peso: 1, ...c } })
@@ -17,5 +17,7 @@ export const VEICOLI = [
   V('onagro', 'VALLO Onagro', 'Carro da battaglia', 'I massi della frana li sbriciola, non li schiva.', { vmax: 25.5, turbo: 11, spinta: .85, presa: 1, fuori: 25, fango: .5, corpo: 1.85, semi: 2, peso: 4 }, { nome: 'diesel_v12', volume: .47, intona: 1 }, 1.6),
 ]
 export const KARST = VEICOLI[0]
+/** la cartella di ognuno in modelli/, dove si guarda da vicino. La Pernacchia esiste solo nel gioco */
+export const CARTELLE = { karst: 'KARST_X4', coupe: 'KARST_X2_COUPE', fendente: 'STRALE_FENDENTE', auriga: 'AURIGA_R6', velite: 'VALLO_VELITE', maglio: 'MAGLIO_T8', scuto: 'VALLO_SCUTO', falarica: 'VALLO_FALARICA', mulo: 'VALLO_MULO', corvo: 'VALLO_CORVO', onagro: 'VALLO_ONAGRO' }
 /** i tre pregi da mostrare, da 0 a 1 */
 export const pregi = ({ c }) => [['Velocità', (c.vmax + (c.turbo - 10) * .5 - 21) / 13], ['Tenuta', (c.presa - .7) / .6], ['Fuoristrada', (c.fuori - c.fango * .5 - 5) / 20]].map(([n, v]) => [n, Math.min(1, Math.max(.08, v))])
