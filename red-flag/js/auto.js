@@ -49,13 +49,14 @@ function cingoli(G, m, H, k) {
 }
 
 let opaco, vetro
-export async function caricaAuto(nome, avanza) {
-  const d = await scarica(`dati/${nome}.bin.gz`, avanza), n = new DataView(d).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(d, 4, n))), o0 = 4 + n, k = H.raggio
+/** intero: il modello completo di dati/pieni/, per i computer. Stesso formato, con normali a 16 bit e indici a 32. */
+export async function caricaAuto(nome, avanza, intero = false) {
+  const d = await scarica(`dati/${intero ? 'pieni/' : ''}${nome}.bin.gz`, avanza), n = new DataView(d).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(d, 4, n))), o0 = 4 + n, k = H.raggio
   UA.tP.value ??= new T.TextureLoader().load('img/terreno_rilievo.webp', t => { t.wrapS = t.wrapT = T.RepeatWrapping; t.needsUpdate = true })
   opaco ??= innesta(new T.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: .05, side: T.DoubleSide, envMapIntensity: 1.15 })); vetro ??= innesta(new T.MeshPhysicalMaterial({ transparent: true, depthWrite: false, clearcoat: 0, envMapIntensity: 1.3 }), true)
   const G = {}; for (const p of H.parti) {
     const g = new T.BufferGeometry(), a = (T_, q, m, i, norm = true) => new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new T_(d, o0 + q, p.nv * m), m), i, 0, norm)
-    g.setAttribute('position', a(Int16Array, p.pos, 4, 3)); g.setAttribute('normal', a(Int8Array, p.nor, 4, 3)); g.setAttribute('tinta', new T.BufferAttribute(new Uint8Array(d, o0 + p.col, p.nv * 4), 4, true)); g.setAttribute('mat', new T.BufferAttribute(new Uint8Array(d, o0 + p.mat, p.nv * 4), 4, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(d, o0 + p.idx, p.ni), 1)); g.computeBoundingSphere(); G[p.nome] = g }
+    g.setAttribute('position', a(Int16Array, p.pos, 4, 3)); g.setAttribute('normal', a(H.pieno ? Int16Array : Int8Array, p.nor, 4, 3)); g.setAttribute('tinta', new T.BufferAttribute(new Uint8Array(d, o0 + p.col, p.nv * 4), 4, true)); g.setAttribute('mat', new T.BufferAttribute(new Uint8Array(d, o0 + p.mat, p.nv * 4), 4, true)); g.setIndex(new T.BufferAttribute(new (H.pieno ? Uint32Array : Uint16Array)(d, o0 + p.idx, p.ni), 1)); g.computeBoundingSphere(); G[p.nome] = g }
   // il file del KARST X4 e' il primo fatto e ha le quattro ruote per nome, gli altri hanno un elenco
   const R = Array.isArray(H.ruote) ? H.ruote : ['AS', 'AD', 'PS', 'PD'].map(q => ({ tipo: 'ruota', pos: H.ruote[q], r: .44, gira: q[1] === 'D', sterza: q[0] === 'A' })), portanti = R.filter(r => !r.folle), raggio = Array.isArray(H.ruote) ? portanti[0].pos[1] : .44, X = [...new Set(portanti.map(r => r.pos[0]))], x0 = Math.max(...X), x1 = Math.min(...X), fermi = portanti.filter(r => !r.sterza).map(r => r.pos[0]), xf = fermi.reduce((a, b) => a + b, 0) / fermi.length
   const min = H.dati?.min ?? [-2.67, .27, -1.09], max = H.dati?.max ?? [2.5, 2.3, 1.09]
@@ -75,5 +76,5 @@ export async function caricaAuto(nome, avanza) {
   if (H.assetto) aero?.usa.add('sterrato')
   const aria = (dt, v, freno, nitro, attorno) => { if (!aero) return; aero.passo(dt, v, freno, nitro, attorno); ali.forEach((g, i) => { g.matrix.fromArray(aero.M[i]); g.matrixWorldNeedsUpdate = true }) }; aria(0, 0, 0, 0)
   const ruote = tutte.filter(r => !r.folle && !r.interna), est = x => [-1, 1].map(s => ruote.find(r => r.x === x && r.z * s > 0)), piste = H.cingoli && cingoli(G, opaco, H, k); if (piste) { tutto.add(piste.I); piste.muovi(0, 0) }
-  return { tutto, cassa, dentro, mobili, aero, aria, assetto: H.assetto ?? 0, tutte, ruote, raggio, code, piste, angoli: [...est(x0), ...est(x1)], passo: x0 - x1, carreggiata: Math.abs(est(x0)[1].z - est(x0)[0].z), molle: piste ? 0 : .13 * Math.min(1.5, raggio / .44), scala: k / 3.2, muso: max[0], lungo: min[0] / -2.67, largo: max[2] / 1.09, tetto: H.tetto ?? [[-.14, 1.99, .63], [-1.76, 1.99, .63], [-.14, 1.99, -.63], [-1.76, 1.99, -.63]] }
+  return { intero, tutto, cassa, dentro, mobili, aero, aria, assetto: H.assetto ?? 0, tutte, ruote, raggio, code, piste, angoli: [...est(x0), ...est(x1)], passo: x0 - x1, carreggiata: Math.abs(est(x0)[1].z - est(x0)[0].z), molle: piste ? 0 : .13 * Math.min(1.5, raggio / .44), scala: k / 3.2, muso: max[0], lungo: min[0] / -2.67, largo: max[2] / 1.09, tetto: H.tetto ?? [[-.14, 1.99, .63], [-1.76, 1.99, .63], [-.14, 1.99, -.63], [-1.76, 1.99, -.63]] }
 }

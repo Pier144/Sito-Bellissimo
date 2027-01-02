@@ -173,6 +173,11 @@ senza, torna l'ultimo usato. Si cambia anche dalla pausa e dal traguardo.
   fango, ingombro, peso). Chi ha `peso` da 3 in su sbriciola i massi della frana.
 - `dati/<id>.bin.gz`: modelli da 1,1-1,5 MB, scaricati solo quando si scelgono. Si rifanno con
   `strumenti/esporta_leggera.py`, che parte da `web/modello_tel.glb` del veicolo, piu' `gzip -9`.
+- `dati/pieni/<id>.bin.gz`: gli stessi veicoli senza semplificazioni, solo per i computer. Si parte sempre dal modello leggero e quello
+  intero lo sostituisce appena arriva, anche in corsa (`migliora` in `js/gioco.js`). Se disegnarlo costa piu' di 13 ms si torna al leggero
+  fino alla chiusura della scheda, `?leggeri` nell'indirizzo lo impone. Il telefono non li scarica mai. Si rifanno con lo stesso
+  `esporta_leggera.py` e la parola `pieno` in fondo, che toglie solo i triangoli invisibili da fuori. La Pernacchia ha un modello solo.
+- Le torrette a tiro diretto si modellano un po' di lato, e l'esportatore le raddrizza: in corsa puntano avanti.
 - La CIRCO Pernacchia (`#clown`) nasce tutta da `strumenti/clown.py`, che scrive modello e profilo. `clown: true`
   le da' trombetta, pernacchia del nitro, coriandoli e molleggio; chiavetta e palloncini sono i `mobili` del file.
 - `js/aerodinamica.js` muove le parti mobili (ala della Fendente, snorkel della KARST X4, scudi dello Scuto, drone del Velite

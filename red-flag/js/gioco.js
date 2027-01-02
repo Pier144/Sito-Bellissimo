@@ -224,7 +224,7 @@ addEventListener('resize', () => { misura(); if (fermo) R.render(S, cam) })
 let lenti = 0, conta = 0, ruggito = 1
 function giro(ora) {
   requestAnimationFrame(giro); if (document.hidden || fermo) { ultimo = ora; return } const vero = Math.min(.05, (ora - ultimo) / 1000 || 0), gr = ora - ultimo; ultimo = ora
-  if (gr < 200) { conta++; if (gr > 25) lenti++; if (conta >= 90) { if (lenti > 45 && densita > .75) { densita = Math.max(.75, densita * .84); cali++; misura() } else if (!lenti && densita < PIENA && cali < 4) { densita = Math.min(PIENA, densita * 1.12); misura() } conta = lenti = 0 } }     // se il telefono arranca si abbassa la risoluzione, e risale se era solo un momento
+  if (gr < 200) { conta++; if (gr > 25) lenti++; if (conta >= 90) { if (lenti > 45 && A.intero && costo() > 13) rinuncia(); else if (lenti > 45 && densita > .75) { densita = Math.max(.75, densita * .84); cali++; misura() } else if (!lenti && densita < PIENA && cali < 4) { densita = Math.min(PIENA, densita * 1.12); misura() } conta = lenti = 0 } }     // se il telefono arranca si abbassa la risoluzione, e risale se era solo un momento
   if (U.tempo.value > attimo) lento += (1 - lento) * Math.min(1, vero * 2.2); const dt = vero * lento; leggiComandi(); if (fase !== 'attesa') simula(dt); scena3d(dt); if (fase === 'corsa') cruscotto(); suono.carica(fase === 'corsa' ? o.carica : 0); ruggito += ((o.finale ? .55 : 1) - ruggito) * Math.min(1, dt * .8); suono.nitro(fase === 'corsa' ? nitro * ruggito : 0); suono.ovatta(fase === 'corsa' ? Math.min(lento, teatro?.ovatta ?? 1) : 1); if (suono.guida(o.v, o.acc + (o.turbo > 0 ? 4 : 0), o.fuori, o.deriva, fase === 'corsa' || fase === 'conto' || (fase === 'fine' && o.v > .5), dt, vb.bec, o.aria)) vb.vb -= .35; R.render(S, cam);
 }
 document.addEventListener('visibilitychange', () => { pausa(true); suono.pausa(document.hidden || fermo) })
@@ -240,12 +240,31 @@ $('#gira').addEventListener('click', () => intero().then(() => screen.orientatio
 const pronte = new Map()
 /** scarica un veicolo e gli monta bandiere e fuochi; la seconda volta e' gia' pronto */
 function prepara(v, avanza = () => {}) {
-  if (!pronte.has(v.id)) pronte.set(v.id, caricaAuto(v.id, avanza).then(a => {
-    a.sotto = bagliore(a.tutto, a.lungo, a.largo); a.fuochi = getti(a.tutto, a.lungo, a.largo, a.raggio / .44)
-    a.tetto = a.tetto.map((p, i) => { const g = bandieraAuto(i); g.position.fromArray(p); g.visible = false; a.dentro.add(g); return g }); return a }).catch(e => { pronte.delete(v.id); throw e }))
+  if (!pronte.has(v.id)) pronte.set(v.id, caricaAuto(v.id, avanza).then(monta).catch(e => { pronte.delete(v.id); throw e }))
   return pronte.get(v.id)
 }
-function inPista(v, a) { if (A) S.remove(A.tutto); A = a; tetto = a.tetto; UA.scala.value = a.scala; S.add(a.tutto); mio = v; VMAX = v.c.vmax; suono.usaVoce(v.voce, v.c.vmax + v.c.turbo) }
+function monta(a) {
+    a.sotto = bagliore(a.tutto, a.lungo, a.largo); a.fuochi = getti(a.tutto, a.lungo, a.largo, a.raggio / .44)
+    a.tetto = a.tetto.map((p, i) => { const g = bandieraAuto(i); g.position.fromArray(p); g.visible = false; a.dentro.add(g); return g }); return a
+}
+const butta = a => { S.remove(a.tutto); a.tutto.traverse(x => x.geometry?.dispose()) }
+function inPista(v, a) { if (A?.intero) butta(A); else if (A) S.remove(A.tutto); A = a; tetto = a.tetto; UA.scala.value = a.scala; S.add(a.tutto); mio = v; VMAX = v.c.vmax; suono.usaVoce(v.voce, v.c.vmax + v.c.turbo); migliora(v) }
+// Da computer si parte col modello leggero e quello intero, senza semplificazioni, lo sostituisce appena arriva, anche in corsa.
+// Se disegnarlo costa troppo si torna al leggero fino alla chiusura della scheda. ?leggeri nell'indirizzo lo impone.
+let interi = ricco && !/[?&]leggeri\b/.test(location.search); try { if (sessionStorage.getItem('rally-leggeri')) interi = false } catch { /* memoria non disponibile */ }
+let arriva = null
+/** millisecondi veri per un fotogramma, scheda video compresa: non dipende da quanti ne mostra lo schermo */
+function costo() { const g = R.getContext(), p = new Uint8Array(4); let m = 1e9; for (let i = 0; i < 3; i++) { const t = performance.now(); R.render(S, cam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); m = Math.min(m, performance.now() - t) } return m }
+async function migliora(v) {
+  if (!interi || !CARTELLE[v.id] || arriva === v.id) return; arriva = v.id
+  try { const a = monta(await caricaAuto(v.id, () => {}, true)); if (mio !== v || !interi) return butta(a); scambia(a); if (costo() > 13) rinuncia() } catch { /* resta il modello leggero */ } finally { if (arriva === v.id) arriva = null }
+}
+/** cambia modello senza che si veda: bandiere prese e parti mobili restano com'erano */
+function scambia(a) {
+  const b = A; a.tetto.forEach((g, i) => { const q = b.tetto[i]; g.visible = q.visible; g.scale.copy(q.scale); g.userData.nata = q.userData.nata; g.userData.u.forza.value = q.userData.u.forza.value }); if (a.aero) for (const k of ['c', 'da', 't', 'strada', 'giri', 'lavoro']) a.aero[k] = b.aero[k]
+  a.code.forEach((g, i) => g.rotation.copy(b.code[i].rotation)); if (b.intero) butta(b); else S.remove(b.tutto); A = a; tetto = a.tetto; S.add(a.tutto); UA.scala.value = a.scala; scena3d(0); if (a.piste) a.piste.muovi(strada[1], strada[2])
+}
+async function rinuncia() { interi = false; try { sessionStorage.setItem('rally-leggeri', '1') } catch { /* memoria non disponibile */ } const v = mio, a = await prepara(v); if (mio === v && A.intero) scambia(a) }
 let voluto = mio.id
 const via = (t, si) => { $('#via').textContent = t; $('#via').disabled = !si }
 function scheda(v) {
@@ -285,4 +304,4 @@ try {
 } catch (e) { $('#via').textContent = MAPPA.chiuso; $('#aiuto').textContent = 'Prova a ricaricare la pagina, magari da un browser più recente.'; $('#barra').hidden = true; window.rallyErrore = e }
 
 // appiglio per le prove: fa avanzare il gioco senza aspettare lo schermo
-window.rally = { scegli, giro, get teatro() { return teatro }, get atti() { return atti }, get mio() { return mio }, get A() { return A }, get o() { return o }, get frana() { return frana }, get fase() { return fase }, get bandiere() { return bandiere }, get tempo() { return tempo }, S, R, cam, cs, U, punto, azzera, forza(f) { fase = f; comando.via = f === 'corsa' }, ora, avanza(s, pilota) { for (let t = 0; t < s && (fase === 'corsa' || !pilota); t += 1 / 60) { if (pilota) comando.sterzo = pilota(o, bandiere); simula(1 / 60); scena3d(1 / 60) } R.render(S, cam) }, vai(s) { o = nuovaAuto(s, mio.c); if (s < FRANA.da) frana = nuovaFrana(); o.v = 24; o.vx = Math.cos(o.a) * 24; o.vz = Math.sin(o.a) * 24; vb.y = o.y; cs.a = o.a; scena3d(0, true); R.render(S, cam) } }
+window.rally = { scegli, giro, rinuncia, costo, get teatro() { return teatro }, get atti() { return atti }, get mio() { return mio }, get A() { return A }, get o() { return o }, get frana() { return frana }, get fase() { return fase }, get bandiere() { return bandiere }, get tempo() { return tempo }, S, R, cam, cs, U, punto, azzera, forza(f) { fase = f; comando.via = f === 'corsa' }, ora, avanza(s, pilota) { for (let t = 0; t < s && (fase === 'corsa' || !pilota); t += 1 / 60) { if (pilota) comando.sterzo = pilota(o, bandiere); simula(1 / 60); scena3d(1 / 60) } R.render(S, cam) }, vai(s) { o = nuovaAuto(s, mio.c); if (s < FRANA.da) frana = nuovaFrana(); o.v = 24; o.vx = Math.cos(o.a) * 24; o.vz = Math.sin(o.a) * 24; vb.y = o.y; cs.a = o.a; scena3d(0, true); R.render(S, cam) } }
