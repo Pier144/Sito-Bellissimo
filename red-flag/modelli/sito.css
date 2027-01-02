@@ -1,0 +1,5 @@
+/* Quello che cambia rispetto al visualizzatore sul PC: via i comandi per cui qui mancano i dati, piu' il ritorno al gioco. */
+#sTexture, [data-c=superficie] [data-v=topologia], label:has(> #linee), label:has(> #mondo) { display: none !important; }
+.alGioco { display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; color: inherit; font: inherit; text-decoration: none; background: #e6571a; color: #1b120c; }
+.alGioco:hover { background: #f26a2e; }
+#garage header > .alGioco { min-height: 44px; margin: 4px 0 10px; }

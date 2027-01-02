@@ -184,6 +184,18 @@ senza, torna l'ultimo usato. Si cambia anche dalla pausa e dal traguardo.
 - `js/motore.js` viene dal visualizzatore dei Veicoli e `js/voce.worker.js` ne ricava i giri di
   motore di V12, V8 e diesel. Le KARST, il Velite e il MAGLIO usano la voce a scoppi del gioco.
 
+### I modelli da vicino (`red-flag/modelli/`)
+
+Il visualizzatore dei Veicoli in versione fissa, senza server: si arriva dal garage con "Guarda il modello da vicino" e si torna
+con "Torna al gioco", sempre con lo stesso veicolo. Dentro ci sono interni, animazioni, argilla e prova di guida. Mancano
+topologia, mondi e texture di ComfyUI, che peserebbero troppo.
+
+- **Non si modifica a mano.** Nasce tutto da `strumenti/porta_modelli.py`, che legge la cartella `Veicoli`. Dopo un cambio al
+  visualizzatore `python red-flag/strumenti/porta_modelli.py VERSIONE pagina`, dopo un cambio a un veicolo lo stesso comando con il nome della
+  cartella al posto di `pagina`. VERSIONE e' lo stesso numero di `?v=` delle altre pagine.
+- Ogni veicolo pesa circa 11 MB. Modello e luce sono compressi con gzip e li apre `sito.js` nel browser.
+- `CARTELLE` in `js/veicoli.js` dice a quale cartella corrisponde ogni veicolo del gioco. La Pernacchia non ce l'ha e il collegamento sparisce.
+
 ### Il gran circo (`red-flag/circo/`)
 
 La seconda mappa, un tendone largo 690 metri con la strada che sale a spirale fino a 61 metri
