@@ -105,9 +105,9 @@ def visibili(chiavi, ostacoli):
         via += (~ok).sum(); pezzi[k] = (P[ok], A[ok], N_[ok])
     return via
 ESTERNO = lambda q: q in ('corpo', 'coda') or q.startswith('mobile')      # le parti mobili si alleggeriscono insieme alla carrozzeria
-# nel modello intero le parti mobili restano complete: bracci e perni nascosti da chiusi si vedono quando si aprono
+# le parti mobili restano complete: bracci e perni nascosti da chiusi si vedono quando si aprono
 # quello che le parti mobili coprono da ferme si vede quando si aprono: lo sguardo le attraversa, e loro non si nascondono a vicenda
-fuori = [k for k in pezzi if ESTERNO(k[0])]; prima = sum(len(pezzi[k][0]) for k in fuori); print(NOME, 'triangoli', prima, 'nascosti', visibili([k for k in fuori if not (PIENO and k[0].startswith('mobile'))], [k for k in pezzi if k[0] != 'maglia' and not k[0].startswith('mobile')]), flush=True)
+fuori = [k for k in pezzi if ESTERNO(k[0])]; prima = sum(len(pezzi[k][0]) for k in fuori); print(NOME, 'triangoli', prima, 'nascosti', visibili([k for k in fuori if not k[0].startswith('mobile')], [k for k in pezzi if k[0] != 'maglia' and not k[0].startswith('mobile')]), flush=True)
 
 # ---------- ruote: un modello per tipo, quelle di destra sono le stesse girate ----------
 def tipo_di(nomi, centri, raggi, chiave):
@@ -172,7 +172,7 @@ class Pezzo:
         _, pr = np.unique(I.ravel(), return_index=True); ordine = I.ravel()[np.sort(pr)]; nuovo = np.empty(len(i), 'i8'); nuovo[ordine] = np.arange(len(ordine)); i = i[ordine]; return P[i], N[i], C[i], M[i], nuovo[I]
 fuori = [k for k in pezzi if ESTERNO(k[0]) and len(pezzi[k][0])]; Q = quote(fuori, TETTO, lambda k: .32 if k[1] in DENTRO else .45 if k[1] == 'meccanica' else 1); parti = {}
 for k in fuori:
-    r = semplifica(*pezzi[k], Q[k])
+    r = semplifica(*pezzi[k], max(Q[k], 160) if k[0].startswith('mobile') else Q[k])      # leve e bracci sono piccoli, ma da aperti si vedono
     if r is None: continue
     if k[0].startswith('mobile'): nome = k[0] + ('_vetro' if vetro(k[2]) else '')
     elif vetro(k[2]): nome = 'vetri' if k[0] == 'corpo' else 'vetri_coda'
